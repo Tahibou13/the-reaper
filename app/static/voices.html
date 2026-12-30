@@ -1,0 +1,275 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title>My voices · Auto B-Roll Studio</title>
+<script>
+/* embed mode (?embed=1, or shown inside the Ideation tab): no page header - the Ideation tab shows the studio header */
+const EMBED=(()=>{try{if(new URLSearchParams(location.search).get("embed")==="1")return true;
+  return window.parent!==window&&window.parent.location.pathname==="/ideation";}catch(e){return false;}})();
+if(EMBED)document.documentElement.classList.add("embed");
+</script>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+  a{color:var(--cyan)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .primary{background:var(--acc);color:#1b1400}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .ghost:hover:not(:disabled){border-color:var(--mut)}
+  .danger:hover:not(:disabled){border-color:var(--err);color:#ffc9c9}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px;flex-wrap:wrap}
+  .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px} header nav{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .hbtn{display:inline-block;text-decoration:none;font-weight:700;border-radius:12px;padding:9px 15px;background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .hbtn:hover{border-color:var(--mut)}
+  .embed body>header{display:none}
+  main{max-width:980px;margin:0 auto;padding:26px 28px 80px}
+  .embed main{padding-top:18px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--cyan)}
+  .lead{margin:0 0 16px;color:var(--nl3,#c4cbda)}
+  /* engine status: one plain line (+ one detail line) */
+  .eng{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+  .eng .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mut)}
+  .eng .dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)} .eng .dot.run{background:var(--run);box-shadow:0 0 10px var(--run);animation:pulse 1.2s ease-in-out infinite}
+  .eng .dot.bad{background:var(--err)}
+  @keyframes pulse{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.eng .dot.run,.ibar i{animation:none}}
+  .eng .txt{flex:1 1 260px;min-width:0}
+  .eng .txt b{display:block}
+  .eng .txt .d{display:block;font-size:13px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere}
+  .eng .act{flex:none;display:flex;gap:8px;flex-wrap:wrap}
+  .ibar{height:6px;border-radius:6px;background:var(--nd0,#05070b);overflow:hidden;margin-top:8px;max-width:420px}
+  .ibar i{display:block;height:100%;width:35%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--acc));animation:slide 1.6s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+  details.log{margin-top:6px} details.log summary{cursor:pointer;color:var(--mut);font-size:12.5px}
+  details.log pre{white-space:pre-wrap;font:12px/1.45 Consolas,monospace;background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:180px;overflow:auto;color:#9fb0c8;margin:6px 0 0}
+  /* the one big button */
+  .addrow{margin:18px 0 6px}
+  .addbig{width:100%;padding:17px 18px;font-size:18px;border-radius:16px;background:linear-gradient(90deg,var(--cyan),var(--acc));color:#111}
+  .addbig:hover:not(:disabled){filter:brightness(1.06)}
+  .rule{margin:8px 2px 0;font-size:13px;color:var(--mut)} .rule b{color:var(--tx)}
+  /* saved voices */
+  .lh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 10px}
+  .lh h3{margin:0;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .card h4{margin:0;font-size:19px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+  .chip{font-size:11.5px;font-weight:800;letter-spacing:.04em;padding:2px 9px;border-radius:999px;background:var(--nd1,#0b0d13);border:1px solid var(--line);color:var(--cyan)}
+  .facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--nl3,#cdd4e2)}
+  .facts li{overflow-wrap:anywhere} .facts .k{color:var(--mut)}
+  .card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+  .card .msg{font-size:13px} .card .msg.err{color:var(--err)} .card .msg.ok{color:var(--ok)}
+  .card audio{width:100%;margin-top:4px}
+  .empty{border:1px dashed var(--line);border-radius:16px;padding:22px 18px;background:var(--panel);text-align:center}
+  .empty p{margin:0 0 6px} .empty p:last-child{margin:0}
+  .use{margin-top:18px;font-size:13.5px;color:var(--mut)}
+  .note{margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+  .note.err{border-color:#5a2328;color:#ffb3b3}
+  /* in-page confirm (window.confirm is blocked in some app windows) */
+  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+  .dlg .box{width:min(460px,100%);background:var(--panel);border:1px solid var(--nd4,#2b3245);border-radius:18px;padding:20px}
+  .dlg h3{margin:0 0 8px;font-size:18px;overflow-wrap:anywhere} .dlg p{margin:0;color:var(--nl3,#cdd4e2);font-size:14px}
+  .dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .dlg .del{background:var(--err);color:#1a0505}
+  /* the "+ Add my voice" dialog (static/myvoices.js) also draws its own saved-voices list and engine box: this page already
+     shows both, so the dialog shows only the "add" part (the engine box stays while a setup runs: "Add the 22 other languages") */
+  .mvd .mvbox>[data-k="list"],.mvd .mvbox>[data-k="fishacct"]{display:none!important}
+  .mvd .mvbox>[data-k="setup"]:has(>.mvnote):not(:has(.mvlog)),.mvd .mvbox>[data-k="setup"]:has([data-k="setupbtn"]){display:none!important}
+  @media(max-width:640px){header{padding:10px 16px}main{padding:18px 16px 60px}.embed main{padding-top:14px}h2{font-size:24px}.addbig{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><div><h1>My voices</h1><div class="sub" data-i18n="voices.sub">Clone your own voice once - it reads your scripts</div></div>
+  <nav><a class="hbtn" href="/ideation#voices" data-i18n="nav.ideation">Ideation</a><a class="hbtn" href="/" data-i18n="nav.back_home">&larr; HOME</a></nav></header>
+<main>
+  <h2 data-i18n-html="voices.title_html">My <span>voices</span></h2>
+  <p class="lead" data-i18n="voices.lead">Your cloned voice reads your scripts for the voice-over. Add it once, then pick it for every script.</p>
+
+  <div class="eng" id="eng" role="status" aria-live="polite"><i class="dot"></i><div class="txt"><b data-i18n="voices.eng.checking">Checking voice cloning on this PC&hellip;</b></div></div>
+
+  <div class="addrow"><button class="addbig" id="add" type="button" data-focus="voice-add" disabled><span data-i18n="voices.add">+ Add my voice</span></button>
+    <p class="rule" id="addWhy"><span data-i18n-html="voices.rule">Only <b>your own voice</b>, or a person who gave you <b>written permission</b>.</span></p></div>
+
+  <div id="notice" class="note" role="alert" hidden></div>
+
+  <div class="lh"><h3 data-i18n="voices.saved">Saved on this PC</h3><span class="muted small" id="cnt"></span></div>
+  <div id="list"><div class="muted small" data-i18n="common.loading">Loading&hellip;</div></div>
+  <div id="fishacct"></div>
+
+  <p class="use" id="use"></p>
+</main>
+
+<script src="/static/ask.js"></script>
+<script src="/static/myvoices.js"></script>
+<script>
+/* My voices manager. Only the existing endpoints of app/voices_api.py: GET /api/voices/library (voices + engine + speed),
+   GET/POST /api/voices/setup, POST /api/voices/<id>/preview + GET /api/voices/task/<tid>, DELETE /api/voices/<id>.
+   "+ Add my voice" = window.MyVoices.open (static/myvoices.js: upload / record / own YouTube video + the consent choice). */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let LIB=null,setupTimer=null;
+async function J(u,o){const r=await fetch(u,o);let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok||j.error)throw new Error(j.error||t("voices.err.status",{status:String(r.status)}));return j;}
+const post=(u,b)=>J(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});
+async function poll(tid,on){for(;;){const tk=await J("/api/voices/task/"+encodeURIComponent(tid));if(on)on(tk);
+  if(tk.status==="error")throw new Error(tk.error||t("voices.err.failed"));if(tk.status!=="running")return tk;await new Promise(r=>setTimeout(r,1200));}}
+const day=s=>String(s||"").slice(0,10);
+/* links to the other steps: inside the Ideation tab they switch the step, on their own they open the page */
+const stepLink=(step,label,page)=>EMBED?`<a href="/ideation#${step}" target="_parent">${label}</a>`:`<a href="${page}">${label}</a>`;
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_parent"]');let P=null;try{if(window.parent!==window&&window.parent.location.pathname==="/nicheapp")P=window.parent}catch(x){}if(!a||!P||e.defaultPrevented)return;e.preventDefault();const u=new URL(a.href,location.href);if(u.pathname==="/ideation")P.location.hash=u.hash.slice(1);else window.open(u.href,"_blank","noopener")},true);   /* inside the Niche window (/nicheapp): a step link switches the window's step, any other studio page opens in a new tab */
+
+function notice(html,err){const n=$("notice");if(!html){n.hidden=true;return;}n.className="note"+(err?" err":"");n.innerHTML=html;n.hidden=false;}
+
+/* ---- engine status ---- */
+function engLine(){
+  const e=$("eng");if(!LIB){return;}
+  const s=LIB.engine||{},vb=LIB.voicebox||{},speed=LIB.per_1000_words_min;
+  const dev=String(s.device||"").toLowerCase();
+  const where=/cuda|gpu/.test(dev)?(s.gpu?t("voices.eng.where.nvidia",{gpu:s.gpu}):t("voices.eng.where.gpu")):dev==="mps"?t("voices.eng.where.mac"):dev?t("voices.eng.where.cpu"):"";
+  const gb=s.download_gb||"4-7",bar=`<div class="ibar" aria-hidden="true"><i></i></div>`;
+  const logBox=label=>(s.log||[]).length?`<details class="log"><summary>${label}</summary><pre>${esc(s.log.join("\n"))}</pre></details>`:"";
+  let dot="",main="",det="",act="",extra="";
+  if(s.running&&!s.ready){                  // the setup log (pip / model downloads) stays folded: the line itself is plain words
+    dot="run";main=th("voices.eng.setting_up");
+    det=th("voices.eng.setting_up_d");
+    extra=bar+logBox(th("voices.eng.show_log"));
+  }else if(s.ready){
+    dot="ok";main=s.running?th("voices.eng.ready_adding"):th("voices.eng.ready");
+    det=(s.running?th("voices.eng.english_keeps")+" ":"")
+      +(speed?(where?th("voices.eng.speed_on",{min:speed,where}):th("voices.eng.speed",{min:speed})):where?th("voices.eng.runs_on",{where}):"")
+      +(vb.clone?" "+th("voices.eng.vb_too"):"");
+    if(s.running)extra=bar+logBox(th("voices.eng.show_log"));
+  }else if(s.mac_intel){
+    dot="bad";main=th("voices.eng.mac_intel");
+    det=vb.clone?th("voices.eng.mac_vb"):th("voices.eng.mac_no_vb");
+  }else{
+    dot="";main=vb.clone?th("voices.eng.vb_now"):th("voices.eng.not_set_up");
+    det=th("voices.eng.setup_size",{gb})+" "
+      +(s.gpu?th("voices.eng.will_nvidia",{gpu:s.gpu}):th("voices.eng.no_nvidia"));
+    if(vb.clone)act=`<button class="ghost" type="button" id="setupBtn">${th("voices.setup_btn")}</button>`;   // optional: Voicebox already clones
+    extra=logBox(th("voices.eng.last_log"));
+  }
+  const h=`<i class="dot ${dot}"></i><div class="txt"><b>${main}</b>${det?`<span class="d">${det}</span>`:""}${extra}</div>${act?`<div class="act">${act}</div>`:""}`;
+  if(e._h!==h){const open=!!e.querySelector("details[open]");e.innerHTML=h;e._h=h;const dd=e.querySelector("details");if(open&&dd)dd.open=true;}   // same text = no re-announce
+  const b=$("setupBtn");if(b)b.onclick=setup;
+  /* the one big button is always the next step: set up (once) -> add my voice */
+  const can=!!(s.ready||vb.clone),add=$("add");
+  if(can){add.textContent=t("voices.add");add.disabled=false;add.onclick=openAdd;}
+  else if(s.running){add.textContent=t("voices.add_setting_up");add.disabled=true;add.onclick=null;}
+  else if(s.mac_intel){add.textContent=t("voices.add");add.disabled=true;add.onclick=null;}
+  else{add.textContent=t("voices.add_setup_first",{gb});add.disabled=false;add.onclick=setup;}
+  $("addWhy").innerHTML=(can?"":s.running?th("voices.why.after_setup")+" ":s.mac_intel?"":th("voices.why.then_add")+" ")
+    +th("voices.rule");
+  clearTimeout(setupTimer);if(s.running)setupTimer=setTimeout(watchSetup,3000);
+}
+async function watchSetup(){try{const st=await J("/api/voices/setup");if(LIB){LIB.engine=Object.assign(LIB.engine||{},st);}
+  if(st.ready&&!st.running)return load();engLine();}catch(e){setupTimer=setTimeout(watchSetup,5000);}}
+async function setup(ev){const b=ev&&ev.currentTarget;if(b){b.disabled=true;b.textContent=t("voices.starting");}
+  try{const r=await post("/api/voices/setup",{multilingual:false});if(LIB)LIB.engine=Object.assign(LIB.engine||{},r);notice("");}
+  catch(e){notice(esc(e.message),true);if(LIB)engLine();}
+  load();}
+
+/* ---- saved voices ---- */
+function whose(v){
+  if(v.consent_kind==="own")return th("voices.whose.own");
+  if(v.consent_kind==="permission")return th("voices.whose.permission",{name:v.speaker||t("voices.whose.another")});
+  return v.consent_text?esc(v.consent_text):th("voices.whose.unknown");}
+function source(v){
+  if(v.source==="youtube"){const y=v.youtube||{},title=y.title||t("voices.src.your_video"),u=/^https?:\/\//.test(y.url||"")?y.url:"";
+    const ch=[y.channel?esc(y.channel):"",y.handle?`(${esc(y.handle)})`:""].filter(Boolean).join(" ");
+    const vid=u?`<a href="${esc(u)}" target="_blank" rel="noopener">"${esc(title)}"</a>`:`"${esc(title)}"`;
+    return th("voices.src.youtube",{video:I18N.raw(vid)})+(ch?" &middot; "+ch:"");}
+  if(v.source==="recording")return th("voices.src.recording");
+  if(v.source==="upload")return th("voices.src.upload");
+  return th("voices.src.unknown");}
+function confirmed(v){                      // by <who> on <date> / by <who> / on <date> / (not recorded)
+  const on=v.consent_at?day(v.consent_at):"";
+  return v.consent_by&&on?th("voices.card.by_on",{who:v.consent_by,date:on}):v.consent_by?th("voices.card.by",{who:v.consent_by})
+    :on?th("voices.card.on",{date:on}):th("voices.card.not_recorded");}
+function card(v){const id=esc(v.id);
+  const lang=I18N.lang==="en"||!v.language?(v.language_name||v.language||""):I18N.langName(v.language);   // English: the server's name, as before
+  return `<div class="card" data-id="${id}"><h4>${esc(v.name)} <span class="chip">${esc(lang)}</span></h4>
+    <ul class="facts">
+      <li><span class="k">${th("voices.card.whose")}</span> ${whose(v)}</li>
+      <li><span class="k">${th("voices.card.confirmed")}</span> ${confirmed(v)}</li>
+      <li><span class="k">${th("voices.card.from")}</span> ${source(v)}</li>
+      <li><span class="k">${th("voices.card.added")}</span> ${esc(day(v.created))||"?"}${v.uses?` &middot; ${th("voices.card.used",{n:+v.uses})}`:""}</li>
+    </ul>
+    <div class="row"><button class="ghost" type="button" data-play="${id}">${th("voices.hear")}</button><button class="ghost danger" type="button" data-del="${id}">${th("common.delete")}</button></div>
+    ${window.MyVoices?MyVoices.fishHTML(v,LIB&&LIB.fish):""}
+    <div class="msg" aria-live="polite"></div></div>`;}
+let LISTH=null;
+function listBox(){
+  const vs=(LIB&&LIB.voices)||[],s=(LIB&&LIB.engine)||{},can=!!(s.ready||(LIB&&LIB.voicebox&&LIB.voicebox.clone));
+  $("cnt").textContent=vs.length?tn("voices.count",vs.length):"";
+  /* empty: the next step only (what a cloned voice is for = the line at the top, the consent rule = under the big button) */
+  const h=vs.length?`<div class="grid">${vs.map(card).join("")}</div>`
+    :`<div class="empty"><p>${th("voices.empty")}${can?" "+th("voices.empty_press"):""}</p></div>`;
+  if(h===LISTH)return useLine();            // unchanged: keep the cards as they are (a "Hear it" player or one still speaking stays)
+  $("list").innerHTML=h;LISTH=h;
+  $("list").querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>hear(b.dataset.play,b));
+  $("list").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>askDelete(b.dataset.del,b));
+  if(window.MyVoices)MyVoices.fishWire($("list"),vs,LIB&&LIB.fish,load);   /* Fish Audio opt-in (only with FISH_API_KEY in .env) */
+  useLine();}
+function useLine(){
+  $("use").innerHTML=th("voices.use",{scripts:I18N.raw(stepLink("scripts","Script Reaper","/scripts")),
+    catalog:I18N.raw(`<a href="/#cat" ${EMBED?'target="_parent"':""}>${th("voices.use_catalog")}</a>`)});
+  const fl=window.MyVoices&&LIB?MyVoices.fishLine(LIB.fish):"";if(fl)$("use").innerHTML+=`<br>${fl}`;
+  /* voices made on fish.audio itself: usable only after the member confirms whose voice it is (once per model) */
+  const fa=window.MyVoices&&LIB?MyVoices.fishAccountHTML(LIB.fish):"";
+  if($("fishacct")._h!==fa){$("fishacct").innerHTML=fa;$("fishacct")._h=fa;if(fa)MyVoices.fishAccountWire($("fishacct"),LIB.fish,load);}
+}
+const msgOf=id=>{const c=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);return c?c.querySelector(".msg"):null;};
+async function hear(id,btn){const m=msgOf(id),old=btn.innerHTML;btn.disabled=true;btn.textContent=t("voices.speaking");if(m){m.className="msg";m.textContent="";}
+  try{const tk=await post(`/api/voices/${encodeURIComponent(id)}/preview`,{});
+    /* waiting for the other voice job: x.waiting (a newer studio) or its English message (the server's text is not translated yet) */
+    const r=await poll(tk.task,x=>{if(x.msg&&(x.waiting||/^Waiting/i.test(x.msg))){btn.textContent=t("voices.waiting");const mm=msgOf(id)||m;if(mm)mm.textContent=x.msg;}});
+    const m2=msgOf(id)||m;                  // the list may have been redrawn while it was speaking: the card that is on the page now
+    if(m2){m2.className="msg";m2.innerHTML=`<audio controls src="${esc(r.url)}"></audio>`;const a=m2.querySelector("audio");a.play().catch(()=>{});}}
+  catch(e){const m2=msgOf(id)||m;if(m2){m2.className="msg err";m2.textContent=t("voices.err.play",{error:e.message});}}
+  btn.disabled=false;btn.innerHTML=old;}
+
+/* delete: confirm first (in-page dialog) */
+function askDelete(id,btn){const v=((LIB&&LIB.voices)||[]).find(x=>x.id===id);if(!v)return;
+  const d=document.createElement("div");d.className="dlg";
+  d.innerHTML=`<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD"><h3 id="dlgT">${th("voices.del.title",{name:v.name})}</h3>
+    <p id="dlgD">${th("voices.del.text")}</p>
+    <div class="row"><button class="del" type="button" data-k="yes">${th("voices.del.yes")}</button><button class="ghost" type="button" data-k="no">${th("common.cancel")}</button></div></div>`;
+  document.body.appendChild(d);
+  const close=()=>{d.remove();document.removeEventListener("keydown",key,true);btn.focus();};
+  const key=e=>{if(e.key==="Escape"){e.preventDefault();close();}
+    if(e.key==="Tab"){const f=[...d.querySelectorAll("button")],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus();}};
+  document.addEventListener("keydown",key,true);
+  d.addEventListener("click",e=>{if(e.target===d)close();});
+  d.querySelector('[data-k="no"]').onclick=close;
+  d.querySelector('[data-k="yes"]').onclick=async()=>{const y=d.querySelector('[data-k="yes"]');y.disabled=true;y.textContent=t("voices.del.deleting");
+    try{const r=await J("/api/voices/"+encodeURIComponent(id),{method:"DELETE"});
+      notice(r.voicebox_pending?th("voices.del.done_vb",{name:v.name})
+        :r.fish_pending?th("voices.del.done_fish",{name:v.name}):th("voices.del.done",{name:v.name}));}
+    catch(e){notice(th("voices.del.err",{error:e.message}),true);}
+    d.remove();document.removeEventListener("keydown",key,true);load();$("add").focus();};
+  d.querySelector('[data-k="no"]').focus();}
+
+/* ---- load ---- */
+async function load(){
+  try{LIB=await J("/api/voices/library");}
+  catch(e){$("eng").innerHTML=`<i class="dot bad"></i><div class="txt"><b>${th("voices.err.read")}</b><span class="d">${th("voices.err.read_d",{error:e.message})}</span></div><div class="act"><button class="ghost" type="button" id="retry">${th("common.try_again")}</button></div>`;
+    $("eng")._h=null;$("retry").onclick=load;if(!LIB)$("list").innerHTML="";return;}
+  engLine();listBox();}
+
+/* "+ Add my voice": the shared dialog (static/myvoices.js); the list refreshes after a save and when the dialog closes */
+function openAdd(){if(!window.MyVoices){notice(th("voices.err.dialog"),true);return;}notice("");MyVoices.open(()=>load());}
+new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(n=>n.classList&&n.classList.contains("mvd"))))load();}).observe(document.body,{childList:true});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load();});
+load();
+</script>
+</body>
+</html>

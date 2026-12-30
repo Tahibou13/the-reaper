@@ -1,0 +1,1387 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en" data-own-look>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title data-i18n="gta6.title">GTA 6 Farm · Auto B-Roll Studio</title>
+<style>
+  /* GTA 6 Farm - a Vice City night: sunset sky, palms, neon. Fonts: OFL files from library/fonts (served by /gta6/font/<file>) */
+  @font-face{font-family:"GFH";src:url(/gta6/font/Archivo-900i.ttf) format("truetype");font-weight:900;font-style:italic;font-display:swap}
+  @font-face{font-family:"GFS";src:url(/gta6/font/Lobster-Regular.ttf) format("truetype");font-display:swap}
+  @font-face{font-family:"GFB";src:url(/gta6/font/Inter.ttf) format("truetype");font-weight:100 900;font-display:swap}
+  :root{--bg:#0d0618;--bg2:#160a2a;--card:rgba(32,14,58,.72);--card2:rgba(46,20,82,.72);--line:rgba(255,120,200,.18);--line2:rgba(255,120,200,.38);
+    --tx:#fff4fb;--mut:#c6a9d8;--pink:#ff2e93;--hot:#ff4fd8;--sun:#ff8a3d;--gold:#ffd23f;--teal:#2de0d0;--vio:#7b2cbf;--ok:#3be39b;--err:#ff6b7a;--err-rgb:255,107,122;
+    --glow:0 0 18px rgba(255,46,147,.45)}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--tx);font:15px/1.55 "GFB","Segoe UI",system-ui,sans-serif;overflow-x:hidden;
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(123,44,191,.35),transparent 60%),radial-gradient(900px 500px at 0% 30%,rgba(255,46,147,.14),transparent 60%),var(--bg)}
+  a{color:var(--teal)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 18px;font-weight:800}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* header: the studio's own (same tabs as every page) */
+  header{position:sticky;top:0;z-index:30;background:rgba(13,6,24,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .home{flex:none;display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+  .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated}
+  header .by{font-size:12px;color:var(--mut);white-space:nowrap}
+  header h1{margin:0;font-size:17px;white-space:nowrap}
+  .navw{margin-inline-start:auto;display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
+  .navw nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;min-width:0}
+  .navw nav::-webkit-scrollbar{display:none}
+  nav a{flex:none;display:inline-block;white-space:nowrap;text-decoration:none;font-weight:700;color:var(--mut);border:1px solid transparent;border-radius:999px;padding:8px 16px}
+  nav a:hover{color:var(--tx)}
+  nav a.on{color:#fff;border-color:var(--pink);background:linear-gradient(90deg,rgba(255,46,147,.25),rgba(255,138,61,.2));box-shadow:var(--glow)}
+  nav .nb{font-style:normal;margin-inline-start:6px;font-size:10px;font-weight:900;letter-spacing:.06em;background:#ff4f6a;color:#fff;border-radius:999px;padding:1px 7px}
+  nav .hot{font-style:normal;font-size:10px;font-weight:800;margin-inline-start:6px;padding:2px 6px;border-radius:6px;background:#ff4f4f;color:#fff;vertical-align:2px}
+  nav .count{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;text-align:center}
+  .narr{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font-size:22px;line-height:1;padding:0 0 3px}
+  @media(max-width:1100px){header{flex-wrap:wrap;padding:10px 16px}.navw{width:100%}.navw nav{flex:1;padding-bottom:2px}}
+  main{max-width:1280px;margin:0 auto;padding:0 28px 90px}
+  @media(max-width:640px){main{padding:0 14px 70px}}
+
+  /* ---------------- hero: Vice City at sunset - a slim strip (2026-11-17, Papa Tahibou TALL: "everything needed or new or important should be the
+     first thing they see once they open the gta6 FARM": it was ~430 px tall and pushed Get gameplay from a link below the first
+     screen; the same look - sky, sun, skyline, palms, sea -, the title, the date chips, the countdown and Start today's video in one
+     short band, so the tabs, the pointer and the link card's link field show at once) */
+  .hero{position:relative;overflow:hidden;margin:14px 0 0;border-radius:22px;border:1px solid rgba(255,140,210,.35);
+    background:linear-gradient(180deg,#22073f 0%,#5a1b8c 30%,#c02a8f 56%,#ff5f6d 72%,#ff9b45 86%,#ffcf5a 100%);box-shadow:0 18px 50px rgba(120,0,90,.3)}
+  .sun{position:absolute;inset-inline-end:21%;bottom:12px;width:124px;height:124px;border-radius:50%;
+    background:linear-gradient(180deg,#fff1a8 0%,#ffcf5a 40%,#ff7a3d 100%);box-shadow:0 0 50px 12px rgba(255,170,80,.5);
+    -webkit-mask:repeating-linear-gradient(180deg,#000 0 10px,transparent 10px 13px);mask:repeating-linear-gradient(180deg,#000 0 10px,transparent 10px 13px)}
+  .sea{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(180deg,#3a0f5c,#160629);
+    box-shadow:inset 0 2px 0 rgba(255,190,120,.6)}
+  .sea::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,170,90,.25) 0 2px,transparent 2px 7px);opacity:.6}
+  .skyline{position:absolute;left:0;right:0;bottom:21px;width:100%;height:50px;color:#1a0630;opacity:.95}   /* (width: an svg's own ratio made it 500 px) */
+  .palm{position:absolute;bottom:14px;color:#12041f;filter:drop-shadow(0 0 1px rgba(0,0,0,.4))}
+  .palm.l{inset-inline-start:-14px;width:118px}.palm.r{inset-inline-end:-8px;width:90px;transform:scaleX(-1)}
+  [dir=rtl] .palm.r{transform:none}[dir=rtl] .palm.l{transform:scaleX(-1)}
+  .htx{position:relative;z-index:2;padding:14px 22px 30px;display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap}
+  .brand{flex:none;min-width:0}
+  .brand .k{font-family:"GFS",cursive;font-size:19px;color:#fff3a6;text-shadow:0 0 10px rgba(255,120,60,.9),0 2px 0 #7a1650;line-height:1}
+  .brand h2{margin:2px 0 0;font-family:"GFH",sans-serif;font-style:italic;font-weight:900;font-size:42px;line-height:.98;letter-spacing:-.01em;white-space:nowrap;
+    background:linear-gradient(180deg,#ffffff 0%,#ffe0f2 45%,#ff9bd2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 #6d1347) drop-shadow(0 0 16px rgba(255,46,147,.55))}
+  .brand h2 i{font-family:"GFS",cursive;font-style:normal;font-weight:400;font-size:.78em;color:transparent;background:linear-gradient(180deg,#fff7c2,#ffcf5a 60%,#ff8a3d);
+    -webkit-background-clip:text;background-clip:text;margin-inline-start:.12em}
+  .hmid{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .hmid p{margin:0;max-width:640px;color:#fff;font-weight:600;font-size:13px;line-height:1.4;text-shadow:0 1px 6px rgba(60,0,60,.7)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .hero .chips{gap:6px;margin:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(20,6,40,.6);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:#fff}
+  .chip b{color:var(--gold)}
+  .go{background:linear-gradient(90deg,var(--pink),var(--sun));color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.35)}
+  .go:hover{filter:brightness(1.08)}
+  .go.hgo{flex:none;font-size:14.5px;padding:11px 18px;border-radius:14px}
+  .ghost{background:rgba(255,255,255,.04);color:var(--tx);border:1px solid var(--line2)}
+  .ghost:hover{border-color:var(--pink)}
+  .small{padding:7px 13px;font-size:13px;border-radius:11px}
+  .board{flex:none;min-width:128px;text-align:center;background:rgba(18,4,36,.74);border:2px solid #ff7ad1;border-radius:16px;padding:7px 14px 8px;
+    box-shadow:0 0 0 3px rgba(255,46,147,.18),0 0 22px rgba(255,46,147,.45)}
+  .board b{display:block;font-family:"GFH",sans-serif;font-style:italic;font-size:46px;line-height:.95;color:#fff;text-shadow:0 0 12px #ff3fae,0 0 26px rgba(255,46,147,.8)}
+  .board span{display:block;margin-top:3px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:10.5px;color:#ffd6ef}
+  .board em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--gold);font-weight:800}
+  /* a narrower window: the sentence goes, the chips take their own row under the title, the button sits by the countdown */
+  @media(max-width:1100px){.hmid p{display:none}.hmid{order:3;flex:1 1 100%}.go.hgo{margin-inline-start:auto}}
+  @media(max-width:640px){.htx{padding:10px 14px 24px;gap:8px 12px}.brand{flex:1 1 auto}.brand .k{font-size:15px}.brand h2{font-size:30px}
+    .board{min-width:0;padding:5px 10px 6px;border-radius:13px}.board b{font-size:30px}.board span{font-size:9px;letter-spacing:.08em}.board em{font-size:10px}
+    .hero .chip{font-size:11.5px;padding:2px 9px;white-space:nowrap}
+    .go.hgo{order:4;flex:1 1 100%;margin:0;padding:8px 14px;font-size:14px}.sun{width:92px;height:92px;inset-inline-end:30%}
+    .palm.l{width:96px}.palm.r{width:74px}.skyline{height:40px}
+    /* (a phone: the link card's title and link field come right after the pointer - the Footage intro moves under the card) */
+    #p_footage:not([hidden]){display:flex;flex-direction:column}#p_footage>.lead{order:1}#p_footage>.two{order:2}}
+
+  /* ---------------- tabs */
+  .tabs{position:sticky;top:59px;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:18px 0 0;padding:8px;
+    background:rgba(22,8,42,.86);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;display:flex;align-items:center;gap:8px;background:transparent;color:var(--mut);padding:9px 14px;border-radius:12px;font-weight:800;font-size:14px}
+  .tabs button svg{width:18px;height:18px;flex:none}
+  .tabs button:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .tabs button[aria-selected=true]{color:#fff;background:linear-gradient(90deg,rgba(255,46,147,.35),rgba(255,138,61,.25));box-shadow:inset 0 0 0 1px rgba(255,120,200,.5),var(--glow)}
+  @media(max-width:1100px){.tabs{top:auto;position:relative}}
+  .pane{margin-top:22px}
+  h3{margin:0 0 4px;font-family:"GFH",sans-serif;font-style:italic;font-weight:900;font-size:30px;letter-spacing:-.01em;
+    background:linear-gradient(90deg,#fff,#ffb3e0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{margin:0 0 18px;color:var(--mut);max-width:880px}
+  .muted{color:var(--mut)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;backdrop-filter:blur(6px)}
+  .card h4{margin:0 0 6px;font-size:18px}
+  /* ---------------- today: 3 steps */
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media(max-width:980px){.steps{grid-template-columns:1fr}}
+  /* a desktop: step 2 (the picks, with their videos) gets the wide column, steps 1 and 3 stack beside it */
+  @media(min-width:981px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;
+    grid-template-areas:"s1 s2" "s3 s2";align-items:start}
+    .steps>.step:nth-child(1){grid-area:s1}.steps>.step:nth-child(2){grid-area:s2}.steps>.step:nth-child(3){grid-area:s3}}
+  .hhint{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.55}.hhint .ghost{margin-inline-start:6px;vertical-align:middle}
+  .hhint a{color:var(--gold);font-weight:800}
+  /* the Styles tab: Add my style (a channel's editing cloned by the Video Reaper) + the member's own GTA styles */
+  .sc.add{border:1px dashed var(--line2);background:linear-gradient(160deg,rgba(255,46,147,.10),rgba(123,44,191,.12))}
+  .sc.add .b{display:flex;flex-direction:column;gap:2px}.sc.add h4{font-size:18px;margin:0 0 4px}
+  .sc.add .row{flex-wrap:wrap}.sc.add .row>div{min-width:120px}.sc.add .go{margin-top:10px}
+  .mst{font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;display:inline-block}
+  .mst.w{background:rgba(255,210,63,.14);color:var(--gold)}.mst.r{background:rgba(45,224,208,.14);color:var(--teal)}
+  .mst.ok{background:rgba(59,227,155,.14);color:var(--ok)}.mst.err{background:#3a1010;color:#ffb3b3}
+  #sGridMine{display:contents}
+  /* your notes for Claude (Today) + Customize */
+  .notes textarea{width:100%;min-height:110px;resize:vertical;background:#0b0414;color:var(--tx);border:1px solid var(--line2);border-radius:12px;
+    padding:10px 12px;font:inherit;line-height:1.5}
+  .notes .nrow{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}.notes .cnt{font-size:12px;color:var(--mut);margin-inline-start:auto}
+  .tabsw{display:flex;align-items:center;gap:8px;position:sticky;top:59px;z-index:20;margin:18px 0 0}.tabsw .tabs{flex:1;min-width:0;margin:0;position:static}
+  .tabsw .cust{flex:none;padding:9px 12px;border-radius:14px}
+  /* the Animation Builder shortcut: opens the home page builder with the GTA 6 animations and colours (/#anim:gta6) */
+  .tabsw .ablink{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;font-weight:800;font-size:14px;white-space:nowrap;
+    color:#fff;text-decoration:none;border:1px solid rgba(255,120,200,.5);background:linear-gradient(90deg,rgba(255,46,147,.18),rgba(255,138,61,.12))}
+  .tabsw .ablink:hover{background:linear-gradient(90deg,rgba(255,46,147,.32),rgba(255,138,61,.22));box-shadow:var(--glow)}
+  .tabsw .ablink:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .tabsw .ablink svg{width:18px;height:18px;flex:none}.tabsw .ablink[hidden]{display:none}
+  @media(max-width:640px){.tabsw .ablink{padding:9px 11px}.tabsw .ablink span{display:none}}
+  .ctab{display:flex;align-items:center;gap:10px;padding:7px 4px;font-weight:700}.ctab input{width:18px;height:18px;accent-color:var(--pink)}
+  /* the GTA clipping desk */
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px}
+  .seg button.on{color:#fff;border-color:var(--pink);box-shadow:var(--glow)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips label{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;
+    font-size:13px;font-weight:700;cursor:pointer}
+  .chips label.on{border-color:var(--pink);color:#fff}.chips input{accent-color:var(--pink)}.chips .yours{font-size:10px;font-weight:900;color:var(--gold)}
+  textarea.cta{width:100%;min-height:96px;resize:vertical;background:#0b0414;color:var(--tx);border:1px solid var(--line2);border-radius:12px;
+    padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.5}
+  #cDesk input[type=file]{color:var(--mut);font-size:12.5px;max-width:100%}
+  .step{position:relative;padding-top:26px}
+  .step .n{position:absolute;top:-16px;inset-inline-start:18px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+    font-family:"GFH",sans-serif;font-style:italic;font-size:22px;color:#1a0630;background:linear-gradient(180deg,#fff3a6,#ffb347);box-shadow:0 0 18px rgba(255,190,90,.7)}
+  .step.done .n{background:linear-gradient(180deg,#b6ffd9,#3be39b);box-shadow:0 0 18px rgba(59,227,155,.6)}
+  .step h4{margin-top:6px}
+  .step .sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+  .pick{display:flex;flex-direction:column;gap:8px}
+  .pick>button{display:flex;align-items:center;gap:10px;text-align:start;width:100%;background:var(--card2);color:#fff;border:1px solid var(--line);padding:10px 12px;font-weight:700}
+  .pick>button:hover{border-color:var(--pink);box-shadow:var(--glow)}
+  .pick{container-type:inline-size}
+  @container (max-width:470px){.pk{grid-template-columns:1fr}}
+  .pick>button small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+  /* a pick of today: the real video that proves the format (thumbnail, title, channel, views), more like it, write / watch */
+  .pk{display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:14px;align-items:start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .pk:hover{border-color:var(--line2)}
+  .pth{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+  .pth img{width:100%;height:100%;object-fit:cover;display:block}
+  a.pth:hover{border-color:var(--pink);box-shadow:var(--glow)}
+  .pth .play{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#fff;text-shadow:0 0 14px rgba(0,0,0,.9);opacity:.85}
+  a.pth:hover .play{opacity:1;color:var(--gold)}
+  .pth.none{background:linear-gradient(135deg,var(--vio),var(--pink))}
+  .vw{position:absolute;inset-inline-end:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;line-height:1.5}
+  .pb{min-width:0;display:flex;flex-direction:column;gap:6px}
+  .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ph b{font-size:15.5px;line-height:1.25}
+  .ph .len{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap}
+  .pp{font-size:13px;color:var(--mut);line-height:1.4}
+  .pref .pt{color:var(--tx);font-weight:700;font-size:13.5px;line-height:1.35;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pref .pt:hover{color:var(--gold)}
+  .pref small{display:block;color:var(--mut);font-size:12px;margin-top:2px}.pref small a{color:var(--gold);font-weight:800;text-decoration:none}
+  .pm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pm>span{font-size:12px;color:var(--mut);margin-inline-end:2px}
+  .mini{position:relative;display:block;width:92px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:#000;border:1px solid var(--line)}
+  .mini img{width:100%;height:100%;object-fit:cover;display:block}.mini:hover{border-color:var(--pink)}
+  .mini .vw{font-size:10px;inset-inline-end:3px;bottom:3px;padding:0 4px}
+  .pa{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}.pa a{text-decoration:none;display:inline-flex;align-items:center}
+  .fc .pm{margin:8px 0 2px}
+  @media (max-width:560px){.pk{grid-template-columns:1fr}}
+  .cmd{display:flex;align-items:center;gap:8px;background:#0b0414;border:1px solid var(--line);border-radius:12px;padding:7px 9px;margin:6px 0 2px}
+  .cmd code{flex:1;color:var(--gold);font-weight:800;overflow-wrap:anywhere}
+  .cmdl{font-size:12.5px;color:var(--mut)}
+  .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-4px 0 30px}
+  .tl div{border-radius:14px;padding:8px 12px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+  .tl div b{display:block;color:#fff;font-size:14px}
+  .tl div.on{border-color:var(--gold);background:linear-gradient(90deg,rgba(255,210,63,.18),rgba(255,138,61,.12));box-shadow:0 0 16px rgba(255,190,60,.25)}
+  @media(max-width:700px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .headline{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .headline .t{flex:1;min-width:220px}
+  .headline .t b{display:block;font-size:16px}
+  /* ---------------- format cards */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filters button{background:var(--card);color:var(--mut);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:13px}
+  .filters button[aria-pressed=true]{color:#fff;border-color:var(--pink);background:rgba(255,46,147,.22)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+  .fc{display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s}
+  .fc:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(120,0,90,.35);border-color:var(--line2)}
+  .fc .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.06);color:var(--mut);border:1px solid var(--line)}
+  .badge.now{background:var(--pink);color:#fff;border-color:var(--pink)}
+  .badge.gp{background:rgba(255,210,63,.14);color:var(--gold);border-color:rgba(255,210,63,.4)}
+  .stars{margin-inline-start:auto;font-size:15px;letter-spacing:1px;color:var(--gold);text-shadow:0 0 6px rgba(255,190,60,.7),0 1px 0 #000;white-space:nowrap}
+  .stars i{font-style:normal;color:rgba(255,255,255,.18);text-shadow:none}
+  .fc h4{margin:0;font-size:18px;line-height:1.25}
+  .fc .pr{font-size:14px;color:#ecdcf4}
+  .fc .proof{font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
+  .fc .proof b{color:var(--ok)}
+  .fc .proof a{color:#fff}
+  .fc .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+  /* ---------------- styles gallery */
+  .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .sc{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .sc video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;cursor:pointer}
+  .sc .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .sc h4{margin:0;font-size:19px;font-family:"GFH",sans-serif;font-style:italic}
+  .sc .tag{font-size:13.5px;color:#ecdcf4}
+  .sc .best{display:flex;gap:6px;flex-wrap:wrap}
+  .sc .best span{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:rgba(45,224,208,.12);color:var(--teal);border:1px solid rgba(45,224,208,.35)}
+  .sc .acts{margin-top:auto}
+  /* ---------------- footage / gameplay */
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  @media(max-width:980px){.two{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  td.n{white-space:nowrap}
+  .st{font-weight:800}.st.y{color:var(--ok)}.st.n{color:var(--mut)}
+  /* (2026-11-16) the pack card: Rockstar's copy in a row, the new-upload watcher's line, the Get it from Rockstar box */
+  td.n.rkcell{white-space:normal;min-width:140px}.rkcell .rkb{display:block;margin-top:6px;white-space:normal;text-align:start}
+  .rkcell .rkp{display:block;font-weight:600;font-size:12px;color:var(--mut,#c6a9d8)}
+  .pnew{margin-top:10px;font-size:13px;line-height:1.5}.pnew .wnew{color:var(--gold,#ffd23f);font-weight:700;margin-bottom:4px}
+  .rkage{border:1px solid var(--line2,rgba(255,120,200,.38));background:rgba(255,210,63,.08);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700}
+  .rkl{margin:10px 0;padding-inline-start:18px;font-size:13px;line-height:1.55}.rkl li{margin-bottom:4px}
+  .rkc{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:13.5px;cursor:pointer;margin-top:8px}.rkc input{margin-top:3px;flex:none}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--sun),var(--gold))}
+  .drop{margin:10px 0;border:2px dashed rgba(255,120,200,.4);border-radius:16px;padding:20px;text-align:center;color:var(--mut);cursor:pointer}
+  .drop b{display:block;color:#fff}
+  .drop.over{border-color:var(--pink);background:rgba(255,46,147,.08)}
+  /* (a My gameplay row: div.gp - the NEW badge is "badge gp" too, and this row's padding / border made it a big bar in the pack table) */
+  div.gp{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  div.gp .nm{flex:1;min-width:160px;font-weight:800;overflow-wrap:anywhere}
+  .capbox{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+  .capbox h5{margin:0 0 4px;font-size:14px}
+  .cap{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+  .cap .ck{width:18px;text-align:center;color:var(--mut)}.cap.done .ck{color:var(--ok)}
+  .cap .nm{flex:1;min-width:150px;overflow-wrap:anywhere}.cap.done .nm{color:var(--mut)}
+  .cap code{font-size:11.5px;color:var(--mut);overflow-wrap:anywhere}
+  .cap-h{margin-top:8px;font-size:12px}
+  .gpopts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0}
+  .gpopts label{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
+  /* each shot: Record it | Paste a link | Let Claude find it + its chip (other creators' gameplay = the member's choice, 2026-11-12) */
+  .cap .acts{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+  .cap .acts button{padding:4px 10px;font-size:12px;border-radius:9px}
+  .cst{font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;background:rgba(255,255,255,.06);color:var(--mut,#c6a9d8);overflow-wrap:anywhere}
+  .cst.rec{background:rgba(59,227,155,.14);color:var(--ok,#3be39b)}
+  .cst.cr{background:rgba(45,224,208,.14);color:var(--teal,#2de0d0)}
+  .cst.look{background:rgba(255,210,63,.14);color:var(--gold,#ffd23f)}
+  .cst.err{background:rgba(255,107,122,.14);color:var(--err,#ff6b7a)}
+  .lbox{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 2px;padding:8px;border:1px dashed var(--line2,rgba(255,120,200,.38));border-radius:12px}
+  .lbox input[type=text]{flex:1 1 220px;width:auto;min-width:0;padding:7px 10px;font-size:13px}
+  .lbox input[data-f=url]{flex-basis:100%}   /* (the link on its own line: 180 px cut it and its placeholder) */
+  #capFor .badge{display:inline-block;white-space:nowrap}   /* ("GTA 5 rehearsal" split over two lines at 1400 px) */
+  .lbox input.tm{flex:0 0 108px;width:108px}
+  .lbox .msg{flex-basis:100%;font-size:12px;line-height:1.45}
+  .cap .lerr{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;line-height:1.45;margin:2px 0 0;padding:6px 10px;border-radius:10px;background:rgba(var(--err-rgb,255,107,122),.08)}
+  .cap .lerr .bad{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+  .cst a{color:inherit;text-decoration:underline;margin-inline-start:4px}
+  .capbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+  .capbar code{font-size:12.5px;color:var(--gold,#ffd23f)}
+  /* (2026-11-17) the Footage tab opens the page: a one-line pointer to what is new / urgent, then Get gameplay from a link (always
+     there, the script's shots under it), then My gameplay and the official pack */
+  .fptr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 14px;border-radius:14px;font-size:13.5px;font-weight:700;
+    border:1px solid rgba(255,210,63,.45);background:linear-gradient(90deg,rgba(255,210,63,.14),rgba(255,138,61,.08))}
+  .fptr .t{flex:1 1 260px;min-width:0}.fptr .badge{flex:none}
+  .glink{margin-bottom:14px;border-color:var(--line2,rgba(255,120,200,.38));background:linear-gradient(160deg,rgba(255,46,147,.13),rgba(123,44,191,.16));
+    box-shadow:0 0 0 1px rgba(255,46,147,.12),0 14px 40px rgba(120,0,90,.25)}
+  .glink h4{font-family:"GFH",sans-serif;font-style:italic;font-size:22px}
+  .glink .gsub{margin:0 0 10px;font-size:13.5px;max-width:900px}
+  .glpre{margin:0 0 10px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.45;color:var(--gold,#ffd23f);
+    border:1px solid rgba(255,210,63,.4);background:rgba(255,210,63,.08)}
+  .glrow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .glrow .glg{flex:0 1 290px;min-width:150px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut,#c6a9d8)}
+  .glrow input#glUrl{flex:1 1 320px;width:auto;min-width:0}
+  .glrow input.tm{flex:0 0 118px;width:118px}
+  .glrow .go{flex:none;padding:10px 18px;font-size:14px}
+  @media(max-width:640px){.glrow .glg{flex-basis:100%}.glrow input#glUrl{flex-basis:100%}.glrow input.tm{flex:1 1 100px;width:auto}.glrow .go{flex:1 1 100%}}
+  .glmsg{font-size:12.5px;line-height:1.45;margin-top:6px;min-height:1em}
+  .gljob{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;line-height:1.45;margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+  .gljob .t{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+  .gljob.err{background:rgba(var(--err-rgb,255,107,122),.08)}
+  .glink .capbox{margin:14px 0 0}
+  /* (V5.1) the member's ONE switch, asked once at the top of the card, and the fill's state line over the list */
+  .aiask{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--gold,#ffd23f);background:rgba(255,210,63,.08)}
+  .aiask h5{margin:0 0 6px;font-size:15px;color:var(--gold,#ffd23f)}
+  .aiask p{margin:0 0 10px;font-size:13px;line-height:1.5;max-width:900px}
+  .aiask .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .aistate{margin:0 0 8px;padding:7px 12px;border-radius:10px;font-size:13px;line-height:1.5;background:rgba(255,255,255,.04);border-inline-start:3px solid var(--teal,#2de0d0)}
+  .aistate>div+div{margin-top:3px}
+  .aistate code{font-size:12.5px;color:var(--gold,#ffd23f);margin-inline-start:6px}
+  .aistate button{margin-inline-start:6px}
+  /* ---------------- news: a phone */
+  .newsw{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:900px){.newsw{grid-template-columns:1fr}}
+  .phone{border-radius:36px;border:10px solid #1c0b30;background:#0b0414;box-shadow:0 0 0 2px rgba(255,120,200,.35),0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+  .phone .bar2{display:flex;align-items:center;gap:8px;padding:10px 16px;background:linear-gradient(90deg,#3a0c5c,#a01d72);font-weight:900}
+  .phone .bar2 i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  .phone ul{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+  .phone li{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .phone li .src{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
+  .phone li a{display:block;color:#fff;text-decoration:none;font-weight:700;margin-top:2px}
+  .phone li a:hover{text-decoration:underline}
+  .of{font-size:10px;font-weight:900;letter-spacing:.06em;background:var(--ok);color:#04130c;border-radius:6px;padding:1px 6px}
+  input[type=text],input[type=number],select{width:100%;background:#0b0414;color:var(--tx);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit}
+  label.l{display:block;font-size:12.5px;font-weight:800;color:var(--mut);margin:10px 0 4px}
+  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+  .ok{color:var(--ok);font-weight:700}.bad{color:var(--err);font-weight:700}
+  /* ---------------- channels */
+  .tg{font-size:10px;font-weight:900;letter-spacing:.05em;border-radius:6px;padding:1px 6px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut);margin-inline-end:4px}
+  .tg.new{background:var(--ok);color:#04130c;border-color:var(--ok)}.tg.warn{background:#3a1010;color:#ffb3b3;border-color:#5a1d1d}
+  /* ---------------- rules */
+  .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .rule{position:relative;padding-inline-start:58px}
+  .rule .ic{position:absolute;inset-inline-start:16px;top:18px;width:30px;height:30px;color:var(--gold)}
+  .rule h4{margin:0 0 6px;font-size:16px}
+  .rule p{margin:0 0 6px;font-size:13.5px;color:#ecdcf4}
+  .rule .how{font-size:12.5px;color:var(--ok)}
+  .money{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .money b{font-family:"GFH",sans-serif;font-style:italic;font-size:34px;color:#7dffb3;text-shadow:0 0 14px rgba(59,227,155,.6)}
+  /* ---------------- write dialog + toast */
+  dialog{width:min(560px,92vw);border:1px solid var(--line2);border-radius:24px;background:linear-gradient(180deg,#2a0d4a,#160a2a);color:var(--tx);padding:22px 22px 18px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+  dialog::backdrop{background:rgba(8,2,16,.72);backdrop-filter:blur(4px)}
+  dialog h4{margin:0 0 4px;font-family:"GFH",sans-serif;font-style:italic;font-size:24px}
+  .x{position:absolute;inset-inline-end:14px;top:12px;background:transparent;color:var(--mut);font-size:22px;padding:4px 10px}
+  .toast{position:fixed;inset-inline-start:50%;bottom:24px;transform:translateX(-50%);background:#1c0b30;border:1px solid var(--line2);border-radius:14px;padding:12px 16px;max-width:min(560px,90vw);box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:60}
+  [dir=rtl] .toast{transform:translateX(50%)}
+  /* this week's numbers + the idea lab */
+  .hline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:12px}
+  .hline .bar{flex:1;min-width:110px;margin-top:0}
+  .wk{font-size:12.5px;color:var(--gold);margin:8px 0 2px;line-height:1.45}.wk a{color:var(--gold);font-weight:800}
+  .lab{margin-top:22px}.lab h4{margin:0 0 4px}.lab .sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+  .lab form,.lab .trow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lab form input,.lab .trow input{flex:1;min-width:220px;width:auto}
+  .vd{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}
+  .vd.proven{color:var(--ok);border-color:var(--ok)}.vd.crowded{color:var(--sun);border-color:var(--sun)}
+  .vd.open{color:var(--teal);border-color:var(--teal)}.vd.weak{color:var(--mut);border-color:var(--line2)}
+  .ev{display:grid;gap:8px;margin-top:8px}
+  .ev a{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;text-decoration:none;color:var(--tx);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:12px;padding:6px}
+  .ev a:hover{border-color:var(--pink)}.ev a.nm{opacity:.55}
+  .ev img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000;display:block}
+  .ev b{font-size:13px;font-weight:700;display:block;line-height:1.3}
+  .ev .ref{font-style:normal;font-size:11px;font-weight:900;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 5px;margin-inline-end:6px}.ev small{color:var(--mut);font-size:12px}
+  .sres{position:relative;margin-top:14px}.sres .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-inline-end:36px}
+  .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+  .idea .top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.idea h4{margin:8px 0 4px}.idea p{margin:0;font-size:14px}
+  .idea .hook{font-style:italic;margin-top:8px;color:#fff;font-size:14px}.idea .why{font-size:13.5px;margin-top:8px;line-height:1.45}
+  .idea .why b{color:var(--gold)}.idea .mine{font-size:12px;color:var(--mut);margin-top:6px}
+  .idea textarea{width:100%;min-height:96px;background:#0b0414;color:var(--tx);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit}
+  .idea .acts,.sres .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .badge.conf.high{color:var(--ok);border-color:var(--ok)}.badge.conf.low{color:var(--sun);border-color:var(--sun)}
+  .lreq{margin-top:10px;font-size:13.5px}
+</style>
+</head>
+<body>
+<header><a class="home" href="/#cat" aria-label="Auto B-Roll Studio - HOME" data-i18n-aria-label="ideation.home_aria"><div class="logo"></div><h1>Reaper V6</h1><span class="by"><span data-i18n="common.made_by">made by</span> Papa Tahibou TALL Daly</span></a>
+  <div class="navw"><button class="narr" id="nL" type="button" onclick="navGo(-1)" aria-label="Scroll tabs left" data-i18n-aria-label="nav.scroll_left" hidden>&#8249;</button><nav id="nav" aria-label="Studio tabs" data-i18n-aria-label="nav.aria"><a data-f="cat" href="/#cat" data-i18n="nav.home">HOME</a><a data-f="gta6" href="/gta6" class="on" aria-current="page">GTA 6 Farm<em class="hot">NEW</em></a><a data-f="ri" href="/#ri" title="Reaper Intelligence: what the Reaper remembers about your taste, how your niche's best channels edit, and the styles it builds for you" data-i18n-title="nav.ri_title">Reaper Intelligence<em class="nb">NEW</em></a><a data-f="anim" href="/#anim">Animation Builder<em class="hot">NEW</em></a><a data-f="idea" href="/ideation"><span data-i18n="nav.ideation">Ideation</span><em class="nb">NEW</em></a><a data-f="editor" href="/editor" target="_blank" rel="noopener" title="The Editor: your video on a timeline - watch it, leave notes for Claude, render it with one button" data-i18n-title="nav.editor_title"><span data-i18n="nav.editor">Editor</span><em class="hot">NEW</em></a><a data-f="reap" href="/#reap">Video Reaper</a><a data-f="shorts" href="/#shorts" data-more>Shorts Studio<em class="nb">V3</em></a><a data-f="stick" href="/#stick" data-v35 data-more style="display:none">Stickman Studio<em class="nb">V3.5</em></a><a data-f="doc3d" href="/#doc3d" data-doc3d data-more style="display:none">3D Doc Studio<em class="nb">BETA</em></a><a data-f="trend" href="/#trend"><span data-i18n="nav.trending">Trending styles</span><em class="hot">NEW</em></a><a data-f="vids" href="/#vids"><span data-i18n="nav.my_videos">My videos</span><span class="count" id="nrun" hidden></span></a><a data-f="pod" data-more href="/#pod">Clipping Farm</a><a data-f="head" data-more href="/#head"><span data-i18n="nav.head_cast">Head Cast Studio</span><em class="nb">V3</em></a><a data-f="ig" data-more href="/#ig"><span data-i18n="idx.nav.instagram_styles">Instagram styles</span><em class="hot">NEW</em></a></nav><button class="narr" id="nR" type="button" onclick="navGo(1)" aria-label="Scroll tabs right" data-i18n-aria-label="nav.scroll_right" hidden>&#8250;</button></div></header>
+
+<main>
+  <section class="hero" aria-labelledby="hT">
+    <div class="sun" aria-hidden="true"></div>
+    <svg class="skyline" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 120V84h40V60h26v24h30V40h34v44h22V70h30v14h40V30h24v-8h18v8h24v54h30V58h40v26h28V48h22v36h36V66h30v18h44V20h18v-6h14v6h18v64h30V54h36v30h26V74h34v10h42V36h30v48h24V62h40v22h30V44h22v40h38V70h26v14h40V52h34v32h28V64h30v20h26V84h30v36z"/></svg>
+    <svg class="palm l" viewBox="0 0 200 300" aria-hidden="true"><path fill="currentColor" d="M98 300c4-60 10-120 4-178l8-2c6 60 0 120-4 180zM104 122c-30-30-74-36-100-22 30-4 62 6 84 26-30-10-64-4-82 16 30-14 64-10 84 6-20 4-40 20-46 40 18-20 44-30 62-28zm0 0c22-34 66-46 96-38-30 0-60 14-80 38 32-18 66-18 86-4-30-8-64 0-84 16 24 0 48 12 60 30-18-16-46-24-66-22z"/></svg>
+    <svg class="palm r" viewBox="0 0 200 300" aria-hidden="true"><path fill="currentColor" d="M98 300c4-60 10-120 4-178l8-2c6 60 0 120-4 180zM104 122c-30-30-74-36-100-22 30-4 62 6 84 26-30-10-64-4-82 16 30-14 64-10 84 6-20 4-40 20-46 40 18-20 44-30 62-28zm0 0c22-34 66-46 96-38-30 0-60 14-80 38 32-18 66-18 86-4-30-8-64 0-84 16 24 0 48 12 60 30-18-16-46-24-66-22z"/></svg>
+    <div class="sea" aria-hidden="true"></div>
+    <div class="htx">
+      <div class="brand">
+        <div class="k" data-i18n="gta6.hero.kicker">Welcome to Leonida</div>
+        <h2 id="hT">GTA 6 <i>Farm</i></h2>
+      </div>
+      <div class="hmid">
+        <p data-i18n="gta6.hero.sub2">Everything to farm the biggest launch in years: what to post this week, formats that pulled millions on tiny channels, Rockstar's official footage on your exact lines, and GTA styles that never look generic.</p>
+        <div class="chips" id="dates"></div>
+      </div>
+      <button class="go hgo" type="button" id="heroGo" data-i18n="gta6.hero.start">Start today's video</button>
+      <div class="board" aria-live="polite"><b id="days">–</b><span id="daysL"></span><em id="phaseShort"></em></div>
+    </div>
+  </section>
+
+  <div class="tabsw"><nav class="tabs" role="tablist" aria-label="GTA 6 Farm sections" data-i18n-aria-label="gta6.secs_aria" id="tabs">
+    <!-- (2026-11-17, Papa Tahibou TALL: "the footage section should be in the gta6 FARM before the today plan" - Footage first and the tab the page
+         opens on; then Today's plan and its own steps' order - Formats, Styles -, the launch-week desks News and Clips, research, rules) -->
+    <button role="tab" type="button" data-t="footage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span data-i18n="gta6.tab.footage">Footage</span></button>
+    <button role="tab" type="button" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span data-i18n="gta6.tab.today">Today</span></button>
+    <button role="tab" type="button" data-t="formats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l4-4h4l-4 4M11 7l4-4h4l-4 4"/></svg><span data-i18n="gta6.tab.formats">Formats</span></button>
+    <button role="tab" type="button" data-t="styles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15.5 15H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7.5" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg><span data-i18n="gta6.tab.styles">Styles</span></button>
+    <button role="tab" type="button" data-t="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span data-i18n="gta6.tab.news">News</span></button>
+    <button role="tab" type="button" data-t="clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg><span data-i18n="gta6.tab.clips">Clips</span></button>
+    <button role="tab" type="button" data-t="channels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span data-i18n="gta6.tab.channels">Channels</span></button>
+    <button role="tab" type="button" data-t="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i18n="gta6.tab.rules">Money rules</span></button>
+  </nav><a class="ablink" id="gAnim" href="/#anim:gta6" aria-label="Animation Builder" title="Build your own GTA 6 style from the animations you like" data-i18n-title="gta6.anim.title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>Animation Builder</span></a><button class="ghost small cust" type="button" id="custBtn" aria-haspopup="dialog">⚙ <span data-i18n="gta6.custom.btn">Customize</span></button></div>
+
+  <!-- FOOTAGE (2026-11-17, Papa Tahibou TALL: "where is the option to add the link should be easy to see ... everything needed or new or
+       important should be the first thing they see"): the first tab, the one the page opens on. Its order: a one-line pointer to
+       what is new / urgent, Get gameplay from a link (always there - no GTA 6 script needed; the script's shots under it), your own
+       recordings (My gameplay), then Rockstar's official pack (its new videos first) -->
+  <section class="pane" id="p_footage" role="tabpanel">
+    <div class="fptr" id="footPtr" hidden></div>
+    <h3 data-i18n="gta6.sec.footage">Footage</h3>
+    <p class="lead" data-i18n="gta6.foot.lead">Gameplay first: paste a link of a public gameplay video, drop your own recordings, and keep Rockstar's official videos on this PC. Every moment is described, so the editor puts the exact shot on each line (Lucia, a Vice City street, a boat in the Keys) - your own recordings always first.</p>
+    <div class="card glink" id="glCard">
+      <!-- (V5.1) the member's ONE switch: asked once, at the very top of this card, until chosen (aiAsk) -->
+      <div class="aiask" id="aiAsk" role="region" aria-labelledby="aiAskH" hidden></div>
+      <h4 data-i18n="gta6.cap.title">Get gameplay from a link</h4>
+      <p class="muted gsub" data-i18n="gta6.glink.sub">Paste the link of a public gameplay video - YouTube, X, TikTok, Twitch or Kick - and the seconds you want. Only those seconds download (60 at most, without the game's sound); the clip goes into My gameplay, credited to its creator, and your next GTA 6 video can use it. No script needed.</p>
+      <div class="glpre" id="glPre" role="note" hidden></div>
+      <div class="glrow" id="glRow">
+        <label class="glg"><span data-i18n="gta6.gp.game_label">Game</span>
+          <select id="glGame">
+            <option value="gta6" data-i18n="gta6.gp.g_gta6">GTA 6</option>
+            <option value="gta5" data-i18n="gta6.gp.g_gta5">GTA 5 (only for lines about GTA 5)</option>
+            <option value="online" data-i18n="gta6.gp.g_online">GTA Online (only for lines about it)</option>
+            <option value="sa" data-i18n="gta6.gp.g_sa">GTA San Andreas (only for lines about it)</option>
+            <option value="iv" data-i18n="gta6.gp.g_iv">GTA IV (only for lines about it)</option>
+            <option value="rdr2" data-i18n="gta6.gp.g_rdr2">Red Dead Redemption 2 (only for lines about it)</option>
+          </select></label>
+        <input type="text" dir="ltr" id="glUrl" data-focus="gameplay-link" maxlength="600" data-i18n-placeholder="gta6.cap.link_ph" data-i18n-aria-label="gta6.cap.link_ph" placeholder="Link of a gameplay video" aria-label="Link of a gameplay video">
+        <input type="text" dir="ltr" class="tm" id="glFrom" maxlength="12" data-i18n-placeholder="gta6.cap.from_ph" data-i18n-aria-label="gta6.cap.from_ph" placeholder="From (1:23)" aria-label="From (1:23)">
+        <input type="text" dir="ltr" class="tm" id="glTo" maxlength="12" data-i18n-placeholder="gta6.cap.to_ph" data-i18n-aria-label="gta6.cap.to_ph" placeholder="To (1:40)" aria-label="To (1:40)">
+        <button class="go small" type="button" id="glAdd" data-i18n="gta6.glink.add">Add the clip</button>
+      </div>
+      <div class="glmsg muted" id="glMsg" role="status" aria-live="polite"></div>
+      <div id="glJobs"></div>
+      <div class="capbox" id="capBox" hidden>
+        <h5 id="capH" data-i18n="gta6.cap.shots">The shots your script needs</h5>
+        <p class="muted" id="capFor" style="margin:0 0 6px;font-size:13px"></p>
+        <div class="aistate" id="aiState" role="status" aria-live="polite" hidden></div>
+        <div id="capList"></div>
+        <div class="capbar" id="capBar"></div>
+        <p class="muted capHow" style="margin:8px 0 0;font-size:12.5px" data-i18n="gta6.cap.how">For each shot: paste the link of a public gameplay video that shows it (only its seconds download, credited to its creator), record it on your console and drop the file below (name it as shown, or pick its shot when you drop it), or let Claude find it in other creators' videos. The video then shows it on exactly its lines.</p>
+        <p class="muted capHow" style="margin:4px 0 0;font-size:12.5px" data-i18n="gta6.cap.how2">Your own recordings always come first. Ask Claude for the full shot list (where, when, how).</p>
+        <p class="muted" id="aiHow" style="margin:8px 0 0;font-size:12.5px" data-i18n="gta6.ai.how" hidden>Claude fills every gameplay shot by itself - first from the GTA 6 streams you watch live, then from the exact moment in other creators' public videos. It checks each clip (the right moment, real gameplay, no facecam, logo or captions) and credits it. Your own recordings and links always come first.</p>
+      </div>
+    </div>
+    <!-- (V5.1) the GTA 6 Stream Farm: live GTA 6 streams -> video-idea folders, right under Get gameplay from a link (Papa Tahibou TALL 11-17:
+         the link card first - the live card is the next important thing; above My gameplay and the official pack) -->
+    <div class="card" id="lwGtaCard" style="margin-bottom:14px">
+      <h4 data-i18n="gta6.live.title">Watch GTA 6 streams live</h4>
+      <p class="muted" style="margin:0;font-size:13.5px" data-i18n="gta6.live.lead">Add GTA 6 streams - the studio watches them for you: it listens to the streamers, looks at the game and reads the chat, and saves every good moment in a folder per video idea.</p>
+      <div id="lwGta"></div>
+    </div>
+    <div class="two">
+      <div class="card" id="gpCard">
+        <h4 data-i18n="gta6.gp.title">My gameplay</h4>
+        <p class="muted" style="margin:0 0 4px;font-size:13.5px" data-i18n="gta6.gp.sub">Your own recordings: record your play (PS5 Create button, Xbox Capture or PC capture) and drop the files here. The studio cuts them into moments, tags what each one shows and puts them on the right lines - before the official footage. The clips you add from a link land here too.</p>
+        <div class="gpopts">
+          <label><span data-i18n="gta6.gp.game_label">Game</span>
+            <select id="gpGame">
+              <option value="gta6" data-i18n="gta6.gp.g_gta6">GTA 6</option>
+              <option value="gta5" data-i18n="gta6.gp.g_gta5">GTA 5 (only for lines about GTA 5)</option>
+              <option value="online" data-i18n="gta6.gp.g_online">GTA Online (only for lines about it)</option>
+              <option value="sa" data-i18n="gta6.gp.g_sa">GTA San Andreas (only for lines about it)</option>
+              <option value="iv" data-i18n="gta6.gp.g_iv">GTA IV (only for lines about it)</option>
+              <option value="rdr2" data-i18n="gta6.gp.g_rdr2">Red Dead Redemption 2 (only for lines about it)</option>
+            </select></label>
+          <label><span data-i18n="gta6.gp.cue_label">Shot from the checklist</span>
+            <select id="gpCue"><option value="" data-i18n="gta6.gp.cue_none">None - just footage</option></select></label>
+        </div>
+        <div class="drop" id="gpDrop" role="button" tabindex="0" data-i18n-html="gta6.gp.drop"><b>Drop your gameplay recordings here</b>or click to choose (mp4, mov, mkv, webm)</div>
+        <input type="file" id="gpFile" accept="video/*,.mkv,.mp4,.mov,.webm" multiple hidden />
+        <div id="gpList"></div>
+        <ul class="muted" style="font-size:12.5px;margin:10px 0 0;padding-inline-start:18px">
+          <li data-i18n="gta6.gp.r1">Your own recordings come first. Other creators' clips only when you choose them on the list above - each one credited. The game's sound never goes into a video (the radio is licensed music).</li>
+          <li data-i18n="gta6.gp.r2">No violent moment is ever placed in the first 7 seconds (YouTube's 2026 rule).</li>
+        </ul>
+      </div>
+      <div class="card" id="packCard">
+        <h4 data-i18n="gta6.pack.title">Official footage pack</h4>
+        <p class="muted" style="margin:0 0 10px;font-size:13.5px" data-i18n="gta6.pack.sub">Rockstar's official GTA VI videos, downloaded once on this computer. Used as short excerpts under your narration (commentary), never with the game's sound.</p>
+        <table><thead><tr><th data-i18n="gta6.pack.video">Video</th><th data-i18n="gta6.pack.length">Length</th><th data-i18n="gta6.pack.moments">Moments</th><th data-i18n="gta6.pack.status">On this PC</th></tr></thead><tbody id="packRows"></tbody></table>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="go" id="packGo" type="button" data-i18n="gta6.pack.download">Download the pack</button><span class="muted" id="packMsg" style="font-size:13px"></span></div>
+        <div class="bar" id="packBar" hidden><i style="width:0"></i></div>
+        <div class="pnew" id="packNew" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TODAY: three steps -->
+  <section class="pane" id="p_today" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.today.title">Today's plan</h3>
+    <p class="lead" id="todayLead"></p>
+    <div class="tl" id="tl"></div>
+    <div class="steps">
+      <div class="card step" id="st1"><span class="n">1</span><h4 data-i18n="gta6.today.s1">Get the official footage</h4>
+        <p class="sub" data-i18n="gta6.today.s1_sub">Rockstar's trailers and the 27-minute Extended Look, every shot described - downloaded once, about 1-2 GB.</p><div id="st1b"></div></div>
+      <div class="card step"><span class="n">2</span><h4 data-i18n="gta6.today.s2">Pick today's video</h4>
+        <p class="sub" data-i18n="gta6.today.s2_sub">The best formats this week, each with a real video that proves it - watch one, then write yours.</p><div class="pick" id="st2b"></div></div>
+      <div class="card step"><span class="n">3</span><h4 data-i18n="gta6.today.s3">Make it in Claude</h4>
+        <p class="sub" data-i18n="gta6.today.s3_sub">In the Claude console, type these two lines, one after the other:</p>
+        <div class="cmd"><code>process my script requests</code><button class="ghost small" type="button" data-copy="process my script requests" data-i18n="common.copy">Copy</button></div>
+        <div class="cmdl" data-i18n="gta6.today.cmd1">Writes the script - 3 researchers check every fact first.</div>
+        <div class="cmd"><code>make my video</code><button class="ghost small" type="button" data-copy="make my video" data-i18n="common.copy">Copy</button></div>
+        <div class="cmdl" data-i18n="gta6.today.cmd2">Edits it with Rockstar's official shots on your lines. Pick a GTA style in the Styles tab first.</div></div>
+    </div>
+    <div class="card lab" id="lab">
+      <h4 data-i18n="gta6.lab.title">Your own idea</h4>
+      <p class="sub" data-i18n="gta6.lab.sub">Check any idea against this week's real uploads - or let Claude find what is trending, with the videos that prove it. Tweak it until you love it, then write the script.</p>
+      <form id="labForm"><input type="text" id="labQ" maxlength="200" data-i18n-placeholder="gta6.lab.ph" placeholder="Type an idea or a format - e.g. GTA 6 police AI explained">
+        <button class="go" type="submit" data-i18n="gta6.lab.check">Check it</button></form>
+      <div class="trow"><input type="text" id="labAngle" maxlength="200" data-i18n-placeholder="gta6.lab.angle_ph" placeholder="Optional: what kind of ideas - e.g. Shorts only, money, the map">
+        <button class="ghost" type="button" id="trendBtn" data-i18n="gta6.lab.trend">Ask Claude for trending ideas</button></div>
+      <div id="labS"></div><div id="labR"></div><div class="ideas" id="labI"></div>
+    </div>
+    <div class="card notes" id="notesCard" style="margin-top:14px">
+      <h4 data-i18n="gta6.notes.title">Your notes for Claude</h4>
+      <p class="sub" data-i18n="gta6.notes.sub">What performed lately, what you learned, what Claude should do every time (language, style, length, tone…). Claude reads this before every GTA 6 script, idea and video.</p>
+      <textarea id="notesTx" maxlength="3000" rows="4" data-i18n-placeholder="gta6.notes.ph" placeholder="e.g. My Shorts on Lucia did 3x my usual views. Always write in Spanish. Use the Sunset Countdown style for lists. Keep long videos under 12 minutes."></textarea>
+      <div class="nrow"><button class="go small" type="button" id="notesSave" data-i18n="gta6.notes.save">Save notes</button>
+        <span id="notesMsg" class="muted" style="font-size:12.5px" role="status"></span><span class="cnt" id="notesCnt"></span></div>
+    </div>
+    <div class="card headline" id="todayNews" hidden></div>
+  </section>
+
+  <!-- FORMATS -->
+  <section class="pane" id="p_formats" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.sec.formats">Formats that win</h3>
+    <p class="lead" data-i18n="gta6.formats.lead">Every card is a format that is pulling views right now, with the proof. The stars show how hot it is. Tap Write it - Claude researches and writes it in any language.</p>
+    <div class="filters" id="filters">
+      <button type="button" data-f="week" aria-pressed="true" data-i18n="gta6.filter.week">This week</button>
+      <button type="button" data-f="all" aria-pressed="false" data-i18n="gta6.filter.all">All</button>
+      <button type="button" data-f="long" aria-pressed="false" data-i18n="gta6.filter.long">Long-form</button>
+      <button type="button" data-f="short" aria-pressed="false" data-i18n="gta6.filter.short">Shorts</button>
+    </div>
+    <div class="grid" id="fGrid"></div>
+    <div id="heatF"></div>
+  </section>
+
+  <!-- STYLES -->
+  <section class="pane" id="p_styles" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.tab.styles">Styles</h3>
+    <p class="lead" data-i18n="gta6.styles.lead">Editing styles rebuilt from the GTA channels winning right now - each one looks different, so your channel never looks generic. Hover to preview, then use it for your video.</p>
+    <div class="sgrid">
+      <div class="card sc add" id="addStyleCard"><div class="b">
+        <h4 data-i18n="gta6.addstyle.title">+ Add my style</h4>
+        <div class="tag" data-i18n="gta6.addstyle.sub">Clone any channel's editing: paste its link - Claude studies its best-performing videos frame by frame and rebuilds the editing as your own style. Clone as many as you want.</div>
+        <label class="l" for="asLink" data-i18n="gta6.addstyle.link">Channel link, @handle or playlist</label>
+        <input type="text" id="asLink" maxlength="300" data-i18n-placeholder="gta6.addstyle.link_ph" placeholder="https://www.youtube.com/@channel">
+        <div class="row">
+          <div><label class="l" for="asName" data-i18n="gta6.addstyle.name">Name your style</label>
+            <input type="text" id="asName" maxlength="60" data-i18n-placeholder="gta6.addstyle.name_ph" placeholder="My GTA style"></div>
+          <div style="flex:0 0 130px"><label class="l" for="asN" data-i18n="gta6.addstyle.n">Best videos to study</label>
+            <select id="asN"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select></div>
+        </div>
+        <button class="go" type="button" id="asGo" data-i18n="gta6.addstyle.go">Clone this channel's style</button>
+        <div id="asMsg" role="status"></div>
+      </div></div>
+      <div id="sGridMine"></div>
+      <div id="sGrid" style="display:contents"></div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="pane" id="p_news" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.sec.news">News today</h3>
+    <p class="lead" data-i18n="gta6.news.lead">The last 48 hours of GTA 6 headlines (Google News + Rockstar's Newswire), refreshed every 3 hours while this page is open. One click turns them into today's news video: 3 researchers check every story before the script is written.</p>
+    <div class="newsw">
+      <div class="phone"><div class="bar2"><i></i><span data-i18n="gta6.news.feed">Leonida News</span></div><ul id="newsList"></ul></div>
+      <div class="card">
+        <h4 data-i18n="gta6.news.write">Write today's news video</h4>
+        <div class="row"><div><label class="l" for="nLang" data-i18n="gta6.write.lang">Script language</label><select id="nLang"></select></div>
+          <div style="max-width:120px"><label class="l" for="nMin" data-i18n="gta6.write.minutes">Minutes</label><input type="number" id="nMin" min="4" max="30" value="10" /></div></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center"><button class="go" id="nWrite" type="button" data-i18n="gta6.news.write_btn">Write it</button>
+          <button class="ghost" id="nRef" type="button" data-i18n="gta6.news.refresh">Refresh</button><span class="muted" id="nMsg" style="font-size:13px"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIPS -->
+  <section class="pane" id="p_clips" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.sec.clips">Clips</h3>
+    <p class="lead" data-i18n="gta6.clips.lead">Launch week will be the biggest week of GTA streams and gameplay ever - trailer reactions alone did 1.6M and 1M views on clip channels. Clip right here: send a link, pick your styles, tie it to today's news.</p>
+    <div class="two">
+      <div class="card" id="cDesk">
+        <h4 data-i18n="gta6.cdesk.title">Clip a video or a stream</h4>
+        <p class="muted" style="margin:0 0 6px;font-size:13.5px" data-i18n="gta6.cdesk.sub">Paste the link - your gameplay video, your stream or a client's stream - or upload the file. Claude finds the best GTA 6 moments and cuts them into Shorts in the styles you tick.</p>
+        <label class="l" for="cdLink" data-i18n="gta6.cdesk.link">Link to clip from</label>
+        <input type="text" id="cdLink" maxlength="400" data-i18n-placeholder="gta6.cdesk.link_ph" placeholder="YouTube, Twitch or Kick link">
+        <div class="muted" style="font-size:12.5px;margin-top:8px"><label for="cdFile" data-i18n="gta6.cdesk.or_upload">or upload the file:</label> <input type="file" id="cdFile" accept="video/*,.mkv,.mov,.mp4"></div>
+        <label class="l" data-i18n="gta6.cdesk.type">What is in it</label>
+        <div class="seg" id="cdType" role="radiogroup">
+          <button type="button" data-v="gaming" role="radio" aria-checked="false" data-i18n="gta6.cdesk.type_gaming">Gameplay only</button>
+          <button type="button" data-v="gaming_cam" class="on" role="radio" aria-checked="true" data-i18n="gta6.cdesk.type_cam">Gameplay + facecam</button>
+          <button type="button" data-v="chatting" role="radio" aria-checked="false" data-i18n="gta6.cdesk.type_talk">Just talking</button>
+        </div>
+        <label class="l" data-i18n="gta6.cdesk.styles">Clip styles (up to 4)</label>
+        <div class="chips" id="cdStyles"></div>
+        <div class="row">
+          <div><label class="l" for="cdCount" data-i18n="gta6.cdesk.count">Clips per style</label>
+            <select id="cdCount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+          <div><label class="l" for="cdSfx" data-i18n="gta6.cdesk.sfx">Sound effects</label>
+            <select id="cdSfx"><option value="on" data-i18n="gta6.cdesk.sfx_with">With (recommended)</option><option value="off" data-i18n="gta6.cdesk.sfx_without">Without - voice + game sound only</option></select></div>
+        </div>
+        <label class="l" for="cdNews" data-i18n="gta6.cdesk.news">Tie it to a GTA 6 news story (optional)</label>
+        <select id="cdNews"></select>
+        <input type="text" id="cdNewsOwn" maxlength="200" hidden style="margin-top:8px" data-i18n-placeholder="gta6.cdesk.news_own_ph" placeholder="The news these clips should hook on">
+        <div class="row">
+          <div><label class="l" for="cdWa" data-i18n="gta6.cdesk.window_from">From minute (optional)</label><input type="number" id="cdWa" min="0" step="1"></div>
+          <div><label class="l" for="cdWb" data-i18n="gta6.cdesk.window_to">To minute</label><input type="number" id="cdWb" min="1" step="1"></div>
+        </div>
+        <label class="l" for="cdInstr" data-i18n="gta6.cdesk.instr">What Claude looks for (edit it if you want)</label>
+        <textarea id="cdInstr" rows="4" maxlength="1500" class="cta"></textarea>
+        <div class="muted" style="font-size:12.5px;margin:10px 0 0" data-i18n="gta6.clips.rights">Only your own streams, a client's, or a clipping program that allows it.</div>
+        <button class="go" type="button" id="cdGo" style="margin-top:12px" data-i18n="gta6.cdesk.go">Send to Claude</button>
+        <div id="cdMsg" role="status"></div>
+      </div>
+      <div class="card" id="cStyle">
+        <h4 data-i18n="gta6.cstyle.title">Bring your clip style</h4>
+        <p class="muted" style="margin:0 0 6px;font-size:13.5px" data-i18n="gta6.cstyle.sub">Paste a Short, a playlist or a channel whose clips you love - for example GTA "what happens if" Shorts. Claude studies them frame by frame and builds the clip style as your own; it shows up in the clip styles here. Add as many as you want.</p>
+        <label class="l" for="csLink" data-i18n="gta6.cstyle.link">Short, playlist or channel link</label>
+        <input type="text" id="csLink" maxlength="400" data-i18n-placeholder="gta6.addstyle.link_ph" placeholder="https://www.youtube.com/@channel">
+        <label class="l" for="csName" data-i18n="gta6.cstyle.name">Name your clip style</label>
+        <input type="text" id="csName" maxlength="60" data-i18n-placeholder="gta6.cstyle.name_ph" placeholder="My GTA clips">
+        <button class="go" type="button" id="csGo" style="margin-top:12px" data-i18n="gta6.cstyle.go">Clone this clip style</button>
+        <div id="csMsg" role="status"></div>
+        <div class="muted" style="font-size:12.5px;margin:16px 0 6px;font-weight:800" data-i18n="gta6.cstyle.moments">What a GTA 6 moment is:</div>
+        <ul style="margin:0;padding-inline-start:18px;font-size:13.5px">
+          <li data-i18n-html="gta6.clips.l1"><b>Reactions:</b> the first sight of a place, a car or a character - the jaw-drop and the scream.</li>
+          <li data-i18n-html="gta6.clips.l2"><b>Chaos:</b> a chase, a crash, a wanted level going up, a plan going wrong.</li>
+          <li data-i18n-html="gta6.clips.l3"><b>Funny NPCs and glitches</b>, and the streamer's best lines.</li>
+          <li data-i18n-html="gta6.clips.l4"><b>Safe by default:</b> the stream's music is removed (licensed radio), and no clip opens on a kill, blood or a body.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- CHANNELS -->
+  <section class="pane" id="p_channels" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.sec.hunt">Channel hunting</h3>
+    <p class="lead" data-i18n="gta6.hunt.lead">New and small channels getting huge views are the signal. Follow them in My feeds, reap the style of the one you want to beat, and translate a winning format into a language nobody covers yet (the language box on every format card).</p>
+    <div class="two" style="margin-bottom:14px">
+      <div class="card"><h4 data-i18n="gta6.feed.title">Your GTA 6 feed</h4>
+        <p class="muted" style="margin:0 0 12px;font-size:13.5px" data-i18n="gta6.feed.sub">A My feeds section that watches the GTA 6 niche for you: what YouTube recommends next to the winners, ranked by views per hour. New outliers ring the bell.</p><div id="feedBox"></div></div>
+      <div class="card"><h4 data-i18n="gta6.hunt.fresh_title">Fresh numbers</h4>
+        <p class="muted" style="margin:0 0 12px;font-size:13.5px" data-i18n="gta6.hunt.fresh_sub">The list below was measured on November 4. A new Niche Finder search finds the channels breaking out this week (about 5 minutes, gentle with YouTube).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" type="button" id="hLong" data-i18n="gta6.hunt.refresh_long">Search long-form channels</button><button class="ghost" type="button" id="hShort" data-i18n="gta6.hunt.refresh_shorts">Search Shorts channels</button></div>
+        <div class="muted" id="hMsg" style="font-size:13px;margin-top:8px"></div></div>
+    </div>
+    <div class="card" style="overflow-x:auto"><table><thead><tr><th data-i18n="gta6.hunt.channel">Channel</th><th data-i18n="gta6.hunt.subs">Subscribers</th><th data-i18n="gta6.hunt.age">Age</th><th data-i18n="gta6.hunt.usual">Usual views</th><th data-i18n="gta6.hunt.best">Best video</th><th></th></tr></thead><tbody id="huntRows"></tbody></table></div>
+  </section>
+
+  <!-- RULES -->
+  <section class="pane" id="p_rules" role="tabpanel" hidden>
+    <h3 data-i18n="gta6.sec.rules">Money rules</h3>
+    <div class="card money"><b>$</b><div id="moneyLine"></div></div>
+    <div class="rules" id="rulesGrid"></div>
+  </section>
+</main>
+
+<dialog id="wDlg" aria-labelledby="wT"><button class="x" type="button" id="wX" aria-label="Close" data-i18n-aria-label="common.close">&times;</button><div id="wBody"></div></dialog>
+<dialog id="cDlg" aria-labelledby="cT"><button class="x" type="button" id="cX" aria-label="Close" data-i18n-aria-label="common.close">&times;</button><div id="cBody"></div></dialog>
+<dialog id="rkDlg" aria-labelledby="rkT"><button class="x" type="button" id="rkX" aria-label="Close" data-i18n-aria-label="common.close">&times;</button><div id="rkBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/static/restart.js"></script>
+<script src="/static/navmore.js"></script>
+<script src="/static/tabs.js"></script>
+<script src="/static/bell.js"></script>
+<script src="/static/bugreport.js"></script>
+<script src="/static/ask.js"></script>   <!-- ask(): the page's own "are you sure?" box - the Claude app's Browser pane blocks the browser's own (2026-11-09) -->
+<script src="/static/livewatch.js"></script>   <!-- (V5.1) the GTA 6 Stream Farm card in Footage, under Get gameplay from a link: LiveWatch.mountGta("#lwGta") -->
+<script>LiveWatch.mountGta("#lwGta");</script>
+<script>
+/* GTA 6 Farm (/gta6, app/gta6_api.py + studio/gta6.py). Tabs: footage / today / formats / styles / news / clips / channels / rules
+   (#hash; no hash = the first tab the member did not hide - Footage, 2026-11-17). Everything heavy runs in the background; GET
+   /api/gta6 only reads files - polled every 4 s while a job runs, else each minute. */
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),js=v=>esc(JSON.stringify(v??""));   // (security report 1, H-04: js() for every handler value)
+let V=null,timer=null,FILTER="week",W=null;
+const TABS=["footage","today","formats","styles","news","clips","channels","rules"];
+const LANGS=["en","es","pt","fr","de","it","tr","ru","ar","nl","pl","id","hi","ja","ko","zh"];   // the script's language: a code (the server names it)
+const langOpts=()=>LANGS.map(c=>`<option value="${c}">${esc(I18N.langName(c)||c)}</option>`).join("");
+function toast(msg,ms){const e=$("#toast");e.textContent=msg;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||5000);}
+/* every call sends the drop zone's Game picker (X-GTA-Game): the shot list on My gameplay shows that game's recordings (the GTA 5 rehearsal) */
+const capGame=()=>{const s=document.getElementById("gpGame");return (s&&s.value)||"gta6";};
+async function api(path,body,method){const h=Object.assign(body?{"Content-Type":"application/json"}:{},{"X-GTA-Game":capGame()});
+  const r=await fetch(path,{method:method||(body?"POST":"GET"),headers:h,body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||("HTTP "+r.status)),{status:r.status,body:j});return j;}
+const day=s=>I18N.date(new Date(s+"T12:00:00"));
+const fname=k=>t(`gta6.fmtname.${k}`);
+function copyTxt(s){try{navigator.clipboard.writeText(s);toast(t("common.copied"));}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copyTxt(b.dataset.copy);});
+
+/* ---------------- tabs (#footage, #today, #formats ...): no hash / an unknown one = the first tab not hidden in Customize
+   (Footage; Today when the member hid Footage - Today itself never hides) */
+const firstTab=()=>TABS.find(x=>{const b=document.querySelector(`#tabs button[data-t="${x}"]`);return b&&!b.hidden;})||"today";
+function tab(name,push){if(!TABS.includes(name))name=firstTab();
+  document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===name;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+  TABS.forEach(x=>{$("#p_"+x).hidden=x!==name;});
+  if(push!==false&&location.hash!=="#"+name)try{history.replaceState(null,"","#"+name);}catch(e){}}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)tab(b.dataset.t);});
+$("#tabs").addEventListener("keydown",e=>{const bs=[...document.querySelectorAll("#tabs button:not([hidden])")],i=bs.indexOf(document.activeElement);if(i<0)return;
+  const f=document.documentElement.dir==="rtl"?-1:1,k={ArrowRight:i+f,ArrowLeft:i-f,Home:0,End:bs.length-1}[e.key];if(k===undefined)return;
+  e.preventDefault();const n=(k+bs.length)%bs.length;bs[n].focus();tab(bs[n].dataset.t);});
+addEventListener("hashchange",()=>tab(location.hash.slice(1),false));
+$("#heroGo").onclick=()=>{tab("today");$("#tabs").scrollIntoView({behavior:"smooth",block:"start"});};
+
+/* ---------------- hero */
+function hero(){const s=V.status,d=s.days;
+  $("#days").textContent=d>0?I18N.num(d):"0";
+  $("#daysL").textContent=d>0?t("gta6.hero.days_until",{n:d}):d===0?t("gta6.hero.launch_today"):t("gta6.hero.out_now");
+  $("#phaseShort").textContent=t(`gta6.phasetitle.${s.phase}`);
+  $("#dates").innerHTML=`<span class="chip">${th("gta6.hero.preload",{date:day(V.dates.preload)})}</span><span class="chip">${th("gta6.hero.launch",{date:day(V.dates.launch)})}</span>`+
+    `<span class="chip">${esc(V.dates.platforms)}</span>`;}
+
+/* ---------------- heat: wanted-level stars from the proof */
+function heat(f){if(f.fresh)return f.fresh.stars||0;const v=Math.max(0,...f.proof.map(p=>p.views||0));return v>=1.5e6?5:v>=1e6?4:v>=5e5?3:v>=2e5?2:v>0?1:0;}
+function heatLine(){const H=V.heat||{},j=V.jobs.heat||{};
+  if(j.status==="running")return `<div class="hline"><span>${th("gta6.heat.running",{done:j.done||0,total:j.total||22})}</span><div class="bar"><i style="width:${Math.round(100*(j.done||0)/Math.max(1,j.total||22))}%"></i></div></div>`;
+  const when=H.checked?th("gta6.heat.checked",{ago:I18N.ago(H.checked)}):th("gta6.heat.shipped",{date:day(H.measured)});
+  const warn=j.status==="blocked"?`<span class="bad">${th("gta6.heat.blocked")}</span>`:j.status==="error"?`<span class="bad">${th("gta6.heat.failed")}</span>`:"";
+  return `<div class="hline"><span>${when}</span>${warn}<button class="ghost small" type="button" onclick="heatGo()" title="${esc(t("gta6.heat.tip"))}">⟳ ${th("gta6.heat.refresh")}</button></div>`;}
+async function heatGo(){try{V=await api("/api/gta6/heat/refresh",{});draw();}catch(e){if(e.status!==409)toast(e.message);}}
+/* under the cards: this week's check + what to do when a member's format is not there (wait for the check, or the GTA 6 feed) */
+function heatFoot(){const run=(V.jobs.heat||{}).status==="running";
+  const act=V.feed?`<a href="/ideation#feeds">${th("gta6.feed.open")}</a>`:`<button class="ghost small" type="button" onclick="addFeed()">${th("gta6.feed.add")}</button>`;
+  return heatLine()+`<div class="hhint">${run?th("gta6.heat.hint_wait"):th("gta6.heat.hint")} ${act}</div>`;}
+function weekLine(f){const w=f.fresh;if(!w||f.kind!=="long")return "";const p=(w.top||[])[0];
+  if(!p)return `<div class="wk">${th("gta6.heat.open")}</div>`;
+  const views=I18N.raw(`<a href="https://youtu.be/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(I18N.compact(p.views))}</a>`);
+  const hits=w.hits>1?" · "+esc(tn("gta6.heat.hits",w.hits,{min:I18N.compact(20000)})):"";
+  return `<div class="wk">${th("gta6.heat.week",{views,name:p.channel||"?"})}${hits}</div>`;}
+function stars(n,f){if(!n&&f&&f.fresh)return `<span class="stars"><span class="badge">${th("gta6.heat.lane")}</span></span>`;return n?`<span class="stars" title="${esc(t("gta6.heat"))}" aria-label="${esc(t("gta6.heat_n",{n}))}">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`:`<span class="stars"><span class="badge gp">${th("gta6.heat.new")}</span></span>`;}
+
+/* ---------------- today */
+/* (2026-11-22 review F6) what YouTube REFUSED a pack video for (studio/gta6.py PACK_WHY): the age wall - "age_lane" = on a download proxy's own
+   login (F3) -, a login YouTube still age-checks, no copy this PC may download, a block. A plain "error" is no refusal: its try-again path stays
+   (Today's Download button, the card's size line) - its row still offers Get it from Rockstar */
+const REFUSED=["age","age_lane","age_login","noplay","blocked"];
+function today(){const s=V.status,P=V.pack,run=(V.jobs.download||{}).status==="running",have=P.every(o=>o.file||(REFUSED.includes(o.why)&&o.rockstar));
+  /* (2026-11-16: a video YouTube refused for age - 2026-11-21, bug mwngxwor: refused at all - waits for the member's own choice - Get it from Rockstar on the Footage tab - it never holds step 1;
+     the review: its moments are not counted as ready - the count is the moments on this PC) */
+  $("#todayLead").textContent=t(`gta6.phasenow.${s.phase}`);
+  $("#tl").innerHTML=V.phases.map(p=>`<div class="${p.id===s.phase?"on":""}"><b>${th(`gta6.phasetitle.${p.id}`)}</b>${p.id==="after"?th("gta6.cal.onwards",{date:day(p.from)}):th("gta6.cal.range",{a:day(p.from),b:day(p.to)})}</div>`).join("");
+  $("#st1").classList.toggle("done",have);
+  $("#st1b").innerHTML=have?`<div class="ok">✓ ${th("gta6.today.s1_done",{n:P.filter(o=>o.file).reduce((a,o)=>a+o.shots,0)})}</div>`:
+    run?`<div class="muted" style="font-size:13px">${th("gta6.pack.starting")}</div><div class="bar"><i style="width:${Math.round(100*((V.jobs.download||{}).done||0)/Math.max(1,(V.jobs.download||{}).total||1))}%"></i></div>`:
+    `<button class="go" type="button" onclick="packGo()">${th("gta6.pack.download")}</button>`;
+  const top=V.formats.filter(f=>f.now).sort((a,b)=>(heat(b)-heat(a))||(a.rank-b.rank)).slice(0,4);
+  $("#st2b").innerHTML=top.map(pickCard).join("")+
+    `<button type="button" class="ghost small" style="justify-content:center" onclick="tab('formats')">${th("gta6.today.more")}</button>`+heatFoot();
+  const n=((V.news||{}).items||[])[0],box=$("#todayNews");box.hidden=!n;
+  if(n)box.innerHTML=`<div class="t"><div class="muted" style="font-size:12.5px">${th("gta6.today.news_title")} · ${esc(n.source||"")}${n.t?" · "+esc(I18N.ago(n.t)):""}</div><b>${esc(n.title)}</b></div>`+
+    `<button class="go" type="button" onclick="newsWrite()">${th("gta6.today.news_btn")}</button>`;}
+
+/* ---------------- the real videos behind a format (f.refs: the shipped proof videos + this week's uploads using it) */
+const ytv=id=>`https://youtu.be/${encodeURIComponent(id)}`, yti=id=>`https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+function chUrl(r){return r.handle?`https://www.youtube.com/@${encodeURIComponent(String(r.handle).replace(/^@/,""))}`:r.cid?`https://www.youtube.com/channel/${encodeURIComponent(r.cid)}`:"";}
+function refViews(r){return r.week?th("gta6.pick.views_week",{views:I18N.compact(r.views)}):th("gta6.lab.views",{views:I18N.compact(r.views)});}
+function mini(r){return `<a class="mini" href="${ytv(r.id)}" target="_blank" rel="noopener" title="${esc(r.title+(r.channel?" - "+r.channel:""))}"><img loading="lazy" src="${yti(r.id)}" alt=""><span class="vw">${esc(I18N.compact(r.views))}</span></a>`;}
+function refStrip(f){const R=(f.refs||[]).slice(0,4);return R.length?`<div class="pm">${R.map(mini).join("")}</div>`:"";}
+function pickCard(f){const R=f.refs||[],m=R[0],st=styleOf(f),len=f.kind==="long"?th("gta6.len.min",{n:f.minutes}):th("gta6.len.sec",{n:f.seconds});
+  const big=m?`<a class="pth" href="${ytv(m.id)}" target="_blank" rel="noopener" aria-label="${esc(t("gta6.pick.watch_aria",{title:m.title}))}"><img loading="lazy" src="${yti(m.id)}" alt=""><span class="play" aria-hidden="true">▶</span><span class="vw">${esc(I18N.compact(m.views))}</span></a>`
+    :st&&st.poster?`<div class="pth"><img loading="lazy" src="${esc(st.poster)}" alt=""><span class="vw">${th("gta6.pick.style_preview")}</span></div>`:`<div class="pth none"></div>`;
+  let ref=`<div class="pref"><small>${th("gta6.pick.no_ref")}</small></div>`;
+  if(m){const u=chUrl(m),ch=u?I18N.raw(`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(m.channel)}</a>`):m.channel;
+    const name=/[A-Za-z]/.test(String(m.title||"").replace(/#\S+/g,""))?`<bdi>${esc(m.title)}</bdi>`:th("gta6.pick.top_short",{channel:m.channel});   // (a Short titled only with hashtags / in a script the page font has no letters for)
+    ref=`<div class="pref"><a class="pt" href="${ytv(m.id)}" target="_blank" rel="noopener">${name}</a><small>${m.channel?th("gta6.pick.by",{channel:ch})+" · ":""}${refViews(m)}${m.x?" · "+th("gta6.pick.x",{x:m.x}):""}${m.reupload?` <span class="tg warn">${th("gta6.hunt.tag_reupload")}</span>`:""}</small></div>`;}
+  const more=R.slice(1,4);
+  return `<div class="pk">${big}<div class="pb"><div class="ph"><b>${esc(fname(f.key))}</b><span class="len">${len}</span>${stars(heat(f),f)}</div>
+    <div class="pp">${esc(t(`gta6.fmtpromise.${f.key}`))}</div>${ref}
+    ${more.length?`<div class="pm"><span>${th("gta6.pick.also")}</span>${more.map(mini).join("")}</div>`:""}
+    <div class="pa"><button class="go small" type="button" onclick="openW(${js(f.key)})">${th("gta6.pick.write")}</button>${m&&!m.reupload?`<a class="ghost small" href="${ytv(m.id)}" target="_blank" rel="noopener">▶ ${th("gta6.pick.watch")}</a>`:""}</div></div></div>`;}
+
+/* ---------------- formats */
+function proofLine(f){if(!f.proof.length)return th("gta6.proof.none");
+  return f.proof.map(p=>{const name=p.handle?I18N.raw(`<a href="https://www.youtube.com/${esc(p.handle)}" target="_blank" rel="noopener">${esc(p.name)}</a>`):p.name;
+    const subs=p.subs?I18N.compact(p.subs):"–",views=I18N.compact(p.views);
+    if(p.median)return th("gta6.proof.median",{name,subs,views});
+    if(p.note==="new")return th("gta6.proof.new",{name,subs,views});
+    return p.x?th("gta6.proof.x",{name,subs,views,x:p.x}):th("gta6.proof.views",{name,subs,views});}).join("<br>");}
+function fcard(f){const long=f.kind==="long",ph=f.phases||[];
+  const badges=(f.now?`<span class="badge now">${th("gta6.badge.now")}</span>`:"")+(f.needs==="gameplay"?`<span class="badge gp">${th("gta6.badge.gameplay")}</span>`:"")+
+    (f.news?`<span class="badge">${th("gta6.badge.daily")}</span>`:"")+`<span class="badge">${long?th("gta6.len.min",{n:f.minutes}):th("gta6.len.sec",{n:f.seconds})}</span>`+
+    (!f.now&&ph.length?`<span class="badge">${th("gta6.badge.when",{phases:I18N.list(ph.map(x=>t(`gta6.phaseshort.${x}`)))})}</span>`:"")+stars(heat(f),f);
+  const st=styleOf(f);
+  return `<div class="card fc"><div class="top">${badges}</div><h4>${esc(fname(f.key))}</h4><div class="pr">${esc(t(`gta6.fmtpromise.${f.key}`))}</div>
+    ${refStrip(f)}${weekLine(f)}<div class="proof">${proofLine(f)}</div>${st?`<div class="muted" style="font-size:12.5px">${th("gta6.card.style",{style:st.name})}</div>`:""}
+    <div class="acts"><button class="go small" type="button" onclick="openW(${js(f.key)})">${th("gta6.write.open")}</button></div></div>`;}
+function styleOf(f){const S=V.styles||[];return S.find(s=>s.id===f.style)||(f.kind==="long"?S.find(s=>s.id==="gamehype"):null)||null;}   // a style not on this PC yet: Game Hype
+function formats(){const fs=V.formats.filter(f=>FILTER==="all"||(FILTER==="week"?f.now:f.kind===FILTER))
+    .sort((a,b)=>(b.now-a.now)||(heat(b)-heat(a))||(a.rank-b.rank));
+  $("#fGrid").innerHTML=fs.map(fcard).join("")||`<div class="muted">${th("gta6.formats.none")}</div>`;$("#heatF").innerHTML=heatFoot();}
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;FILTER=b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));formats();});
+
+/* ---------------- the write dialog */
+function openW(k){const f=V.formats.find(x=>x.key===k);if(!f)return;W={k,done:null,err:""};drawW();$("#wDlg").showModal();setTimeout(()=>{const i=$("#wTp");if(i)i.focus();},40);}
+function drawW(){const f=V.formats.find(x=>x.key===W.k),long=f.kind==="long";
+  if(W.done){$("#wBody").innerHTML=`<h4 id="wT">${esc(fname(f.key))}</h4><div class="ok" style="margin:10px 0">${W.done.auto?th("gta6.write.sent_auto"):th("gta6.write.sent")}</div>`+
+    (W.done.auto?"":`<div class="cmd"><code>process my script requests</code><button class="ghost small" type="button" data-copy="process my script requests">${th("common.copy")}</button></div>`)+
+    ((st=>st?`<div class="cmdl" style="margin-top:12px">${th("gta6.write.style",{style:st.name})}</div><a class="go small" style="display:inline-block;margin-top:6px;text-decoration:none;color:#fff" href="/#style:${encodeURIComponent(st.id)}">${th("gta6.write.use_style",{style:st.name})}</a>`:"")(styleOf(f)))+
+    `<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><a class="ghost small" style="text-decoration:none;display:inline-block" href="/ideation#scripts">${th("gta6.write.open_reaper")}</a><button class="go small" type="button" onclick="W.done=null;drawW()">${th("gta6.write.another")}</button></div>`;return;}
+  $("#wBody").innerHTML=`<h4 id="wT">${esc(fname(f.key))}</h4><div class="muted" style="font-size:13.5px">${esc(t(`gta6.fmtpromise.${f.key}`))}</div>
+    ${W.idea?`<label class="l">${th("gta6.lab.idea")}</label><div style="font-weight:800">${esc(W.ititle)}</div><div class="muted" style="font-size:12.5px;margin-top:4px">${th("gta6.lab.idea_note")}</div><input type="hidden" id="wTp" value="">`:
+    `<label class="l" for="wTp">${th("gta6.write.topic")}</label><input type="text" id="wTp" list="wDl" maxlength="300" placeholder="${esc(t("gta6.write.topic_ph"))}">`}
+    <datalist id="wDl">${(f.ideas||[]).map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+    <div class="row"><div><label class="l" for="wLg">${th("gta6.write.lang")}</label><select id="wLg">${langOpts()}</select></div>
+    ${long?`<div style="max-width:120px"><label class="l" for="wMn">${th("gta6.write.minutes")}</label><input type="number" id="wMn" min="3" max="60" value="${f.minutes}"></div>`:""}</div>
+    ${W.err?`<div class="bad" style="margin-top:10px">${esc(W.err)}</div>`:""}
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="go" type="button" onclick="sendW()">${th("gta6.write.send")}</button></div>
+    <div class="muted" style="font-size:12px;margin-top:10px">${long?th("gta6.write.hint_long"):th("gta6.write.hint_short")}</div>`;}
+async function sendW(){const f=V.formats.find(x=>x.key===W.k),body={format:W.k,topic:$("#wTp").value.trim(),lang:$("#wLg").value};
+  if(f.kind==="long")body.minutes=+$("#wMn").value||f.minutes;
+  try{const r=W.idea?await api("/api/gta6/lab/write",{idea:W.idea,lang:body.lang,minutes:body.minutes}):await api("/api/gta6/write",body);W.done={auto:r.auto};
+    if(W.idea)load();}catch(e){W.err=e.message;}drawW();}
+$("#wX").onclick=()=>$("#wDlg").close();
+$("#wDlg").addEventListener("click",e=>{if(e.target===$("#wDlg"))$("#wDlg").close();});
+
+/* ---------------- styles */
+function styles(){const S=V.styles||[];
+  $("#sGrid").innerHTML=S.map(s=>`<div class="card sc">${s.preview?`<video src="${esc(s.preview)}"${s.poster?` poster="${esc(s.poster)}"`:""} muted loop playsinline preload="none"></video>`:""}
+    <div class="b"><h4>${esc(s.name)}</h4><div class="tag">${esc(s.tagline||"")}</div>
+    ${(s.best||[]).length?`<div class="muted" style="font-size:12px">${th("gta6.styles.best")}</div><div class="best">${s.best.map(k=>`<span>${esc(fname(k))}</span>`).join("")}</div>`:""}
+    <div class="acts"><a class="go small" style="display:inline-block;text-decoration:none;color:#fff" href="/#style:${encodeURIComponent(s.id)}">${th("gta6.styles.use")}</a></div></div></div>`).join("");
+  document.querySelectorAll("#sGrid video").forEach(v=>{v.onmouseenter=()=>v.play().catch(()=>{});v.onmouseleave=()=>v.pause();v.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();});
+  myStyles();}
+
+/* ---------------- the member's own styles: "Add my style" = a Video Reaper channel request (its best videos, frame by frame) */
+let MINE_SIG="";
+function myStyles(){const M=V.mine||[],sig=JSON.stringify(M.map(m=>[m.id,m.status,m.stage,m.pct,!!m.preview]));if(sig===MINE_SIG)return;MINE_SIG=sig;
+  $("#sGridMine").innerHTML=M.map(m=>{const ready=["ready","done"].includes(m.status),err=["error","interrupted"].includes(m.status),wait=!m.status||m.status==="waiting";
+    const st=ready?`<span class="mst ok">${th("gta6.addstyle.st_ready")}</span>`:err?`<span class="mst err">${th("gta6.addstyle.st_error")}</span>`:
+      wait?`<span class="mst w">${th("gta6.addstyle.st_waiting")}</span>`:`<span class="mst r">${th("gta6.addstyle.st_running")}${m.pct?" · "+esc(I18N.num(m.pct))+"%":""}</span>`;
+    return `<div class="card sc">${m.preview?`<video src="${esc(m.preview)}"${m.poster?` poster="${esc(m.poster)}"`:""} muted loop playsinline preload="none"></video>`:""}
+      <div class="b"><h4>${esc(m.name)}</h4><div>${st}</div>`+(ready?`<div class="acts"><a class="go small" style="display:inline-block;text-decoration:none;color:#fff" href="/#style:${encodeURIComponent(m.id)}">${th("gta6.styles.use")}</a></div>`
+      :`<div class="cmd" style="margin-top:8px"><code>reap my style</code><button class="ghost small" type="button" data-copy="reap my style">${th("common.copy")}</button></div>`)+`</div></div>`;}).join("");
+  document.querySelectorAll("#sGridMine video").forEach(v=>{v.onmouseenter=()=>v.play().catch(()=>{});v.onmouseleave=()=>v.pause();});}
+const isVid=u=>/(watch\?v=|\/shorts\/|youtu\.be\/|\/live\/)/i.test(u);
+const okMsg=(el,html)=>{el.innerHTML=html;},badMsg=(el,s)=>{el.innerHTML=`<div class="bad" style="margin-top:8px">${esc(s)}</div>`;};
+const reapCmd=()=>`<div class="cmd"><code>reap my style</code><button class="ghost small" type="button" data-copy="reap my style">${th("common.copy")}</button></div>`;
+const defName=(link,r)=>t("gta6.hunt.reap_name",{name:(link.match(/@[\w.\-]+/)||[])[0]||(r&&r.title?r.title.slice(0,40):"GTA 6")});
+async function linkFor(raw,el){const u=raw.trim();if(!/[?&]list=/.test(u))return {link:u};   // a playlist: its most-watched video (the Video Reaper takes a video or a channel)
+  el.innerHTML=`<div class="muted" style="font-size:12.5px;margin-top:8px">${th("gta6.addstyle.reading")}</div>`;
+  return await api("/api/gta6/resolve",{link:u});}
+async function reapReq(fd){const r=await fetch("/api/reaper",{method:"POST",body:fd});let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j;}
+$("#asGo").onclick=async()=>{const raw=$("#asLink").value.trim(),el=$("#asMsg");if(!raw)return badMsg(el,t("gta6.addstyle.need_link"));
+  $("#asGo").disabled=true;
+  try{const r=await linkFor(raw,el),name=$("#asName").value.trim()||defName(raw,r),fd=new FormData();
+    fd.append("name",name);fd.append("niche","GTA 6");
+    if(r.playlist||isVid(r.link)){fd.append("n","1");fd.append("link",r.link);}            // one video (a playlist's most-watched one)
+    else{fd.append("n",$("#asN").value);fd.append("channel",r.link);fd.append("kind","long");}   // a channel: its best long videos
+    await reapReq(fd);
+    okMsg(el,(r.playlist?`<div class="muted" style="font-size:12.5px;margin-top:8px">${th("gta6.addstyle.from_playlist",{title:r.title||""})}</div>`:"")+
+      `<div class="ok" style="margin-top:8px">${th("gta6.addstyle.sent",{name})}</div>`+reapCmd());
+    $("#asLink").value="";$("#asName").value="";MINE_SIG="";load();
+  }catch(e){badMsg(el,e.message);}finally{$("#asGo").disabled=false;}};
+
+/* ---------------- your notes for Claude (Today): every GTA 6 script, idea and video follows them */
+let NOTES_DIRTY=false;
+function notesCount(){const n=$("#notesTx").value.length;$("#notesCnt").textContent=t("gta6.notes.count",{n:I18N.num(n),max:I18N.num(V.notes_max||3000)});}
+function notesView(){const tx=$("#notesTx");if(!NOTES_DIRTY&&document.activeElement!==tx)tx.value=V.notes||"";notesCount();}
+$("#notesTx").addEventListener("input",()=>{NOTES_DIRTY=true;$("#notesMsg").textContent="";notesCount();});
+$("#notesSave").onclick=async()=>{const b=$("#notesSave");b.disabled=true;
+  try{const j=await api("/api/gta6/notes",{text:$("#notesTx").value});V.notes=j.notes;NOTES_DIRTY=false;$("#notesTx").value=j.notes;
+    $("#notesMsg").textContent=t("gta6.notes.saved");notesCount();}catch(e){$("#notesMsg").textContent=e.message;}finally{b.disabled=false;}};
+
+/* ---------------- Customize: which of this page's tabs show (this browser), or the whole GTA 6 Farm tab off (⚙ Tabs brings it back) */
+const CKEY="yta_gta6_tabs_off";
+const cOff=()=>{try{return new Set(JSON.parse(localStorage.getItem(CKEY)||"[]"));}catch(e){return new Set();}};
+function custApply(){const o=cOff();document.querySelectorAll("#tabs button[data-t]").forEach(b=>{b.hidden=b.dataset.t!=="today"&&o.has(b.dataset.t);});
+  const ga=$("#gAnim");if(ga)ga.hidden=o.has("anim");}                  // the Animation Builder shortcut hides the same way
+function custOpen(){const o=cOff();
+  $("#cBody").innerHTML=`<h4 id="cT">${th("gta6.custom.title")}</h4><div class="muted" style="font-size:12.5px;margin:8px 0 4px;font-weight:800">${th("gta6.custom.tabs")}</div>`+
+    TABS.filter(x=>x!=="today").concat("anim").map(x=>{const s=document.querySelector(x==="anim"?"#gAnim span":`#tabs button[data-t="${x}"] span`);
+      return `<label class="ctab"><input type="checkbox" data-ct="${x}"${o.has(x)?"":" checked"}> ${esc(s?s.textContent:x)}</label>`;}).join("")+
+    `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><button class="ghost small" type="button" id="cHide">${th("gta6.custom.hide_all")}</button>`+
+    `<div class="muted" style="font-size:12px;margin-top:6px">${th("gta6.custom.hide_all_note")}</div></div>`+
+    `<div style="margin-top:16px"><button class="go small" type="button" id="cDone">${th("gta6.custom.done")}</button></div>`;
+  $("#cBody").querySelectorAll("input[data-ct]").forEach(c=>c.onchange=()=>{const s=cOff();c.checked?s.delete(c.dataset.ct):s.add(c.dataset.ct);
+    try{localStorage.setItem(CKEY,JSON.stringify([...s]));}catch(e){}custApply();});
+  $("#cHide").onclick=()=>{try{const k="yta_tabs_off",s=new Set(JSON.parse(localStorage.getItem(k)||"[]"));s.add("gta6");localStorage.setItem(k,JSON.stringify([...s]));}catch(e){}location.href="/";};
+  $("#cDone").onclick=()=>$("#cDlg").close();
+  $("#cDlg").showModal();}
+$("#custBtn").onclick=custOpen;
+$("#cX").onclick=()=>$("#cDlg").close();
+custApply();
+
+/* ---------------- Clips: the GTA clipping desk (a Clipping Farm stream request made right here) + your own clip style from a link */
+const CD={type:"gaming_cam",sel:null,news:[],all:null,sig:""};
+async function cdStyles(){if(CD.all===null){CD.all=[];try{CD.all=await (await fetch("/api/clipstyles")).json();}catch(e){}}
+  const mine=V&&V.myclips||[],sig=CD.all.length+"|"+mine.join(",");if(sig===CD.sig)return;CD.sig=sig;
+  const ok=CD.all.filter(s=>["stream_crew","stream_sitcom","stream_talk"].includes(s.id)||mine.includes(s.id))   // GTA's stream styles + the member's own
+    .map(s=>Object.assign({},s,{user:mine.includes(s.id)}));
+  if(!CD.sel)CD.sel=new Set(["stream_crew","stream_sitcom"].filter(id=>ok.some(s=>s.id===id)));
+  $("#cdStyles").innerHTML=ok.map(s=>`<label class="${CD.sel.has(s.id)?"on":""}" title="${esc(s.tagline||"")}"><input type="checkbox" value="${esc(s.id)}"${CD.sel.has(s.id)?" checked":""}> ${esc(s.name)}`+
+    (s.user?` <span class="yours">${th("gta6.cdesk.yours")}</span>`:"")+`</label>`).join("");
+  $("#cdStyles").querySelectorAll("input").forEach(c=>c.onchange=()=>{if(c.checked){if(CD.sel.size>=4){c.checked=false;return;}CD.sel.add(c.value);}else CD.sel.delete(c.value);
+    c.parentElement.classList.toggle("on",c.checked);});}
+let CD_NEWS="";
+function cdNews(){const it=((V.news||{}).items||[]).slice(0,8),sig=it.map(n=>n.title).join("|");if(sig===CD_NEWS)return;CD_NEWS=sig;CD.news=it;
+  const sel=$("#cdNews"),cur=sel.value;
+  sel.innerHTML=`<option value="">${th("gta6.cdesk.news_none")}</option>`+it.map((n,i)=>`<option value="n${i}">${esc(String(n.title||"").slice(0,110))}</option>`).join("")+
+    `<option value="own">${th("gta6.cdesk.news_own")}</option>`;
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;}
+$("#cdNews").onchange=()=>{$("#cdNewsOwn").hidden=$("#cdNews").value!=="own";};
+document.querySelectorAll("#cdType button").forEach(b=>b.onclick=()=>{CD.type=b.dataset.v;
+  document.querySelectorAll("#cdType button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b);});});
+function upForm(url,fd,onPct){return new Promise(res=>{const x=new XMLHttpRequest();x.open("POST",url);
+  x.upload.onprogress=e=>{if(e.lengthComputable)onPct(Math.round(100*e.loaded/e.total));};
+  x.onload=()=>{try{res(JSON.parse(x.responseText));}catch(e){res({error:"HTTP "+x.status});}};x.onerror=()=>res({error:t("idx.common.upload_failed")});x.send(fd);});}
+$("#cdGo").onclick=async()=>{const link=$("#cdLink").value.trim(),file=$("#cdFile").files[0],el=$("#cdMsg"),b=$("#cdGo");
+  if(!link&&!file)return badMsg(el,t("gta6.cdesk.need_link"));
+  if(!CD.sel||!CD.sel.size)return badMsg(el,t("gta6.cdesk.need_style"));
+  const fd=new FormData();fd.append("source_type","stream");
+  if(file)fd.append("video",file);else fd.append("link",link);
+  const wa=$("#cdWa").value.trim(),wb=$("#cdWb").value.trim();if(wa&&wb){fd.append("window_from",wa);fd.append("window_to",wb);}
+  fd.append("stream_type",CD.type);fd.append("strip_music","on");
+  [...CD.sel].forEach(id=>fd.append("clip_styles",id));fd.append("per_style",$("#cdCount").value);
+  let ins=$("#cdInstr").value.trim();const nv=$("#cdNews").value,n=nv&&nv!=="own"?CD.news[+nv.slice(1)]:null;
+  const src=n&&n.source&&!String(n.title||"").endsWith(n.source)?" - "+n.source:"";   // (a Google News title already ends with its source)
+  const peg=nv==="own"?$("#cdNewsOwn").value.trim():n?`${n.title}${src}${n.t?", "+I18N.date(new Date(n.t*1000)):""}`:"";
+  if(peg)ins+=(ins?"\n":"")+t("gta6.cdesk.peg",{news:peg});
+  fd.append("instructions",ins);fd.append("title",t("gta6.cdesk.req_title"));fd.append("sfx",$("#cdSfx").value);
+  b.disabled=true;let j;
+  try{j=file?await upForm("/api/podcast",fd,p=>{b.textContent=t("gta6.cdesk.uploading",{pct:I18N.num(p)});})
+        :await (await fetch("/api/podcast",{method:"POST",body:fd})).json();}catch(e){j={error:String(e.message||e)};}
+  b.disabled=false;b.textContent=t("gta6.cdesk.go");
+  if(!j||j.error)return badMsg(el,(j&&j.error)||"error");
+  const cmd="reap my stream "+j.slug;
+  okMsg(el,`<div class="ok" style="margin-top:8px">${th("gta6.cdesk.sent")}</div><div class="cmd"><code>${esc(cmd)}</code><button class="ghost small" type="button" data-copy="${esc(cmd)}">${th("common.copy")}</button></div>`+
+    (j.status==="downloading"?`<div class="muted" style="font-size:12.5px">${th("gta6.cdesk.downloading")}</div>`:"")+
+    `<div class="muted" style="font-size:12.5px;margin-top:4px"><a href="/#vids">${th("gta6.cdesk.vids")}</a></div>`);
+  $("#cdLink").value="";$("#cdFile").value="";};
+$("#csGo").onclick=async()=>{const raw=$("#csLink").value.trim(),el=$("#csMsg");if(!raw)return badMsg(el,t("gta6.addstyle.need_link"));
+  $("#csGo").disabled=true;
+  try{const r=await linkFor(raw,el),name=$("#csName").value.trim()||defName(raw,r),fd=new FormData();
+    fd.append("name",name);fd.append("niche","GTA 6");fd.append("format","short");
+    if(r.playlist||isVid(r.link)){fd.append("n","1");fd.append("link",r.link);}            // a Short (a playlist's most-watched one)
+    else{fd.append("n","5");fd.append("channel",r.link);fd.append("kind","short");}         // a channel: its 5 best Shorts
+    await reapReq(fd);
+    okMsg(el,(r.playlist?`<div class="muted" style="font-size:12.5px;margin-top:8px">${th("gta6.addstyle.from_playlist",{title:r.title||""})}</div>`:"")+
+      `<div class="ok" style="margin-top:8px">${th("gta6.addstyle.sent",{name})}</div>`+reapCmd());
+    $("#csLink").value="";$("#csName").value="";
+  }catch(e){badMsg(el,e.message);}finally{$("#csGo").disabled=false;}};
+$("#cdInstr").value=t("idx.stream.gta6_instr");
+
+/* ---------------- footage */
+/* (2026-11-16) the pack card: NEW on a video this pack version (or the new-upload watcher) added, "Soon" while its moments are being
+   described, Get it from Rockstar on a video YouTube refused for age (the member's own choice, in the page's own box), the Rockstar
+   job's progress in its row, the watcher's line under the table */
+function pack(){const P=V.pack,j=V.jobs.download||{},run=j.status==="running",rj=V.jobs.rockstar||{},rrun=rj.status==="running";
+  /* (2026-11-17: the NEW videos not on this PC yet - Pre-Load Now, the Extended Look - lead the table; the rest keep their order) */
+  $("#packRows").innerHTML=[...P].sort((a,b)=>(b.new?1:0)-(a.new?1:0)).map(o=>`<tr><td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a>${o.new?` <span class="badge gp">${th("gta6.pack.new_badge")}</span>`:""}</td><td class="n">${o.seconds?I18N.clock(o.seconds):"–"}</td>
+    <td class="n">${o.shots?esc(I18N.num(o.shots)):o.pending?`<span class="muted" title="${esc(t("gta6.pack.moments_soon_title"))}">${th("gta6.pack.moments_soon")}</span>`:"–"}</td>${packSt(o,rj)}</tr>`).join("");
+  const miss=P.filter(o=>!o.file),aged=miss.filter(o=>REFUSED.includes(o.why)&&o.rockstar),all=!miss.length;   /* (review F6: an "error" -> size_hint) */
+  $("#packGo").hidden=all&&!run;$("#packGo").disabled=run||rrun;
+  const bar=$("#packBar");bar.hidden=!run&&!rrun;
+  if(rrun)bar.firstElementChild.style.width=Math.round(rj.pct||0)+"%";else if(run&&j.total)bar.firstElementChild.style.width=Math.round(100*(j.done||0)/j.total)+"%";
+  $("#packMsg").textContent=rrun?t("gta6.pack.rk_running"):run?(j.now?t("gta6.pack.running",{what:j.now}):t("gta6.pack.starting")):j.status==="error"?t("gta6.pack.error",{e:j.error||""}):
+    rj.status==="error"?t("gta6.pack.rk_error",{e:rj.error||""}):all?t("gta6.pack.ready",{n:P.reduce((a,o)=>a+o.shots,0)}):
+    miss.length===aged.length?(aged.every(o=>o.why==="age")?t("gta6.pack.age_left",{title:I18N.list(aged.map(o=>o.title))}):aged.every(o=>o.why==="age_lane")?t("gta6.pack.age_lane_left",{title:I18N.list(aged.map(o=>o.title))}):t("gta6.pack.refused_left",{title:I18N.list(aged.map(o=>o.title))})):t("gta6.pack.size_hint");
+  packNew();}
+function packSt(o,rj){if(o.file)return `<td class="n st y">${o.mb?I18N.bytes(o.mb*1e6):th("gta6.pack.yes")}</td>`;
+  if(rj.status==="running"&&rj.video===o.name){const pct=I18N.pct((rj.pct||0)/100),left=rj.eta?th("gta6.pack.rk_left",{left:I18N.unit(Math.max(1,Math.round(rj.eta/60)),"minute")}):"";
+    const now=rj.phase==="convert"?th("gta6.pack.rk_conv",{pct}):rj.phase==="scan"?th("gta6.pack.rk_scan"):
+      th("gta6.pack.rk_dl",{got:I18N.bytes(rj.got||0,{digits:1}),total:I18N.bytes(rj.total||0,{digits:1}),pct});
+    return `<td class="n st n rkcell">${now}${left?`<span class="rkp">${left}</span>`:""}</td>`;}
+  /* (2026-11-21, bug mwngxwor) any refusal of a video Rockstar has - the age wall, a login YouTube still age-checks, no copy this PC may
+     download, a block - says why in one line and offers Get it from Rockstar (it said "Did not download - try again", and again) */
+  if(o.why&&o.rockstar)return `<td class="n st n rkcell">${packWhy(o)}<button class="ghost small rkb" type="button" onclick="rkOpen(${js(o.name)})">${th("gta6.pack.rk_btn",{size:I18N.bytes(o.rockstar.bytes,{digits:1})})}</button></td>`;
+  return `<td class="n st n">${o.why?packWhy(o):th("gta6.pack.no")}</td>`;}
+function packWhy(o){return th(`gta6.pack.why_${REFUSED.includes(o.why)?o.why:"error"}`);}
+function packNew(){const w=V.watch||{},N=w.new||[],el=$("#packNew");el.hidden=!N.length&&!w.checked;
+  el.innerHTML=N.map(v=>`<div class="wnew">${th("gta6.pack.watch_new",{title:v.title})}</div>`).join("")+
+    (w.checked?`<div class="muted" style="font-size:12px">${th("gta6.pack.watch_checked",{ago:I18N.ago(w.checked)})}</div>`:"");}
+
+/* ---------------- Get it from Rockstar (2026-11-16): a pack video YouTube refused for age (the Extended Look), from Rockstar's own site.
+   The page's own box: Rockstar's age question for the member to answer for themselves (a box they tick - the studio never answers it
+   and keeps no date of birth), the size, the free space and the conversion time first (GET /api/gta6/pack/rockstar/<name>); the button
+   stays off until they tick it -> POST /api/gta6/pack/rockstar {name, confirm_age: true} -> its progress shows in the pack card */
+let RK=null;
+async function rkOpen(name){RK={name,info:null,err:""};drawRk();$("#rkDlg").showModal();
+  try{RK.info=await api(`/api/gta6/pack/rockstar/${encodeURIComponent(name)}`);}catch(e){RK.err=e.message;}drawRk();}
+function drawRk(){const i=RK.info,head=`<h4 id="rkT">${th("gta6.pack.rk_head")}</h4>`;
+  if(!i){$("#rkBody").innerHTML=head+`<div class="muted" style="margin-top:10px;font-size:13.5px">${RK.err?`<span class="bad">${esc(RK.err)}</span>`:th("gta6.pack.rk_loading")}</div>`;return;}
+  const sz=I18N.bytes(i.bytes,{digits:1}),gb=v=>I18N.bytes(v*1e9,{digits:1}),enc=i.enc||t("gta6.pack.rk_cpu");
+  $("#rkBody").innerHTML=head+`<p class="muted" style="font-size:13.5px;margin:6px 0 10px">${th("gta6.pack.rk_why",{title:i.title,size:sz})}</p>
+    <div class="rkage">${th("gta6.pack.rk_age")}</div>
+    <ul class="rkl"><li>${th("gta6.pack.rk_size",{size:sz})}</li>
+    <li${i.space_ok?"":` class="bad"`}>${i.space_ok?th("gta6.pack.rk_space",{free:gb(i.free_gb),need:gb(i.need_gb)}):th("gta6.pack.rk_space_low",{free:gb(i.free_gb),need:gb(i.need_gb)})}</li>
+    <li>${th("gta6.pack.rk_conv_est",{out:gb(i.out_gb),enc,lo:i.conv_min[0],hi:i.conv_min[1],size:sz})}</li></ul>
+    <label class="rkc"><input type="checkbox" id="rkAge"><span>${th("gta6.pack.rk_check")}</span></label>
+    ${RK.err?`<div class="bad" style="margin-top:8px">${esc(RK.err)}</div>`:""}
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="ghost small" type="button" id="rkNo">${th("common.cancel")}</button>
+    <button class="go small" type="button" id="rkGoBtn" disabled>${th("gta6.pack.rk_go",{size:sz})}</button></div>`;
+  $("#rkAge").onchange=()=>{$("#rkGoBtn").disabled=!($("#rkAge").checked&&i.space_ok);};
+  $("#rkNo").onclick=()=>$("#rkDlg").close();$("#rkGoBtn").onclick=rkGo;}
+async function rkGo(){if(!RK||!RK.info||!$("#rkAge").checked)return;   /* only the member's own tick sends confirm_age */
+  try{V=await api("/api/gta6/pack/rockstar",{name:RK.name,confirm_age:true});$("#rkDlg").close();draw();toast(t("gta6.pack.rk_started"));}
+  catch(e){RK.err=e.status===409&&(e.body||{}).code==="busy"?t("gta6.pack.busy"):e.message;drawRk();}}
+$("#rkX").onclick=()=>$("#rkDlg").close();
+$("#rkDlg").addEventListener("click",e=>{if(e.target===$("#rkDlg"))$("#rkDlg").close();});
+async function packGo(){if(!await ask(t("gta6.pack.confirm"),{ok:t("gta6.pack.download")}))return;try{V=await api("/api/gta6/pack/download",{});draw();}catch(e){toast(e.status===409?t("gta6.pack.busy"):e.message);}}
+$("#packGo").onclick=packGo;
+function gameplay(){const L=V.gameplay;
+  $("#gpList").innerHTML=L.length?L.map(g=>{const j=g.job||{},run=j.status==="running";
+    const st=run?th("gta6.gp.tagging",{done:j.done||0,total:j.total||0}):g.tag_error?`<span class="bad">${th("gta6.gp.failed")}</span>`:
+      g.tagged?th("gta6.gp.tagged",{n:g.n}):th("gta6.gp.waiting");
+    const cr=g.creator,crc=!cr?"":cr.via==="find"?`<span class="cst cr">${th("gta6.chip.found",{channel:cr.channel||""})}</span>`:   /* (another creator's clip: whose) */
+      cr.checked===false?`<span class="cst look">${th("gta6.chip.link_look",{channel:cr.channel||""})}</span>`:`<span class="cst cr">${th("gta6.chip.link",{channel:cr.channel||""})}</span>`;
+    return `<div class="gp"><span class="nm">${esc(g.name)}</span>${crc}<span class="muted">${I18N.clock(g.seconds||0)}</span><span>${st}</span>
+      ${g.tagged?`<a href="/api/gta6/gameplay/${esc(g.id)}/sheet.jpg" target="_blank" rel="noopener">${th("gta6.gp.sheet")}</a>`:""}
+      <button class="ghost small" type="button" onclick="gpDel(${js(g.id)})">${th("common.remove")}</button>
+      ${run&&j.total?`<div class="bar" style="flex-basis:100%"><i style="width:${Math.round(100*(j.done||0)/j.total)}%"></i></div>`:""}</div>`;}).join(""):
+    `<div class="muted" style="font-size:13px">${V.status.days>0?th("gta6.gp.none_yet"):th("gta6.gp.none")}</div>`;}
+async function gpDel(id){if(!await ask(t("gta6.gp.remove_q"),{ok:t("common.remove"),danger:true}))return;try{V=await api("/api/gta6/gameplay/"+encodeURIComponent(id),null,"DELETE");draw();}catch(e){toast(e.message);}}
+const GEN={gen01:()=>th("gta6.cap.gen01"),gen02:()=>th("gta6.cap.gen02"),gen03:()=>th("gta6.cap.gen03"),gen04:()=>th("gta6.cap.gen04")};
+/* each shot of the list: Record it | Paste a link (only that clip's seconds download, credited) | Let Claude find it ("find my GTA
+   shots" in the console) + a chip; other creators' clips are the member's choice: the notice (ask box) before the first one */
+const LBOX={};
+let LERRX={};try{LERRX=JSON.parse(localStorage.getItem("gta6.lerrx")||"{}")||{};}catch(e){LERRX={};}   /* the failed links the member closed */
+function lerrHide(id){if(!id)return;LERRX[id]=1;try{localStorage.setItem("gta6.lerrx",JSON.stringify(LERRX));}catch(e){}}
+function linkOf(cue){const C=V.capture||{},s=C.script||null,g=C.game||"gta6";   /* the newest link job of this row (its script, the list's game) */
+  return (V.links||[]).find(j=>j.cue===cue&&(j.script||null)===s&&(j.game||"gta6")===g)||null;}
+function rowOf(cue){const C=V.capture||{};return [...(C.cues||[]),...(C.generic||[])].find(c=>c.cue===cue)||{cue};}
+function linkErr(j){const p=Object.assign({},(j&&j.params)||{},{e:(j&&j.error)||""});if(p.date)p.date=day(String(p.date).slice(0,10));if(p.launch)p.launch=day(String(p.launch).slice(0,10));
+  const code=j&&j.code;return code&&I18N.has(`gta6.link.e.${code}`)?t(`gta6.link.e.${code}`,p):((j&&j.error)||"");}
+function linkFailed(c){const L=linkOf(c.cue),f=c.find;return L&&L.status==="error"&&(L.t||0)>((f||{}).t||0)?L:null;}
+function capChip(c){const L=linkOf(c.cue),f=c.find;
+  if(L&&L.status==="running")return `<span class="cst look">${th("gta6.chip.dl")}</span>`;
+  if(c.src==="off")return `<span class="cst">${th("gta6.chip.cr_off",{channel:c.channel||""})}</span>`;   /* only another creator's clip - off for this script */
+  if(c.recorded){const sh=c.gid?`<a href="/api/gta6/gameplay/${esc(encodeURIComponent(c.gid))}/look.jpg" target="_blank" rel="noopener">${th("gta6.chip.sheet")}</a>`:"";
+    if(c.src==="link")return c.checked===false?`<span class="cst look">${th("gta6.chip.link_look",{channel:c.channel||""})}${sh}</span>`:
+      `<span class="cst cr">${th("gta6.chip.link",{channel:c.channel||""})}${sh}</span>`;
+    if(c.src==="find")return `<span class="cst cr">${th("gta6.chip.found",{channel:c.channel||""})}${sh}</span>`;
+    return `<span class="cst rec">${th("gta6.chip.rec")}</span>`;}
+  const fc=!f?"":!f.looked?`<span class="cst look">${th("gta6.chip.look")}</span>`:f.n?`<span class="cst look">${esc(tn("gta6.chip.looked",f.n))}</span>`:
+    `<span class="cst">${th("gta6.chip.nothing")}</span>`;
+  return (linkFailed(c)?`<span class="cst err">${th("gta6.chip.dl_err")}</span>`:"")+fc;}   /* (a failed link AND a find request: both said) */
+function lerrLine(c){const L=linkFailed(c);if(!L||c.recorded||LBOX[c.cue]||LERRX[L.id])return "";   /* why the link failed, in words (until closed / pasted again) */
+  return `<div class="lerr" role="status"><span class="bad">${esc(linkErr(L))}</span><button class="ghost small" type="button" data-act="lerr_x" data-id="${esc(L.id)}">${th("common.close")}</button></div>`;}
+const listGame=()=>((V.capture||{}).game)||"gta6";   /* the game of the list on screen (only GTA 5 is a rehearsal list) */
+function boxMsg(c){const B=LBOX[c.cue]||{},L=linkFailed(c);   /* the box's line: its own message, else why the last link failed / the hint */
+  return B.msg||(L?`<span class="bad">${esc(linkErr(L))}</span>`:th("gta6.cap.link_hint"));}
+function linkBox(c){const B=LBOX[c.cue],ph=t("gta6.cap.link_ph"),fp=t("gta6.cap.from_ph"),tp=t("gta6.cap.to_ph"),msg=boxMsg(c);   /* (dir=ltr: an
+     Arabic page showed a long link from its end, "https://" cut) */
+  return `<div class="lbox"><input type="text" dir="ltr" data-f="url" value="${esc(B.url||"")}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">`+
+    `<input type="text" dir="ltr" class="tm" data-f="from" value="${esc(B.from||"")}" placeholder="${esc(fp)}" aria-label="${esc(fp)}">`+
+    `<input type="text" dir="ltr" class="tm" data-f="to" value="${esc(B.to||"")}" placeholder="${esc(tp)}" aria-label="${esc(tp)}">`+
+    `<button class="go small" type="button" data-act="add"${B.busy?" disabled":""}>${th("gta6.cap.link_add")}</button>`+
+    `<button class="ghost small" type="button" data-act="close">${th("common.cancel")}</button>`+
+    `<div class="msg muted">${th("gta6.cap.link_game",{game:(V.capture||{}).game_name||""})}</div>`+
+    `<div class="msg muted" role="status" aria-live="polite">${msg}</div></div>`;}
+function capBar(C){const all=[...C.cues,...C.generic],miss=C.cues.some(c=>!c.recorded&&!c.find),
+    pend=all.some(c=>c.find&&!c.recorded||!C.consent_off&&c.src==="link"&&c.checked===false);   /* (a pasted link waits for Claude's look too - not once turned off) */
+  const A=AI(),run=aiRun(),legacy=aiLegacy();   /* (V5.1) the switch on: Claude fills the shots; the old per-script buttons only for an old OK while unchosen */
+  let h=legacy&&miss?`<button class="ghost small" type="button" data-act="findall">${th("gta6.cap.find_all")}</button>`:"";
+  if(aiOn()&&!run&&(A.open||0)>(A.todo||0))h+=`<button class="go small" type="button" data-act="aifill">${th("gta6.ai.fill")}</button>`;
+  if(aiOn()&&!run&&A.todo)h+=`<button class="ghost small" type="button" data-act="airest">${esc(tn("gta6.ai.fill_rest",A.todo))}</button>`;
+  if(pend)h+=`<span class="muted" style="font-size:12.5px">${th("gta6.cap.find_say")}</span><code>find my GTA shots</code><button class="ghost small" type="button" data-copy="find my GTA shots">${th("common.copy")}</button>`;
+  if(aiOn())h+=`<div class="muted" style="flex-basis:100%;font-size:12px">${th("gta6.ai.on")} <button class="ghost small" type="button" data-act="aioff">${th("gta6.ai.turn_off")}</button></div>`;
+  else if(aiOff())h+=`<div class="muted" style="flex-basis:100%;font-size:12px">${th("gta6.ai.off")} <button class="ghost small" type="button" data-act="aion">${th("gta6.ai.turn_on")}</button></div>`;
+  else if(C.consent)h+=`<div class="muted" style="flex-basis:100%;font-size:12px">${th("gta6.cap.consent_on")} <button class="ghost small" type="button" data-act="consent_off">${th("gta6.cap.off")}</button></div>`;
+  else if(C.consent_off)h+=`<div class="muted" style="flex-basis:100%;font-size:12px">${th("gta6.cap.consent_off")}</div>`;
+  return h;}
+function capture(force){const C=V.capture,box=$("#capBox"),sel=$("#gpCue"),keep=sel.value;   /* the newest GTA script's shots to record */
+  sel.innerHTML=`<option value="">${th("gta6.gp.cue_none")}</option>`+(C?C.cues.map(c=>`<option value="${esc(c.cue)}">${esc(c.cue)} - ${esc(c.what.slice(0,60))}</option>`).join("")+
+    C.generic.map(g=>`<option value="${esc(g.cue)}">${esc(g.cue)} - ${(GEN[g.cue]||(()=>""))()}</option>`).join(""):"");
+  if([...sel.options].some(o=>o.value===keep))sel.value=keep;
+  if(!C){box.hidden=true;return;}
+  box.hidden=false;
+  const on=aiOn(),legacy=aiLegacy();   /* (V5.1) the switch on: the list is Claude's picks for the script */
+  $("#capH").textContent=on?t("gta6.ai.title"):t("gta6.cap.shots");
+  $("#aiHow").hidden=!on;document.querySelectorAll("#capBox .capHow").forEach(p=>{p.hidden=on;});
+  $("#capFor").innerHTML=th("gta6.cap.for",{title:C.title,done:I18N.num(C.done),total:I18N.num(C.total)})+
+    (C.game&&C.game!=="gta6"?` <span class="badge">${th("gta6.cap.rehearsal",{game:C.game_name||C.game})}</span>`:"");
+  $("#capBar").innerHTML=capBar(C);
+  aiState();
+  const list=$("#capList"),ae=document.activeElement;
+  if(!force&&list.contains(ae)&&ae.tagName==="INPUT")return;      // never redraw under the member's typing (a link box)
+  const ar=(k,c)=>`aria-label="${esc(t("gta6.cap.act_aria",{act:t(k),cue:c.cue}))}"`;   /* (the row's buttons name their shot) */
+  const row=(c,what)=>`<div class="cap${c.recorded?" done":""}" data-cue="${esc(c.cue)}"><span class="ck">${c.recorded?"&#10003;":"&#9675;"}</span><b>${esc(c.cue)}</b><span class="nm">${what}</span>`+
+    (c.priority===1?`<span class="badge now">${th("gta6.cap.opens")}</span>`:"")+(c.seconds?`<span class="muted">${th("gta6.cap.secs",{n:I18N.num(c.seconds)})}</span>`:"")+`<code>${esc(c.file)}</code>`+capChip(c)+
+    /* (2026-11-17: link first, then record, then let Claude find it - the card is "Get gameplay from a link") */
+    `<span class="acts"><button class="ghost small" type="button" data-act="link" ${ar("gta6.cap.link",c)} aria-expanded="${LBOX[c.cue]?"true":"false"}">${th("gta6.cap.link")}</button>`+
+    `<button class="ghost small" type="button" data-act="rec" ${ar("gta6.cap.record",c)}>${th("gta6.cap.record")}</button>`+
+    (c.recorded||!legacy?"":c.find?`<button class="ghost small" type="button" data-act="unfind" ${ar("gta6.cap.unfind",c)}>${th("gta6.cap.unfind")}</button>`:   /* (V5.1: Claude fills the shots - */
+      `<button class="ghost small" type="button" data-act="find" ${ar("gta6.cap.find",c)}>${th("gta6.cap.find")}</button>`)+`</span>`+lerrLine(c)+(LBOX[c.cue]?linkBox(c):"")+`</div>`;   /* the old find buttons only for an old OK) */
+  list.innerHTML=C.cues.map(c=>row(c,esc(c.what))).join("")+`<div class="muted cap-h">${th("gta6.cap.filler")}</div>`+
+    C.generic.map(g=>row(g,(GEN[g.cue]||(()=>""))())).join("");}
+async function consentOk(find){const C=V.capture;if(!C||C.consent)return "had";     // the notice before the first clip of other creators
+  /* (V5.1) the switch on / the script's own OK: no ask (C.consent); a shot's link: the member's OK on record (V.own_ok) or their OK
+     on the notice kept on the clip ("own" -> own_ok:true); an old script's find request: the per-script notice ("ok" -> consent:true) */
+  if(!find&&V.own_ok)return "had";
+  if(!find)return (await ask(t("gta6.glink.notice"),{ok:t("gta6.link.notice_ok")}))?"own":"";
+  return (await ask(t("gta6.link.notice"),{ok:t("gta6.link.notice_ok")}))?"ok":"";}   // ("ok" = the member pressed OK now: only then consent:true)
+async function linkAdd(cue,again){const B=LBOX[cue],C=V.capture;if(!B||B.busy)return;const url=(B.url||"").trim();
+  if(!url){B.msg=`<span class="bad">${th("gta6.link.need_url")}</span>`;return capture(true);}
+  const ok=await consentOk();if(!ok)return capture(true);   /* (Cancel: the box as it is now - never "Sending..." with Add disabled) */
+  const body={url,cue,from:(B.from||"").trim()||null,to:(B.to||"").trim()||null,script:C?C.script:null,game:listGame(),consent:ok==="ok",own_ok:ok==="own",lang:I18N.lang};
+  B.busy=true;B.msg=th("gta6.link.sending");capture(true);
+  try{const r=await api("/api/gta6/gameplay/link",body);delete LBOX[cue];if(ok==="own")V.own_ok=true;
+    V.links=[r.job,...(V.links||[]).filter(j=>j.id!==r.id)];capture(true);toast(t("gta6.link.sent"),7000);linkPoll(r.id);}
+  catch(e){B.busy=false;B.msg="";
+    if(e.status===409&&(e.body||{}).code==="consent"&&!again&&V.capture){V.capture.consent=false;V.own_ok=false;return linkAdd(cue,true);}   // (turned off meanwhile: ask now)
+    B.msg=`<span class="bad">${esc(linkErr(e.body&&e.body.code?e.body:{error:e.message}))}</span>`;capture(true);urlFocus(cue);}}
+function urlFocus(cue){const i=$("#capList").querySelector(`.cap[data-cue="${cue}"] input[data-f="url"]`);if(i)i.focus();}
+async function linkPoll(id){for(let k=0;k<900;k++){await new Promise(r=>setTimeout(r,2000));let j;
+  try{j=await api("/api/gta6/gameplay/link/"+encodeURIComponent(id));}catch(e){if(e.status===404)return;continue;}
+  V.links=[j,...(V.links||[]).filter(x=>x.id!==id)];
+  if(j.status!=="running"){if(j.status==="done")toast(j.cue?t("gta6.link.done",{cue:j.cue,channel:j.channel||""}):t("gta6.glink.done",{channel:j.channel||""}),8000);
+    else toast(t("gta6.link.failed",{e:j.cue?linkErr(j):glErr(j)}),12000);load();return;}   /* (no cue: the card's own link row) */
+  capture();glDraw();}}
+async function findReq(cues,on,all,again){const C=V.capture;if(!C)return;const body={script:C.script,cues,on,all:!!all,game:listGame(),lang:I18N.lang};
+  if(on){const ok=await consentOk(true);if(!ok)return;body.consent=ok==="ok";}
+  try{V=await api("/api/gta6/capture/find",body);draw();if(on)toast(t("gta6.cap.find_sent"),9000);}
+  catch(e){if(on&&e.status===409&&(e.body||{}).code==="consent"&&!again){C.consent=false;return findReq(cues,on,all,true);}
+    toast(linkErr(e.body&&e.body.code?e.body:{error:e.message}),8000);}}
+$("#capList").addEventListener("click",e=>{const b=e.target.closest("button[data-act]"),r=b&&b.closest(".cap"),cue=r&&r.dataset.cue;if(!cue)return;
+  const a=b.dataset.act;
+  if(a==="rec"){$("#gpCue").value=cue;dz.focus();toast(t("gta6.cap.record_hint",{cue}),9000);}
+  else if(a==="link"){if(LBOX[cue])delete LBOX[cue];else{const L=linkFailed(rowOf(cue));LBOX[cue]={url:(L&&L.link)||"",from:"",to:""};}capture(true);
+    urlFocus(cue);}
+  else if(a==="close"){delete LBOX[cue];const L=linkFailed(rowOf(cue));if(L)lerrHide(L.id);capture(true);}
+  else if(a==="lerr_x"){lerrHide(b.dataset.id);capture(true);}
+  else if(a==="add")linkAdd(cue);
+  else if(a==="find"||a==="unfind")busyWhile(b,findReq([cue],a==="find"));});
+function busyWhile(b,p){b.disabled=true;b.setAttribute("aria-busy","true");   /* until the answer is in (then the whole view comes back) */
+  return Promise.resolve(p).finally(()=>{b.disabled=false;b.removeAttribute("aria-busy");});}
+$("#capList").addEventListener("input",e=>{const i=e.target.closest("input[data-f]"),r=i&&i.closest(".cap"),B=r&&LBOX[r.dataset.cue];if(!B)return;B[i.dataset.f]=i.value;
+  if(B.msg&&!B.busy){B.msg="";const m=r.querySelector('.lbox .msg[role="status"]');if(m)m.innerHTML=boxMsg(rowOf(r.dataset.cue));}});
+$("#capList").addEventListener("keydown",e=>{const i=e.target.closest(".lbox input");if(i&&e.key==="Enter"){e.preventDefault();linkAdd(i.closest(".cap").dataset.cue);}});
+/* ---------------- (V5.1) AI-first gameplay: Claude fills every gameplay shot by itself. The member's ONE switch "Use other creators'
+   clips (credited)" (POST /api/gta6/consent - asked once at the top of the card; Not now records nothing and hides it for 7 days in
+   this browser), the state line over the list, Fill my shots / Fill the other N, the switch line under it (Turn off through ask()) */
+const AI=()=>(V&&V.ai)||{};
+const aiOn=()=>((AI().consent||{}).on)===true;
+const aiOff=()=>((AI().consent||{}).on)===false;
+const aiLegacy=()=>!aiOn()&&!aiOff()&&!!(V.capture||{}).consent;   /* (an old per-script OK while the switch is unchosen: its old buttons) */
+const aiRun=()=>{const j=AI().job||{};return j.sid===AI().script&&(j.status==="running"||j.status==="starting");};
+let AIL=0;try{AIL=+(localStorage.getItem("gta6.ai.later")||0)||0;}catch(e){AIL=0;}
+function aiAsk(){const el=$("#aiAsk"),c=AI().consent||{},show=!!V.ai&&c.on===null&&Date.now()-AIL>7*864e5;
+  el.hidden=!show;if(!show){el.innerHTML="";el.dataset.drawn="";return;}
+  if(el.dataset.drawn===I18N.lang)return;   /* (drawn once per language: a poll never redraws it under the member's click) */
+  el.dataset.drawn=I18N.lang;
+  el.innerHTML=`<h5 id="aiAskH">${th("gta6.ai.ask_head")}</h5><p>${th("gta6.ai.notice")}</p><div class="acts">`+
+    `<button class="go small" type="button" data-ai="yes">${th("gta6.ai.yes")}</button><button class="ghost small" type="button" data-ai="later">${th("gta6.ai.not_now")}</button></div>`;}
+const AIPZ={busy:()=>th("gta6.ai.paused_busy"),budget:()=>th("gta6.ai.budget"),disk:()=>th("gta6.ai.disk")};   /* (a paused fill: why) */
+function aiState(){const el=$("#aiState"),A=AI(),j=A.job||{},mine=j.sid&&j.sid===A.script,h=[];
+  if(V.capture&&A.script&&(aiOn()||A.allowed)){
+    if(mine&&(j.status==="running"||j.status==="starting"))h.push(th("gta6.ai.running",{done:I18N.num(j.done||A.done||0),total:I18N.num(j.total||A.total||0)})+
+      (j.cue?" · "+th("gta6.ai.now",{cue:j.cue,what:j.what||""}):""));
+    else if(mine&&j.status==="paused")h.push((AIPZ[j.code]||(()=>th("gta6.ai.paused_blocked")))());
+    else if(mine&&j.status==="stopped"&&A.open)h.push(th("gta6.ai.stopped"));
+    if(A.total&&A.done>=A.total)h.push(th("gta6.ai.done"));
+    if(A.game==="gta6"&&!A.out&&A.later)h.push(th("gta6.ai.not_out",{date:dayShort(A.launch||V.dates.launch)}));
+    if(A.left)h.push(esc(tn("gta6.ai.left",A.left)));
+    if(A.console)h.push(esc(tn("gta6.ai.console",A.console))+`<code>make my video</code><button class="ghost small" type="button" data-copy="make my video">${th("common.copy")}</button>`);
+    if(A.todo&&!aiRun())h.push(esc(tn("gta6.ai.cap",A.cap||40)));}
+  el.innerHTML=h.map(x=>`<div>${x}</div>`).join("");el.hidden=!h.length;}
+async function aiSwitch(on,again){
+  if(on&&again&&!await ask(t("gta6.ai.notice"),{ok:t("gta6.ai.yes")}))return;   /* (Turn on from the off line: the notice first, as the strip shows it) */
+  if(!on&&!await ask(t("gta6.ai.off_q"),{ok:t("gta6.ai.turn_off"),danger:true}))return;
+  try{V=await api("/api/gta6/consent",on?{on:true,consent:true,lang:I18N.lang}:{on:false,lang:I18N.lang});draw();
+    if(on){toast(t("gta6.ai.on_done"),8000);return;}
+    const bv=V.busy||[],sv=V.stale||[];
+    toast(bv.length?t("gta6.ai.off_busy",{list:I18N.list(bv.map(x=>x.title))}):sv.length?t("gta6.ai.off_stale",{list:I18N.list(sv.map(x=>x.title))}):
+      t("gta6.ai.off_done"),bv.length||sv.length?15000:9000);}
+  catch(e){toast(e.message,8000);}}
+async function aiFill(all){const C=V.capture;if(!C)return;const g=listGame();
+  try{V=await api("/api/gta6/fill",{script:C.script,all:!!all,game:g});draw();toast(t("gta6.ai.fill_sent"),8000);}
+  catch(e){toast(e.status===409&&(e.body||{}).code==="consent"?t("gta6.ai.err.consent"):e.message,8000);}}
+$("#aiAsk").addEventListener("click",e=>{const b=e.target.closest("button[data-ai]");if(!b)return;
+  if(b.dataset.ai==="yes")return busyWhile(b,aiSwitch(true));
+  AIL=Date.now();try{localStorage.setItem("gta6.ai.later",String(AIL));}catch(err){}   /* (Not now: nothing recorded - old OKs keep working) */
+  aiAsk();});
+$("#capBar").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="aifill"||a==="airest")busyWhile(b,aiFill(a==="airest"));
+  else if(a==="aioff")busyWhile(b,aiSwitch(false));
+  else if(a==="aion")busyWhile(b,aiSwitch(true,true));});
+$("#capBar").addEventListener("click",async e=>{const fa=e.target.closest("button[data-act=findall]");if(fa)return busyWhile(fa,findReq([],true,true));
+  const ob=e.target.closest("button[data-act=consent_off]");if(!ob||!V.capture)return;   /* Turn off: other creators' clips out of this script's videos */
+  const sid=V.capture.script;   /* (the script the member was looking at: a poll while the box is open may switch the checklist to a newer one) */
+  if(!await ask(t("gta6.cap.off_q"),{ok:t("gta6.cap.off_ok"),danger:true}))return;
+  ob.disabled=true;ob.setAttribute("aria-busy","true");   /* (until the answer is in: the redraw replaces the button) */
+  try{V=await api("/api/gta6/capture/consent",{script:sid,on:false});draw();const sv=V.stale||[],bv=V.busy||[];   /* its videos already rendered with them / busy downloading */
+    if(bv.length)toast(t("gta6.cap.off_busy",{list:I18N.list(bv.map(x=>x.title))}),15000);   /* (their clips could not come out yet: never "Turned off") */
+    else toast(sv.length?t("gta6.cap.off_stale",{list:I18N.list(sv.map(x=>x.title))}):t("gta6.cap.off_done"),sv.length?15000:9000);}catch(err){ob.disabled=false;ob.removeAttribute("aria-busy");toast(err.message,8000);}});
+$("#gpGame").addEventListener("change",()=>{clearTimeout(timer);load();});   /* the list follows the Game picker (GTA 5 = the rehearsal) */
+/* ---------------- Get gameplay from a link (2026-11-17, Papa Tahibou TALL: "where is the option to add the link should be easy to see"): the
+   card's own row - a clip for NO shot, with or without a GTA 6 script (POST /api/gta6/gameplay/link with cue null): the same rules
+   as a shot's link (YouTube / X / TikTok / Twitch / Kick, 60 s at most, credited, Claude looks first); the member's OK on the notice
+   once - kept on the clip (V.own_ok: it is on record, never asked again). GTA 6 links work before its release day too (2026-11-17,
+   Papa Tahibou TALL: "open it fully ... no restriction"): before it, ONE plain line says most "gameplay" videos are trailers, mods or fakes -
+   never a stop. Its Game picker and the drop zone's are one choice (both follow each other: the shot list follows it too) */
+const GLR={busy:false,msg:"",x:{},sent:null};
+try{GLR.x=JSON.parse(localStorage.getItem("gta6.glx")||"{}")||{};}catch(e){GLR.x={};}   /* the finished / failed lines the member closed */
+const rowGame=()=>$("#glGame").value||"gta6";
+const sixSoon=()=>rowGame()==="gta6"&&V.status.days>0;   /* GTA 6 not out yet: the one plain line (the link still goes) */
+const dayShort=s=>I18N.date(new Date(s+"T12:00:00"),{day:"numeric",month:"short"});   /* "Nov 19" */
+function glErr(j){const code=j&&j.code,p=Object.assign({},(j&&j.params)||{});   /* a link with no shot: its own words, else a shot's */
+  return code&&I18N.has(`gta6.glink.e.${code}`)?t(`gta6.glink.e.${code}`,p):linkErr(j);}
+function glDraw(){if(!V)return;const pre=sixSoon(),b=$("#glPre");
+  b.hidden=!pre;if(pre)b.innerHTML=th("gta6.glink.pre",{date:dayShort(V.dates.launch)});
+  if(GLR.sent&&!(V.links||[]).some(j=>j.id===GLR.sent&&j.status==="running")){GLR.sent=null;if(!GLR.busy)GLR.msg="";}   /* (the clip is in - or failed: its own line below says so) */
+  $("#glAdd").disabled=GLR.busy;if(GLR.busy)$("#glAdd").setAttribute("aria-busy","true");else $("#glAdd").removeAttribute("aria-busy");
+  $("#glMsg").innerHTML=GLR.msg||(V.own_ok?th("gta6.glink.own_on"):"");
+  const now=Date.now()/1000,J=(V.links||[]).filter(j=>j.shotless&&!j.cue&&(j.status==="running"||!GLR.x[j.id]&&(j.status==="error"||j.status==="done"&&now-(j.t||0)<1800)));
+  $("#glJobs").innerHTML=J.slice(0,4).map(j=>j.status==="running"?
+      `<div class="gljob"><span class="cst look">${th("gta6.chip.dl")}</span><span class="t" dir="ltr">${esc(j.link||j.url||"")}</span></div>`:
+    j.status==="error"?`<div class="gljob err" role="status"><span class="t bad">${esc(glErr(j))}</span><button class="ghost small" type="button" data-glx="${esc(j.id)}">${th("common.close")}</button></div>`:
+      `<div class="gljob"><span class="t">${th("gta6.glink.done",{channel:j.channel||""})}</span><button class="ghost small" type="button" data-glx="${esc(j.id)}">${th("common.close")}</button></div>`).join("");}
+async function glAdd(again){if(GLR.busy||!V)return;const url=$("#glUrl").value.trim();
+  if(!url){GLR.msg=`<span class="bad">${th("gta6.link.need_url")}</span>`;glDraw();return $("#glUrl").focus();}
+  let consent=false;   /* the notice once: OK = the member's own yes, kept on the clip; their earlier OK on record (V.own_ok) = no box */
+  if(!V.own_ok){if(!await ask(t("gta6.glink.notice"),{ok:t("gta6.link.notice_ok")}))return glDraw();consent=true;}
+  const body={url,cue:null,from:$("#glFrom").value.trim()||null,to:$("#glTo").value.trim()||null,script:null,game:rowGame(),consent,lang:I18N.lang};
+  GLR.busy=true;GLR.sent=null;GLR.msg=th("gta6.link.sending");glDraw();
+  try{const r=await api("/api/gta6/gameplay/link",body);GLR.busy=false;GLR.msg=th("gta6.glink.sent");GLR.sent=r.id;V.own_ok=true;
+    $("#glUrl").value="";$("#glFrom").value="";$("#glTo").value="";
+    V.links=[r.job,...(V.links||[]).filter(j=>j.id!==r.id)];glDraw();linkPoll(r.id);}
+  catch(e){GLR.busy=false;GLR.msg="";
+    if(e.status===409&&(e.body||{}).code==="consent"&&!again){V.own_ok=false;return glAdd(true);}   /* (the OK on record went meanwhile: ask now) */
+    GLR.msg=`<span class="bad">${esc(glErr(e.body&&e.body.code?e.body:{error:e.message}))}</span>`;glDraw();$("#glUrl").focus();}}
+$("#glAdd").onclick=()=>glAdd();
+$("#glRow").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();glAdd();}});
+$("#glRow").addEventListener("input",()=>{if(GLR.msg&&!GLR.busy){GLR.msg="";glDraw();}});   /* (typing clears an old message) */
+$("#glJobs").addEventListener("click",e=>{const b=e.target.closest("button[data-glx]");if(!b)return;GLR.x[b.dataset.glx]=1;
+  try{localStorage.setItem("gta6.glx",JSON.stringify(GLR.x));}catch(err){}glDraw();});
+$("#glGame").addEventListener("change",()=>{$("#gpGame").value=$("#glGame").value;GLR.msg="";glDraw();clearTimeout(timer);load();});
+$("#gpGame").addEventListener("change",()=>{$("#glGame").value=$("#gpGame").value;GLR.msg="";glDraw();});
+$("#glGame").value=$("#gpGame").value;   /* (a reload may bring a picker back as it was: one choice from the start) */
+/* ---------------- the Footage tab's one-line pointer (2026-11-17): the newest / most urgent thing first - Rockstar's new pack videos
+   not on this PC yet (they lead the pack's table), else what THIS week is for (Today's plan, one click away) */
+function footPtr(){const el=$("#footPtr"),N=(V.pack||[]).filter(o=>o.new),nm=o=>String(o.title||"").replace(/^Grand Theft Auto VI:?\s*/i,"")||o.title;
+  const A=AI(),j=A.job||{};   /* (V5.1) first: Claude filling the shots right now, else the shots that need the member */
+  if(V.capture&&aiRun()){el.innerHTML=`<span class="t">${th("gta6.foot.ptr_fill",{done:I18N.num(j.done||A.done||0),total:I18N.num(j.total||A.total||0)})}</span>`+
+      `<button class="ghost small" type="button" data-go="picks">${th("gta6.foot.ptr_picks")}</button>`;el.hidden=false;return;}
+  if(V.capture&&aiOn()&&A.left){el.innerHTML=`<span class="t">${esc(tn("gta6.foot.ptr_need",A.left))}</span>`+
+      `<button class="ghost small" type="button" data-go="picks">${th("gta6.foot.ptr_picks")}</button>`;el.hidden=false;return;}
+  el.innerHTML=N.length?`<span class="badge gp">${th("gta6.pack.new_badge")}</span><span class="t">${th("gta6.foot.ptr_new",{list:I18N.list(N.map(nm))})}</span>`+
+      `<button class="ghost small" type="button" data-go="pack">${th("gta6.foot.ptr_pack")}</button>`:
+    `<span class="badge now">${th("gta6.foot.ptr_week")}</span><span class="t">${th(`gta6.phasenow.${V.status.phase}`)}</span>`+
+      `<button class="ghost small" type="button" data-go="today">${th("gta6.foot.ptr_today")}</button>`;
+  el.hidden=false;}
+$("#footPtr").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(!b)return;
+  if(b.dataset.go==="picks")$("#capBox").scrollIntoView({behavior:"smooth",block:"start"});
+  else if(b.dataset.go==="pack")$("#packCard").scrollIntoView({behavior:"smooth",block:"start"});
+  else{tab("today");$("#tabs").scrollIntoView({behavior:"smooth",block:"start"});}});
+async function gpUp(files){files=[...files].filter(f=>f&&f.size);if(!files.length)return;const fd=new FormData();files.forEach(f=>fd.append("video",f));
+  const cue=$("#gpCue").value;fd.append("game",$("#gpGame").value);if(V.capture)fd.append("script",V.capture.script);
+  if(cue&&files.length===1)fd.append("cue",cue);else if(cue)toast(t("gta6.gp.cue_multi"),8000);
+  toast(tn("gta6.gp.uploading",files.length),60000);
+  try{const r=await fetch("/api/gta6/gameplay",{method:"POST",body:fd,headers:{"X-GTA-Game":capGame()}});const j=await r.json();if(!r.ok)throw new Error(j.error==="type"?t("gta6.gp.bad_type",{name:j.name}):j.error);
+    V=j;$("#gpCue").value="";draw();toast(tn("gta6.gp.added",files.length));}catch(e){toast(e.message==="game"?t("gta6.gp.bad_game"):e.message,8000);}}
+const dz=$("#gpDrop"),fi=$("#gpFile");dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click();}};
+fi.onchange=()=>{gpUp(fi.files);fi.value="";};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add("over");};dz.ondragleave=()=>dz.classList.remove("over");
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");gpUp(e.dataTransfer.files);};
+
+/* ---------------- news */
+function news(){const N=V.news||{},it=N.items||[],run=(V.jobs.news||{}).status==="running";
+  $("#newsList").innerHTML=it.length?it.slice(0,25).map(x=>`<li><div class="src">${x.official?`<span class="of">${th("gta6.news.official")}</span>`:""}${esc(x.source||x.feed||"")}${x.t?" · "+esc(I18N.ago(x.t)):""}</div>
+    <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join(""):`<li class="muted">${run?th("gta6.news.loading"):th("gta6.news.none")}</li>`;
+  $("#nMsg").textContent=run?t("gta6.news.loading"):N.fetched?t("gta6.news.updated",{ago:I18N.ago(N.fetched)}):"";$("#nWrite").disabled=!it.length;}
+async function newsWrite(){try{const r=await api("/api/gta6/news/write",{lang:$("#nLang").value,minutes:+$("#nMin").value||10});
+  toast(r.auto?t("gta6.write.sent_auto"):t("gta6.news.sent"),9000);}catch(e){toast(e.message,8000);}}
+$("#nWrite").onclick=newsWrite;
+$("#nRef").onclick=async()=>{try{V=await api("/api/gta6/news/refresh",{});draw();}catch(e){toast(e.message);}};
+
+/* ---------------- channels */
+function hunt(){const H=V.hunt.channels||[],j=V.jobs.hunt||{};
+  $("#huntRows").innerHTML=H.map(c=>{const b=c.best||{},url=c.handle?"https://www.youtube.com/"+c.handle:"https://www.youtube.com/channel/"+c.id;
+    const tags=(c.new?`<span class="tg new">${th("gta6.hunt.tag_new")}</span>`:"")+(c.host?`<span class="tg">${th("gta6.hunt.tag_host")}</span>`:"")+
+      (c.reupload?`<span class="tg warn">${th("gta6.hunt.tag_reupload")}</span>`:"")+`<span class="tg">${c.kind==="short"?th("gta6.hunt.kind_short"):th("gta6.hunt.kind_long")}</span>`;
+    return `<tr><td><a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a><div>${tags}</div></td>
+      <td class="n">${c.subs?I18N.compact(c.subs):"–"}</td><td class="n">${c.age_months!=null?th("gta6.hunt.months",{n:Math.max(1,Math.round(c.age_months))}):"–"}</td>
+      <td class="n">${c.median?I18N.compact(c.median):"–"}</td>
+      <td>${b.title?`${esc(b.title)}<div class="muted" style="font-size:12px">${b.x?th("gta6.hunt.best_x",{views:I18N.compact(b.views),x:b.x}):th("gta6.hunt.best_views",{views:I18N.compact(b.views)})}</div>`:"–"}</td>
+      <td class="n">${c.reupload?"":`<button class="ghost small" type="button" onclick="reap(${js(c.id)})">${th("gta6.hunt.reap")}</button>`}</td></tr>`;}).join("");
+  const run=j.status==="running";$("#hLong").disabled=$("#hShort").disabled=run;
+  $("#hMsg").textContent=run?t("gta6.hunt.running"):j.status==="done"?t("gta6.hunt.done"):"";
+  const F=V.feed;$("#feedBox").innerHTML=F?`<div class="ok" style="margin-bottom:8px">${th("gta6.feed.have",{name:F.name})}</div><a href="/ideation#feeds">${th("gta6.feed.open")}</a>`:
+    `<button class="go" type="button" onclick="addFeed()">${th("gta6.feed.add")}</button><div class="muted" style="font-size:12.5px;margin-top:8px">${th("gta6.feed.seed")}</div>`;}
+async function addFeed(){try{V=await api("/api/gta6/feed",{kind:"both"});draw();toast(t("gta6.feed.added"));}catch(e){toast(e.message,8000);}}
+async function reap(cid){const c=(V.hunt.channels||[]).find(x=>x.id===cid);if(!c)return;
+  if(!await ask(t("gta6.hunt.reap_q",{name:c.name}),{ok:t("gta6.hunt.reap")}))return;
+  const fd=new FormData();fd.append("name",t("gta6.hunt.reap_name",{name:c.name}));fd.append("niche","GTA 6");fd.append("n","5");
+  fd.append("channel",c.handle?"https://www.youtube.com/"+c.handle:"https://www.youtube.com/channel/"+c.id);fd.append("kind",c.kind==="short"?"short":"long");
+  try{const r=await fetch("/api/reaper",{method:"POST",body:fd});const j=await r.json();if(!r.ok)throw new Error(j.error||"error");toast(t("gta6.hunt.reap_sent"),9000);}catch(e){toast(e.message,8000);}}
+async function huntGo(kind){try{V=await api("/api/gta6/hunt/refresh",{kind});draw();}catch(e){toast(e.message);}}
+$("#hLong").onclick=()=>huntGo("long");$("#hShort").onclick=()=>huntGo("shorts");
+
+/* ---------------- rules */
+const RIC={first7:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',thumb:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',
+  shock:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',radio:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+  story:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M10 9l5 3-5 3z"/>',leaks:'<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  credit:'<path d="M20 6L9 17l-5-5"/>'};
+function rules(){const m=V.money||{};
+  $("#moneyLine").textContent=t("gta6.money.line",{a:I18N.money(m.long_rpm?m.long_rpm[0]:1.5),b:I18N.money(m.long_rpm?m.long_rpm[1]:5),
+    c:I18N.money(m.shorts_rpm?m.shorts_rpm[0]:.03),d:I18N.money(m.shorts_rpm?m.shorts_rpm[1]:.1)});
+  $("#rulesGrid").innerHTML=(V.rules||[]).map(r=>`<div class="card rule"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${RIC[r]||RIC.credit}</svg>
+    <h4>${th(`gta6.ruletitle.${r}`)}</h4><p>${th(`gta6.ruletext.${r}`)}</p><div class="how">${th(`gta6.rulehow.${r}`)}</div></div>`).join("");}
+
+/* ---------------- the idea lab: the evidence for an idea, Claude's trending ideas, tweak -> check -> write */
+const EDIT={};let HIDE_S=null;
+function vd(v,big){return v?`<span class="vd ${esc(v)}">${v==="proven"?esc(tn("gta6.lab.v.proven",big||2)):th(`gta6.lab.v.${v}`)}</span>`:"";}
+function evRows(rows){return `<div class="ev">${rows.map(e=>`<a href="https://youtu.be/${encodeURIComponent(e.id)}" target="_blank" rel="noopener"${e.rel===false?' class="nm"':""}><img loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(e.id)}/mqdefault.jpg" alt=""><span><b>${e.ref?`<em class="ref">${esc(e.ref)}</em>`:""}${esc(e.title)}</b><small>${esc(e.channel||"")}${e.channel?" · ":""}${th("gta6.lab.views",{views:I18N.compact(e.views)})} · ${e.when==="month"?th("gta6.lab.month"):th("gta6.lab.week")}</small></span></a>`).join("")}</div>`;}
+function labSearch(){const L=V.lab||{},j=L.searching||{},s=L.search||{};
+  if(j.status==="running")return `<div class="lreq">${th("gta6.lab.searching")}</div>`;
+  if(j.status==="error"&&(!s.at||(j.t||0)>s.at))return `<div class="lreq bad">${th("gta6.lab.search_failed")}</div>`;
+  if(!s.text||s.at===HIDE_S||Date.now()/1000-s.at>86400)return "";
+  const rows=(s.rows||[]).slice(0,6);
+  return `<div class="card sres"><button class="x" type="button" onclick="HIDE_S=${js(s.at)};lab()" aria-label="${esc(t("common.close"))}">&times;</button>
+    <div class="top"><b>“${esc(s.text)}”</b>${vd(s.verdict,s.big)}</div>${rows.length?evRows(rows):`<div class="muted lreq">${th("gta6.lab.none")}</div>`}
+    <div class="acts"><button class="go small" type="button" onclick="labShape()">${th("gta6.lab.shape")}</button><span class="muted" style="font-size:12.5px">${th("gta6.lab.shape_hint")}</span></div></div>`;}
+function labReqs(){const L=V.lab||{};return (L.requests||[]).map(r=>{
+  const what=r.kind==="trend"?th("gta6.lab.r.trend"):th("gta6.lab.r.check",{text:(r.title||r.text||"").slice(0,90)});
+  const st=r.status==="preparing"?th("gta6.lab.preparing"):r.status==="running"?(r.kind==="trend"?th("gta6.lab.running"):th("gta6.lab.running_check")):
+    r.status==="error"?`<span class="bad">${th("gta6.lab.failed")}</span>`:L.auto?th("gta6.lab.queued"):
+    `${th("gta6.lab.waiting")}<div class="cmd"><code>process my GTA 6 idea requests</code><button class="ghost small" type="button" data-copy="process my GTA 6 idea requests">${th("common.copy")}</button></div><div class="muted" style="font-size:12px">${th("gta6.lab.waiting_auto")}</div>`;
+  return `<div class="lreq"><b>${what}</b> - ${st}</div>`;}).join("");}
+function ideaCard(i){const v=i.versions[i.versions.length-1],n=i.versions.length,f=V.formats.find(x=>x.key===v.format),st=(V.styles||[]).find(s=>s.id===v.style),E=EDIT[i.id];
+  let h=`<div class="card idea"><div class="top"><span class="badge conf ${esc(v.confidence)}">${th(`gta6.lab.conf.${v.confidence}`)}</span>${vd(v.verdict,(v.numbers||{}).big)}`+
+    `${f?`<span class="badge">${esc(fname(f.key))}</span>`:""}${st?`<span class="badge">${esc(st.name)}</span>`:""}${n>1?`<span class="badge">${th("gta6.lab.version",{n})}</span>`:""}</div>`+
+    (v.mine?`<div class="mine">${th("gta6.lab.mine",{text:(v.mine_title||v.mine).slice(0,140)})}</div>`:"")+
+    `<h4>${esc(v.title)}</h4><p>${esc(v.idea)}</p>${v.hook?`<div class="hook">“${esc(v.hook)}”</div>`:""}`+
+    `<div class="why"><b>${th("gta6.lab.why")}</b> ${esc(v.why)}</div>${v.risk?`<div class="why"><b>${th("gta6.lab.risk")}</b> ${esc(v.risk)}</div>`:""}`+
+    `${v.tweak?`<div class="why"><b>${th("gta6.lab.better")}</b> ${esc(v.tweak)}</div>`:""}`+
+    ((v.evidence||[]).length?`<div class="muted" style="font-size:12px;margin-top:10px">${th("gta6.lab.evidence")}</div>${evRows(v.evidence.slice(0,8))}`:"");
+  if(i.pending)h+=`<div class="lreq">${th("gta6.lab.running_check")}</div>`;
+  else if(E)h+=`<label class="l" for="et_${i.id}">${th("gta6.lab.edit_title")}</label><input type="text" id="et_${i.id}" maxlength="160" value="${esc(E.title)}" oninput="EDIT[${js(i.id)}].title=this.value">`+
+    `<label class="l" for="ei_${i.id}">${th("gta6.lab.edit_idea")}</label><textarea id="ei_${i.id}" maxlength="800" oninput="EDIT[${js(i.id)}].idea=this.value">${esc(E.idea)}</textarea>`+
+    `<div class="acts"><button class="go small" type="button" onclick="ideaCheck(${js(i.id)})">${th("gta6.lab.recheck")}</button><button class="ghost small" type="button" onclick="delete EDIT[${js(i.id)}];lab()">${th("common.cancel")}</button></div>`;
+  else h+=`<div class="acts">${i.status==="written"?`<span class="ok">✓ ${th("gta6.lab.written")}</span>`:""}<button class="go small" type="button" onclick="ideaWrite(${js(i.id)})">${th("gta6.lab.write")}</button>`+
+    `<button class="ghost small" type="button" onclick="ideaEdit(${js(i.id)})">${th("gta6.lab.tweak")}</button><button class="ghost small" type="button" onclick="ideaDrop(${js(i.id)})">${th("gta6.lab.dismiss")}</button></div>`;
+  return h+"</div>";}
+function lab(){$("#labS").innerHTML=labSearch();$("#labR").innerHTML=labReqs();
+  const I=(V.lab||{}).ideas||[],box=$("#labI");
+  if(box.contains(document.activeElement)&&Object.keys(EDIT).length)return;   // never redraw under the member's typing
+  box.innerHTML=I.map(ideaCard).join("");}
+function ideaEdit(id){const i=((V.lab||{}).ideas||[]).find(x=>x.id===id);if(!i)return;const v=i.versions[i.versions.length-1];
+  EDIT[id]={title:v.title,idea:v.idea};lab();setTimeout(()=>{const e=$("#ei_"+id);if(e)e.focus();},30);}
+async function ideaCheck(id){const E=EDIT[id];if(!E||(E.idea||"").trim().length<3)return;
+  try{V=await api("/api/gta6/lab/check",{idea:id,title:E.title,text:E.idea,lang:I18N.lang});delete EDIT[id];draw();}catch(e){toast(e.message);}}
+async function ideaDrop(id){try{V=await api("/api/gta6/lab/dismiss",{idea:id});draw();}catch(e){toast(e.message);}}
+function ideaWrite(id){const i=((V.lab||{}).ideas||[]).find(x=>x.id===id);if(!i)return;const v=i.versions[i.versions.length-1];
+  W={k:v.format,idea:id,ititle:v.title,done:null,err:""};drawW();$("#wDlg").showModal();}
+async function labShape(){const s=(V.lab||{}).search||{};if(!s.text)return;
+  try{V=await api("/api/gta6/lab/check",{text:s.text,lang:I18N.lang});HIDE_S=s.at;draw();}catch(e){toast(e.message);}}
+$("#labForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("#labQ").value.trim();if(q.length<3)return;
+  try{V=await api("/api/gta6/lab/search",{text:q});HIDE_S=null;draw();}catch(e){toast(e.status===409?t("gta6.lab.busy"):e.message);}});
+$("#trendBtn").onclick=async()=>{try{V=await api("/api/gta6/lab/trend",{angle:$("#labAngle").value.trim(),lang:I18N.lang});draw();}
+  catch(e){toast(e.status===409?t("gta6.lab.trend_busy"):e.message);}};
+
+/* ---------------- load / poll */
+function draw(){hero();footPtr();aiAsk();glDraw();today();formats();styles();pack();gameplay();capture();news();hunt();rules();lab();notesView();cdNews();cdStyles();
+  const L=V.lab||{},busy=["download","news","hunt","heat","rockstar"].some(k=>(V.jobs[k]||{}).status==="running")||V.gameplay.some(g=>(g.job||{}).status==="running")||
+    (V.links||[]).some(j=>j.status==="running")||["starting","running"].includes(((V.ai||{}).job||{}).status)||   /* (V5.1: the fill) */
+    (L.searching||{}).status==="running"||(L.requests||[]).some(r=>["preparing","running"].includes(r.status)||(r.status==="waiting"&&L.auto!==false))||(L.ideas||[]).some(i=>i.pending);
+  clearTimeout(timer);timer=setTimeout(load,busy?4000:60000);}
+async function load(){try{V=await api("/api/gta6");draw();}catch(e){clearTimeout(timer);timer=setTimeout(load,15000);}}
+$("#nLang").innerHTML=langOpts();
+tab(location.hash.slice(1)||firstTab(),false);   /* (custApply ran above: a tab hidden in Customize is never the first one) */
+load();
+
+/* My videos badge + tab-bar arrows + flagged tabs (same as the other pages) */
+async function runCount(){try{const l=await (await fetch("/api/jobs")).json();const n=l.filter(j=>["running","waiting"].includes(j.status)).length,b=document.getElementById("nrun");
+  b.hidden=!n;b.textContent=n;}catch(e){}}
+runCount();setInterval(()=>{if(!document.hidden)runCount();},15000);
+function navArrows(){const n=document.getElementById("nav"),max=n.scrollWidth-n.clientWidth,s=Math.abs(n.scrollLeft);
+  document.getElementById("nL").hidden=s<=4;document.getElementById("nR").hidden=s>=max-4;}
+function navGo(d){const n=document.getElementById("nav");if(getComputedStyle(n).direction==="rtl")d=-d;n.scrollBy({left:d*Math.max(160,n.clientWidth*.6),behavior:"smooth"});}
+document.getElementById("nav").addEventListener("scroll",navArrows);addEventListener("resize",navArrows);addEventListener("load",navArrows);setTimeout(navArrows,300);
+fetch("/api/flags").then(r=>r.ok?r.json():{}).then(f=>{if(f&&f.v35)document.querySelectorAll("[data-v35]").forEach(e=>e.style.display="");
+  if(f&&f.doc3d)document.querySelectorAll("[data-doc3d]").forEach(e=>e.style.display="");
+  if(window.StudioTabs)try{StudioTabs.apply();}catch(e){}navArrows();}).catch(()=>{});
+</script>
+</body>
+</html>

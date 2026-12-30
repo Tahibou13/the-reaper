@@ -1,0 +1,82 @@
+CREDITS - Stream style previews (stream_crew / stream_sitcom / stream_ladder / stream_talk .mp4 + .jpg)
+
+Footage: NASA, "NASA's SpaceX Crew-13 Arrival & Welcoming Remarks" (broadcast of Oct 1, 2026,
+International Space Station), NASA ID jsc2026m000933, NASA Image and Video Library:
+  https://images.nasa.gov/details/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001
+Only one window was downloaded (40:28-47:48 of the 1:16:29 broadcast, 1080p 59.94 fps) with studio/linkdl.py
+(no YouTube call). NASA video is a US government work, not subject to copyright in the US. The astronauts and
+cosmonauts appear as filmed by NASA; NASA does not endorse this tool. No NASA insignia is used as a logo of ours.
+stream_crew (re-rendered 2026-10-22): the astronauts' name tags are blurred in every close-up (frames "blur" regions).
+
+Preview -> broadcast times (the captions are the broadcast's own commentary / space-to-ground words):
+  stream_crew    47:04.0-47:05.9, 47:07.6-47:11.3, 47:29.0-47:31.0, 47:38.6-47:42.3
+  stream_sitcom  41:59.3-42:04.4, 42:24.0-42:26.7, 44:41.9-44:44.7  (+ verdict card, our own words)
+  stream_ladder  40:39.6-40:42.4, 41:09.1-41:13.2, 42:24.0-42:28.6
+                 counter = people in frame: 3 (the commentator names three "in frame now"), 7 (counted on the frames);
+                 "11" is the commentator's figure for the full crew. Real numbers only, no invented counts.
+  stream_talk    40:50.3-40:54.7, 41:14.9-41:18.5, 41:32.9-41:37.8; inserts from the same broadcast 42:24.1, 42:27.1
+
+Made with the real engine (studio/streamclips.py via python -m studio.clipper build / render stream_prev <id>,
+projects/stream_prev/clips.json), then 720p, crf 30, no audio. Fonts, colours, labels, counter badge and emoji are ours.
+Nothing from the reference shorts in research/stream_clips is used (no footage, audio, caption text, logos or names).
+
+
+CREDITS - Clip style previews (pop / karaoke / podpro / newsframe / visualpod / reactcut / clipper1-clipper16 .mp4 + .jpg)
+
+Footage: NASA, "NASA's SpaceX Crew-13 Arrival & Welcoming Remarks" (broadcast of Oct. 1, 2026, International Space Station),
+NASA ID jsc2026m000933, NASA Image and Video Library (images.nasa.gov):
+  https://images.nasa.gov/details/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001
+  file: https://images-assets.nasa.gov/video/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001~orig.mp4
+Only one window was downloaded (1:07:20.0-1:13:30.0 of the broadcast, 1080p 59.94 fps) from images-assets.nasa.gov (no YouTube call).
+US government work, not subject to US copyright (public domain). The astronauts and cosmonauts (Jessica Watkins, NASA; Joshua Kutryk,
+CSA; Sergey Teteryatnikov, Roscosmos; the Expedition 75 crew) and agency insignia appear as filmed by NASA. NASA does not endorse
+this tool, its makers or its users. No NASA insignia is used as a logo of ours. Captions are the speakers' own words (and the NASA
+commentator's in visualpod); titles and devices only repeat what is said.
+
+Every cutaway is a NASA public-domain photo from images.nasa.gov (no Commons / Openverse / YouTube material):
+  newsframe  iss066e080166  "ISS from the SpaceX Crew Dragon Endeavor during Flyaround" (Nov. 8, 2021, NASA JSC)
+             https://images.nasa.gov/details/iss066e080166                      on "This is truly a special place"
+  visualpod  NHQ202610010002  NASA's SpaceX Crew-13 crew walkout (Oct. 1, 2026, NASA HQ)
+             https://images.nasa.gov/details/NHQ202610010002                    on "We have Crew 13 aboard"
+             iss056e201352  the ISS photographed from a Soyuz after undocking (Oct. 4, 2018, NASA JSC)
+             https://images.nasa.gov/details/iss056e201352                      on "the International Space Station"
+             NHQ202610010014  NASA's SpaceX Crew-13 launch (Oct. 1, 2026, NASA HQ)
+             https://images.nasa.gov/details/NHQ202610010014                    on "Crew 13"
+             (the three visualpod photos play as slow push-in clips made from the same files; nothing added)
+  clipper11  iss072e316172  the ISS pictured from the SpaceX Dragon crew spacecraft (NASA JSC), whole photo on a blurred copy
+             https://images.nasa.gov/details/iss072e316172                      on "This is truly a special place"
+  clipper4   iss056e201352  the ISS photographed from a Soyuz after undocking (Oct. 4, 2018, NASA JSC), used as a cut-out prop:
+             https://images.nasa.gov/details/iss056e201352                      on "was a Canadian here"
+             cropped to the station, black space keyed out (stars removed), nothing added.
+
+Preview -> broadcast times (h:mm:ss.s of the broadcast; pauses inside a window may be cut):
+  pop        1:11:54.8-1:12:04.4  (Kutryk)
+  karaoke    1:12:04.7-1:12:13.2  (Kutryk)
+  podpro     1:12:17.4-1:12:30.7  (Teteryatnikov; first 12.0 s)
+  newsframe  1:11:13.0-1:11:24.8  (Watkins) + cutaway iss066e080166
+  visualpod  1:09:46.8-1:10:01.0  (NASA commentator) + cutaways NHQ202610010002, iss056e201352, NHQ202610010014;
+             re-framed inserts from the same broadcast 1:09:36.2-1:09:38.2, 1:10:36.3-1:10:39.2 (the welcome
+             ceremony, on "see the welcome ceremony of"), 1:09:59.5-1:10:01.1
+  reactcut   1:11:46.7-1:11:54.8  (Kutryk); listener reaction from the same shot 1:11:51.0-1:11:52.1
+  clipper1   1:11:54.8-1:12:04.6  (Kutryk)
+  clipper2   1:12:04.7-1:12:13.3  (Kutryk)
+  clipper3   1:12:17.4-1:12:22.2, 1:12:23.5-1:12:30.9  (Teteryatnikov)
+  clipper4   1:11:46.6-1:11:57.5  (Kutryk) + prop from iss056e201352
+  clipper5   1:11:54.8-1:11:57.6, 1:11:58.2-1:12:04.3, 1:12:04.7-1:12:06.3, 1:12:07.9-1:12:09.7  (Kutryk)
+  clipper6   1:10:34.7-1:10:46.0  (Watkins)
+  clipper7   1:10:51.6-1:10:59.7  (Watkins)
+  clipper8   1:11:00.9-1:11:12.5  (Watkins)
+  clipper9   1:11:28.2-1:11:37.9  (Watkins)
+  clipper10  1:12:04.7-1:12:13.3  (Kutryk)
+  clipper11  1:11:13.0-1:11:25.0  (Watkins) + cutaway iss072e316172 (over 1:11:15.3-1:11:16.9)
+  clipper12  1:12:17.4-1:12:30.9  (Teteryatnikov)
+  clipper13  1:11:46.7-1:11:57.4  (Kutryk)
+  clipper14  1:11:54.6-1:12:04.5  (Kutryk)
+  clipper15  1:12:04.7-1:12:13.3  (Kutryk)
+  clipper16  1:12:17.4-1:12:31.6  (Teteryatnikov)
+
+Made with the real engine (studio/clipper.py + studio/clipstyles.py and the clipperN style modules, via python -m studio.clipper
+build / render prev_pod <id>, projects/prev_pod/clips.json), then 720x1280, 30 fps, crf 30, no audio. Fonts are free Google Fonts
+(SIL OFL / Apache 2.0, library/fonts/LICENSES.md); colours, captions, cards, line icons and the clipper14 mascot are drawn by the
+engine. No emoji artwork is used in these previews. Nothing from the reference clips (research/clippers, research/shorts2,
+research/clips_viral) is used: no footage, audio, caption text, logos or names.

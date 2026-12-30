@@ -1,0 +1,695 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title>Niche Finder · Auto B-Roll Studio</title>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+  a{color:var(--cyan)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+  .primary{background:var(--acc);color:#1b1400}.primary:disabled{opacity:.35;cursor:default}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  button.small{padding:6px 11px;font-size:13px;border-radius:10px}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .logo{width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px} header nav{margin-inline-start:auto;display:flex;gap:8px}
+  main{max-width:1240px;margin:0 auto;padding:26px 28px 80px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--acc)} h3{margin:0 0 10px;font-size:18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input,select,textarea{font:inherit;color:var(--tx);background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  input.grow{flex:1;min-width:260px} label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)} label.f input,label.f select{width:150px}
+  .writer{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;border:1px dashed var(--line);background:var(--nd1,#0c0f17)}
+  .writer .wbtns{margin-inline-start:auto;display:flex;gap:8px;flex-shrink:0}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex-shrink:0} .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .gotab{color:#ff3b30;animation:gotab 1s steps(1) infinite;text-shadow:0 0 8px rgba(255,59,48,.6)}
+  @keyframes gotab{50%{color:#7a1a14;text-shadow:none}} @media (prefers-reduced-motion:reduce){.gotab{animation:none}}
+  .log{font:12px/1.5 Consolas,monospace;background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:180px;overflow:auto;white-space:pre-wrap;color:var(--nl3,#c9d1e3)}
+  .verdict{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.04em}
+  .v-OPEN{background:var(--ok);color:#03130c}.v-COMPETITIVE{background:var(--acc);color:#1b1400}.v-SATURATED{background:var(--err);color:#1a0505}.v-UNPROVEN,.v-MIXED,.v-NO{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stat{background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:110px}
+  .stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  .tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top} th{cursor:pointer;color:var(--mut);white-space:nowrap;user-select:none} th:hover{color:var(--acc)}
+  th.on{color:var(--acc)} tr.off{opacity:.42} td.sc{font-weight:800;color:var(--acc);font-size:15px} td .flag{color:var(--err);font-size:12px}
+  tr.click{cursor:pointer} tr.click:hover td{background:var(--nd1,#0d1018)}
+  tr.ref td{background:#14130d} tr.ref td:first-child{box-shadow:inset 3px 0 0 var(--acc)} .card.ref{border-color:#4a4128}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+  .card h4{margin:0;font-size:18px;display:flex;gap:8px;align-items:baseline} .card h4 .score{margin-inline-start:auto;color:var(--acc);font-size:22px}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mini div{background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--mut)}.mini b{display:block;color:var(--tx);font-size:14px}
+  .why{margin:0;padding-inline-start:18px;font-size:13px;color:var(--nl3,#c9d1e3)} .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--nd1,#0b0d13);border:1px solid var(--line)}
+  .chip.red{border-color:#5a2328;color:#ffb3b3}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border-radius:0;background:transparent;color:var(--mut);padding:7px 12px}.seg button.on{background:var(--panel2);color:var(--tx)}
+  .reqs{display:flex;flex-direction:column;gap:6px}
+  .req{display:flex;gap:10px;align-items:center;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--nd1,#0b0d13);border:1px solid var(--line);flex-wrap:wrap}
+  .req b{min-width:80px;text-transform:uppercase;font-size:11px;letter-spacing:.06em} .req span,.req .log{overflow-wrap:anywhere;min-width:0}
+  .st-waiting,.st-queued{color:var(--acc)} .st-running{color:var(--run)} .st-done{color:var(--ok)} .st-error{color:var(--err)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .sheet{width:min(1100px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .sheet .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .md{background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:6px 16px;font-size:14px} .md h1{font-size:20px;color:var(--acc)} .md h2{font-size:16px;margin:14px 0 4px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;z-index:60}
+  .ol li{margin:3px 0} img.thumbs{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+  .sat{border-color:#3a3320;background:linear-gradient(180deg,#14130d,var(--panel) 70%);scroll-margin-top:80px}
+  .sat h2{margin:0 0 4px}.sat .bigrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .sat input.big{flex:1;min-width:min(100%,280px);font-size:17px;padding:15px 16px;border-radius:14px;border-color:#4a4128}
+  .sat button.big{font-size:16px;padding:14px 22px;border-radius:14px}
+  .sat details{margin-top:12px}.sat summary{cursor:pointer;color:var(--mut);font-size:13px}
+  .sat .mine{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}.sat .mine label.f input{width:140px}
+  .bar{height:8px;border-radius:99px;background:var(--nd1,#0b0d13);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+  #satCard{margin-top:16px} #satCard:empty{display:none}
+  .past{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.past button{background:var(--nd1,#0b0d13);border:1px solid var(--line);color:var(--tx);font-weight:600;font-size:12px;padding:5px 10px;border-radius:999px}
+  .past b{font-size:10px;letter-spacing:.05em;margin-inline-end:4px}.vb-OPEN{color:var(--ok)}.vb-EARLY-COMPETITIVE{color:var(--acc)}.vb-SATURATED{color:var(--err)}.vb-MILKED{color:var(--pink)}.vb-UNPROVEN,.vb-NO,.vb-INCOMPLETE{color:var(--mut)}
+  /* 3 · Niche blueprint (BETA, locked - studio/flags.py reverse()) */
+  .bp{border-color:#203a33;background:linear-gradient(180deg,#0d1412,var(--panel) 70%);scroll-margin-top:80px}
+  .bp h2{margin:0 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bp .bigrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .bp input.big{flex:1;min-width:min(100%,280px);font-size:17px;padding:15px 16px;border-radius:14px}
+  .bp button.big{font-size:16px;padding:14px 22px;border-radius:14px}.bp details{margin-top:12px}.bp summary{cursor:pointer;color:var(--mut);font-size:13px}
+  .bp .beta{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.06em;background:var(--run,#5ab8ff);color:#04121f;border-radius:999px;padding:1px 7px}
+  .bpsteps{list-style:none;padding:0;margin:12px 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+  .bpst{display:flex;gap:6px;align-items:center;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--nd1,#0b0d13);color:var(--mut)}
+  .bpst-done{color:var(--tx);border-color:#2a5a46}.bpst-done b{color:var(--ok)}.bpst-stop{border-color:var(--err);color:#ffb3b3}
+  .bpst-now{color:var(--tx);border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}.bpi{font-size:15px;line-height:1}
+  .bpask{margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+  .bpask code{background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;word-break:break-all}
+  .bpdd{width:100%;border-collapse:collapse}.bpdd th,.bpdd td{border-top:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top;font-size:13px}
+  .bpideas li{margin:12px 0}.bpideas .row{gap:8px;flex-wrap:wrap}
+  .bps-done{color:var(--ok)}.bps-claude{color:var(--acc)}.bps-stopped{color:var(--err)}.bps-running,.bps-new{color:var(--run,#5ab8ff)}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
+  .tabs button{background:transparent;color:var(--mut);border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-1px;white-space:nowrap}
+  .tabs button.on{background:var(--panel);color:var(--tx);border-color:var(--line)} .tabs button:hover{color:var(--tx)}
+  .ck{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--nd1,#0b0d13);color:var(--mut);white-space:nowrap;line-height:1.4}
+  .ck-flag{color:#ffb3b3;border-color:#5a2328;background:#1a0c0e}.ck-gap{color:#a6ffd6;border-color:#1f5a40;background:#0a1912}.ck-ok{color:#a9c7b6}.ck-info{color:var(--mut)}
+  .cklist{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.cklist li{font-size:13px;background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .wants{display:flex;flex-direction:column;gap:8px}
+  .want{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--nd1,#0b0d13);border:1px solid var(--line)}
+  .want .pb{height:8px;border-radius:99px;background:var(--panel2,#161a25);overflow:hidden;margin:6px 0 3px;max-width:360px}.want .pb i{display:block;height:100%;background:var(--acc)}
+  .want q{display:block;font-size:12px;color:var(--nl3,#c9d1e3);font-style:italic;margin-top:2px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px}.cols .ol{padding-inline-start:18px;margin:4px 0 0;font-size:13px}
+  .scb{display:inline-block;width:56px;height:7px;border-radius:99px;background:var(--panel2,#161a25);vertical-align:middle;overflow:hidden;margin-inline-end:6px}.scb i{display:block;height:100%;background:var(--acc)}
+  table.board input.sm{width:90px;padding:6px 8px;font-size:13px;border-radius:9px} table.board select{padding:6px 8px;font-size:13px;border-radius:9px}
+  table.board td{min-width:70px} table.board td.tt{min-width:260px}
+  .blist{display:flex;gap:8px;flex-wrap:wrap}.blist button.on{border-color:var(--acc);color:var(--acc)}
+  .ctrt{width:auto;font-size:12px;margin-top:6px}.ctrt th,.ctrt td{padding:4px 12px;cursor:default}
+  @media (max-width:640px){header{padding:10px 16px}main{padding:18px 16px 60px}label.f input,label.f select{width:130px}.sat .mine label.f input{width:120px}.sat input.big{font-size:14px;padding:13px 12px}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><div><h1>Niche Finder</h1><div class="sub" data-i18n="niche.header.sub">Find the channels and niches that pay - judged by Claude, no paid tool</div></div>
+  <nav><button class="ghost" onclick="location.href='/scripts'">Script Reaper</button><button class="ghost" onclick="location.href='/'" data-i18n="nav.back_home">← HOME</button></nav></header>
+<main>
+  <div class="tabs" role="tablist"><button id="tbFind" class="on" role="tab" onclick="setTab('find')" data-i18n="niche.tab.find">Find niches</button><button id="tbBoard" role="tab" onclick="setTab('board')" data-i18n="niche.tab.board">Idea board</button></div>
+  <section id="tabFind">
+  <h2 data-i18n-html="niche.find.heading">Find your <span>next niche</span></h2>
+  <p class="muted" data-i18n-html="niche.find.lead">Type a niche or a keyword - or paste a channel link to see the channels like it. The finder searches YouTube, opens every channel it finds (and the channels they feature), and measures what the
+    experts look at: outlier videos (x the channel's median), views per subscriber, channel age, upload rhythm, monthly views and an
+    <b>estimated</b> revenue range from the niche's RPM. The best signal: <b>new, small channels already getting big views</b>.
+    Then ask Claude for a verdict, video ideas, or clone the channel's style.</p>
+
+  <div class="panel"><h3 data-i18n="niche.find.search_title">1 · Search a niche</h3>
+    <div class="row"><input class="grow" id="seed" data-focus="niche-start" placeholder="A niche, a keyword or a channel link - e.g. faceless history, 3d explainer, youtube.com/@name" aria-label="A niche, a keyword or a channel link" data-i18n-placeholder="niche.find.seed_ph" data-i18n-aria-label="niche.find.seed_aria" onkeydown="if(event.key==='Enter')go()" />
+      <button class="primary" id="goBtn" onclick="go()" data-i18n="niche.find.go">Find channels</button></div>
+    <div class="row" style="margin-top:12px;align-items:flex-end">
+      <label class="f"><span data-i18n="niche.find.format">Format</span><select id="mode"><option value="" data-i18n="niche.find.mode_both">Long + Shorts</option><option value="long" data-i18n="niche.find.mode_long">Long-form only</option><option value="shorts" data-i18n="niche.find.mode_shorts">Shorts only</option></select></label>
+      <label class="f"><span data-i18n="niche.find.max_age">Channel max age (months)</span><select id="maxAge"><option value="3">3</option><option value="6">6</option><option value="12" selected>12</option><option value="24">24</option><option value="0" data-i18n="niche.find.any">any</option></select></label>
+      <label class="f"><span data-i18n="niche.find.min_ratio">Min views / sub</span><select id="minRatio"><option value="0" selected data-i18n="niche.find.any">any</option><option value="0.5">0.5</option><option value="1">1</option><option value="2">2</option></select></label>
+      <label class="f"><span data-i18n="niche.find.max_subs">Max subscribers</span><select id="maxSubs"><option value="0" selected data-i18n="niche.find.any">any</option><option value="10000">10k</option><option value="50000">50k</option><option value="100000">100k</option><option value="500000">500k</option></select></label>
+      <label class="f"><span data-i18n="niche.find.chans">Channels to scan</span><select id="chans"><option value="8" data-i18n="niche.n_quick" data-i18n-params='{"n":8}'>8 (quick)</option><option value="15" selected>15</option><option value="25" data-i18n="niche.n_slow" data-i18n-params='{"n":25}'>25 (slow)</option></select></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;padding-bottom:10px"><input type="checkbox" id="faceless" style="width:auto"> <span data-i18n="niche.find.faceless">Faceless only</span></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;padding-bottom:10px" title="Ignore the cache and read YouTube again" data-i18n-title="niche.fresh_title"><input type="checkbox" id="fresh" style="width:auto"> <span data-i18n="niche.fresh">Refresh data</span></label>
+    </div>
+    <p class="small muted" style="margin:10px 0 0" data-i18n="niche.find.slow_note">YouTube is read slowly on purpose (a few seconds between pages, one job at a time on this PC) so your account never gets blocked.
+      A first search takes ~5 minutes for 15 channels (a channel link up to ~10: its own channel and the ones it features come first - the Working panel shows the plan); the same channels are instant for 3 days.</p>
+    <div class="row" style="margin-top:14px"><input class="grow" id="one" placeholder="Or paste one channel link (youtube.com/@name) for a deep look - Enter = similar channels" data-i18n-placeholder="niche.find.one_ph" onkeydown="if(event.key==='Enter')oneGo('similar')" />
+      <button class="ghost" onclick="oneGo('analyze')" data-i18n="niche.btn.analyze">Analyze with Claude</button><button class="ghost" onclick="oneGo('ideas')" data-i18n="niche.btn.ideas">Get ideas</button>
+      <button class="ghost" onclick="oneGo('comments')" title="What do its viewers ask for? (a channel's top outliers, or one video)" data-i18n-title="niche.find.comments_title" data-i18n="niche.btn.mine">Mine comments</button>
+      <button class="ghost" onclick="oneGo('similar')" title="Channels like this one: the channels it features + a search of its niche words (the filters above apply)" data-i18n-title="niche.find.similar_title" data-i18n="niche.find.similar">Similar channels</button></div>
+  </div>
+
+  <div class="panel" id="jobs" hidden><h3 data-i18n="niche.jobs.title">Working</h3><div id="jobList" class="reqs"></div></div>
+
+  <div class="writer" id="writer"><i class="dot" id="wdot"></i><div id="wtext" class="small" data-i18n="niche.writer.checking">Checking Claude…</div>
+    <div class="wbtns"><button class="primary small" onclick="copyAsk(this)" data-i18n="niche.writer.copy">Copy the message</button><button class="ghost small" onclick="checkAuto()" data-i18n="niche.writer.check_again">Check again</button></div></div>
+
+  <div id="results" hidden>
+    <div class="panel"><div class="row"><h3 style="margin:0" id="rTitle"></h3><span class="verdict" id="rVerdict"></span>
+      <span style="margin-inline-start:auto" class="seg"><button id="vTable" class="on" onclick="setView('table')" data-i18n="niche.rep.table">Table</button><button id="vCards" onclick="setView('cards')" data-i18n="niche.rep.cards">Cards</button></span></div>
+      <p id="rLines" class="small" style="margin:10px 0 0"></p><div id="rChecks"></div><div class="stats" id="rStats"></div>
+      <div class="row small muted" style="margin-top:12px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="showOff" onchange="renderRep()" style="width:auto"> <span data-i18n="niche.rep.show_off">show channels that fail my filters</span></label>
+        <span id="rNote"></span><a id="rHtml" target="_blank" style="margin-inline-start:auto" data-i18n="niche.rep.open_report">Open the report page</a></div></div>
+    <div class="panel tw" id="tableBox"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="grid" id="cards" hidden></div>
+  </div>
+
+  <div class="panel sat" id="satBox"><h2 data-i18n-html="niche.sat.heading">2 · Is it <span>saturated?</span></h2>
+    <p class="small" style="margin:0 0 6px" data-i18n="niche.sat.intro">Found a niche or a channel above? Paste one of its videos (or the channel) here before you start.</p>
+    <p class="muted small" style="margin:0" data-i18n="niche.sat.how">One link is enough. The check finds the niche behind it, reads who else makes it, and scores Papa Tahibou TALL's rules first:
+      do channels under 500 subs still get 1k+ views, is the format milked (new uploads far below its earlier hits, copycat titles), has it
+      leaked in niche-reveal videos - plus the best criteria from 5 expert videos. Then it tells you what to do.</p>
+    <div class="bigrow"><input class="big" id="satLink" placeholder="Paste a video, Short or channel link - is it saturated?" aria-label="Video, Short or channel link" data-i18n-placeholder="niche.sat.link_ph" data-i18n-aria-label="niche.sat.link_aria"
+        onkeydown="if(event.key==='Enter')satGo()" /><button class="primary big" id="satBtn" onclick="satGo()" data-i18n="niche.sat.go">Check it</button></div>
+    <div class="row" style="margin-top:8px"><input class="grow" id="satWords" maxlength="80" aria-label="The niche in your own words (optional)" data-i18n-aria-label="niche.sat.words_aria"
+        placeholder="Optional: the niche in your words, e.g. reddit stories - when the link alone is not clear" data-i18n-placeholder="niche.sat.words_ph" onkeydown="if(event.key==='Enter')satGo()" /></div>
+    <details id="satMine"><summary data-i18n="niche.mine.title">My Studio numbers (optional - for your own video in this niche)</summary>
+      <div class="mine"><label class="f"><span data-i18n="niche.mine.imp">Impressions</span><input id="mImp" inputmode="numeric" placeholder="e.g. 45000 or 45 000" data-i18n-placeholder="niche.mine.imp_ph"></label>
+        <label class="f"><span data-i18n="niche.mine.ctr">Click-through rate %</span><input id="mCtr" inputmode="decimal" placeholder="e.g. 2.1 or 2,1" data-i18n-placeholder="niche.mine.ctr_ph"></label>
+        <label class="f"><span data-i18n="niche.mine.views">Views</span><input id="mViews" inputmode="numeric" placeholder="e.g. 900" data-i18n-placeholder="niche.mine.views_ph"></label>
+        <label class="f"><span data-i18n="niche.mine.avd">Avg view duration (% or m:ss)</span><input id="mAvd" placeholder="optional, e.g. 35 or 12:17" data-i18n-placeholder="niche.mine.avd_ph"></label>
+        <label class="f"><span data-i18n="niche.mine.len">Video length</span><input id="mLen" placeholder="optional, e.g. 50:24" data-i18n-placeholder="niche.mine.len_ph"></label>
+        <label class="f"><span data-i18n="niche.mine.ctr_ch">Your channel's CTR %</span><input id="mCtrCh" inputmode="decimal" placeholder="optional, e.g. 4.1" data-i18n-placeholder="niche.mine.ctr_ch_ph"></label>
+        <label class="f"><span data-i18n="niche.mine.rev">Revenue</span><input id="mRev" placeholder="optional, e.g. $1,240" data-i18n-placeholder="niche.mine.rev_ph"></label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;padding-bottom:10px"><input type="checkbox" id="mX" style="width:auto"> <span data-i18n="niche.mine.x">I saw this niche revealed on X / Twitter</span></label></div>
+      <div class="row" style="margin-top:10px"><input class="grow" id="mMore" maxlength="400" aria-label="Other Studio numbers" data-i18n-aria-label="niche.mine.more_aria"
+          placeholder="Other numbers (optional): tv=50, age55=60, rpm=11.5, returning=20, rank=5 of 10" data-i18n-placeholder="niche.mine.more_ph"></div>
+      <p class="small muted" style="margin:8px 0 0" data-i18n="niche.mine.where">YouTube Studio → your video → Analytics → Reach. Papa Tahibou TALL's rule: impressions high but CTR low = viewers no longer want this format (milked).
+        We never log in to X: tick the box if you saw the niche revealed there. Your numbers stay on this PC.</p>
+      <div id="ctrTable"></div></details>
+    <label class="small muted" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px" title="Ignore the cache and read YouTube again" data-i18n-title="niche.fresh_title"><input type="checkbox" id="satFresh" style="width:auto"> <span data-i18n="niche.fresh">Refresh data</span></label>
+    <div id="satProg" hidden><div class="bar"><i id="satBar"></i></div><div class="small muted" id="satStep"></div><div class="log" id="satLog"></div></div>
+    <div id="satCard"></div>
+    <div class="past" id="satPast"></div>
+  </div>
+
+  <div class="panel bp" id="bpBox" hidden><h2><span data-i18n-html="niche.blueprint.heading">3 · Niche <span>blueprint</span></span><em class="beta" data-i18n="niche.blueprint.beta">BETA</em></h2>
+    <p class="small" style="margin:0 0 6px" data-i18n="niche.blueprint.intro">Reverse-engineer a niche: its winners and flops against each channel's own usual, the title, thumbnail, hook and video formulas, what to avoid - then 12-15 new ideas, each built from two real winners.</p>
+    <p class="muted small" style="margin:0" data-i18n="niche.blueprint.how">A first run reads about 50-60 public YouTube pages (5-10 min, in the background - you can leave this page); the same niche again takes seconds. Your own Claude writes the ideas in the chat - this page never runs Claude by itself.</p>
+    <div class="bigrow"><input class="big" id="bpWords" maxlength="80" placeholder="The niche in a few words, e.g. gta 6 secrets" aria-label="The niche in a few words" data-i18n-placeholder="niche.blueprint.words_ph" data-i18n-aria-label="niche.blueprint.words_aria"
+        onkeydown="if(event.key==='Enter')bpGo()" /><button class="primary big" id="bpBtn" onclick="bpGo()" data-i18n="niche.blueprint.go">Make the blueprint</button></div>
+    <div class="row" style="margin-top:8px"><input class="grow" id="bpLink" maxlength="300" placeholder="Optional: a channel or video of the niche (always with the words above)" aria-label="A channel or video of the niche (optional)" data-i18n-placeholder="niche.blueprint.link_ph" data-i18n-aria-label="niche.blueprint.link_aria"
+        onkeydown="if(event.key==='Enter')bpGo()" />
+      <select id="bpMode" aria-label="Long videos or Shorts" data-i18n-aria-label="niche.blueprint.mode_aria"><option value="long" data-i18n="niche.blueprint.mode_long">Long videos</option><option value="shorts" data-i18n="niche.blueprint.mode_shorts">Shorts</option></select></div>
+    <label class="small muted" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px" title="Ignore the cache and read YouTube again" data-i18n-title="niche.fresh_title"><input type="checkbox" id="bpFresh" style="width:auto"> <span data-i18n="niche.fresh">Refresh data</span></label>
+    <div id="bpRun"></div>
+    <div class="past" id="bpPast"></div>
+  </div>
+
+  <div class="panel"><h3 data-i18n="niche.reqs.title">Claude's work</h3><div class="reqs" id="reqs"><span class="muted small" data-i18n="niche.reqs.nothing_yet">Nothing yet.</span></div></div>
+  <div class="panel" id="comBox" hidden><h3><span data-i18n="niche.coms.title">What viewers ask for</span> <span class="muted small" data-i18n="niche.coms.title_hint">(mined comments: ranked by how many different people ask)</span></h3><div class="reqs" id="coms"></div></div>
+  <div class="panel"><h3 data-i18n="niche.anas.title">Analysed channels</h3><div class="grid" id="anas"><span class="muted small" data-i18n="niche.anas.none">No channel analysed yet - press Analyze with Claude on a result.</span></div></div>
+  <div class="panel"><h3 data-i18n="niche.runs.title">Past searches</h3><div class="reqs" id="runs"><span class="muted small" data-i18n="niche.runs.none">No search yet.</span></div></div>
+  </section>
+
+  <section id="tabBoard" hidden>
+    <h2 data-i18n-html="niche.board.heading">Idea <span>board</span></h2>
+    <p class="muted" data-i18n-html="niche.board.lead">Score video ideas against a niche's own numbers before you make one: the title shape vs the median, magnet words, how many channels
+      already made the topic, the best proof video and whether it is one twist on a proven thing. Then give your yes / no, and paste the real views
+      once the video is out - the feedback table shows which scores (and which of your calls) were right. Scores are <b>estimates</b> from public titles and views.</p>
+    <div class="panel"><div class="blist" id="bList"><span class="muted small" data-i18n="common.loading">Loading…</span></div>
+      <details id="bNewBox" style="margin-top:12px"><summary class="small" style="cursor:pointer;color:var(--acc)" data-i18n="niche.board.new">+ New board</summary>
+        <div class="row" style="margin-top:10px;align-items:flex-end"><label class="f"><span data-i18n="niche.board.name">Board name</span><input id="bnName" placeholder="e.g. ancient history" data-i18n-placeholder="niche.board.name_ph" style="width:190px"></label>
+          <label class="f"><span data-i18n="niche.board.target">Judged against</span><input id="bnTarget" placeholder="a channel link, or the niche in words" data-i18n-placeholder="niche.board.target_ph" style="width:min(280px,80vw)"></label>
+          <label class="f"><span data-i18n="niche.board.base">Baseline (optional)</span><input id="bnBase" placeholder="your typical views, or your channel link" data-i18n-placeholder="niche.board.base_ph" style="width:min(250px,80vw)"></label>
+          <button class="primary" onclick="boardCreate()" data-i18n="niche.board.create">Create</button></div>
+        <p class="small muted" style="margin:8px 0 0" data-i18n="niche.board.new_hint">A channel link judges ideas against that channel's own uploads. Niche words use the "Is it saturated?" check of
+          those exact words (run it first in Find niches). Baseline = what "worked" means for you: x = views ÷ baseline.</p></details></div>
+    <div id="bView"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden onclick="if(event.target===this)closeM()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/copytext.js"></script>
+<script src="/static/ask.js"></script>
+<script>
+const $=id=>document.getElementById(id), js=v=>esc(JSON.stringify(v??"")), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let DATA={runs:[],analyses:[],requests:[],jobs:[],comments:[]}, LOADED=false, REP=null, SORT={k:"score",d:-1}, VIEW="table", WATCH={};
+let BOARD=null, BOARDS=[], IMPORTABLE=[], STATUSES=["proposed","approved","rejected","made","uploaded"], BSORT="score", PICK=null, COM=null, IDEAS=[];
+const safeUrl=u=>/^https?:\/\//i.test(String(u||""))?String(u):"#";
+const ago=ts=>{if(!ts)return"";const d=(Date.now()/1000-ts)/86400;return d<1/24?t("fmt.just_now"):d<1?tn("niche.ago.hours",Math.round(d*24)):tn("niche.ago.days",Math.round(d))};
+const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+/* codes the server sends (statuses, kinds, modes) in the member's language; an unknown code is shown as it is */
+const statusName=s=>I18N.has("niche.status."+s)?t(`niche.status.${s}`):String(s??"");
+const modeName=m=>m==null||m===""?t("niche.mode.both"):I18N.has("niche.mode."+m)?t(`niche.mode.${m}`):String(m);
+const kindName=k=>I18N.has("niche.kind."+k)?t(`niche.kind.${k}`):String(k??"");
+/* niche checks (study: an outlier is not a niche) - status flag = red flag, gap = an opening, ok / info = context; shown, never scored.
+   Their label / reading / why come from the server in English (lang="en" dir="auto": right-to-left pages keep them readable) */
+const CKI={flag:"⚠",gap:"◆",ok:"✓",info:"·"}, CKS={flag:t("niche.ck.flag"),gap:t("niche.ck.gap"),ok:t("niche.ck.ok"),info:t("niche.ck.info")};
+const ckChip=c=>`<span class="ck ck-${esc(c.status)}" title="${esc(c.reading)}" lang="en" dir="auto">${CKI[c.status]||"·"} ${esc(c.label)}</span>`;
+function ckList(checks){return `<ul class="cklist">${checks.map(c=>`<li><span class="ck ck-${esc(c.status)}">${esc(CKS[c.status]||c.status)}</span> <span lang="en" dir="auto"><b>${esc(c.label)}</b> - ${esc(c.reading)}</span>
+  <div class="small muted" lang="en" dir="auto">${esc(c.why)}</div>${(c.evidence||[]).filter(x=>x.url).slice(0,3).map(x=>`<div class="small" lang="en" dir="auto">${esc(x.label||"")}: <a href="${esc(safeUrl(x.url))}" target="_blank">${esc(x.note||x.url)}</a></div>`).join("")}</li>`).join("")}</ul>`}
+function ckBlock(checks){if(!(checks||[]).length)return"";
+  return `<div class="chips" style="margin-top:10px">${checks.map(ckChip).join("")}</div><details><summary class="small muted" style="cursor:pointer;margin-top:6px">${th("niche.ck.found")}</summary>${ckList(checks)}</details>`}
+function chBadges(m){const c=m.checks||{},b=[];if(c.one_hit)b.push(["flag",t("niche.badge.one_hit"),c.one_hit.reading]);if(c.left_hit)b.push(["gap",t("niche.badge.left_hit"),c.left_hit.reading]);
+  if(c.stopped)b.push(["gap",t("niche.badge.stopped"),c.stopped.reading]);return b.map(([s,l,tip])=>`<span class="ck ck-${s}" title="${esc(tip)}">${CKI[s]} ${esc(l)}</span>`).join(" ")}
+const chFlags=m=>(m.flags||[]).filter(f=>!((m.checks||{}).one_hit&&/^one hit/.test(f)));     /* the one-hit flag shows as a badge */
+const comOf=cid=>(DATA.comments||[]).find(c=>c.cid===cid);
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,Math.max(3800,Math.min(15000,1500+45*String(t).length)))}
+async function api(u,o){const r=await fetch(u,o?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}:{});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error){toast(j.error||t("niche.err.generic"));throw j}return j}
+/* numbers in the member's language: 1.2k / 3.4M / $12.3k (the k / M / B / $ forms are texts in the dictionary: "1,2 Tsd." in German) */
+const d1=v=>I18N.num(+(+v).toFixed(1),{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false});    /* = v.toFixed(1) */
+const fmt=v=>v==null?"?":v>=1e9?t("niche.fmt.b",{v:d1(v/1e9)}):v>=1e6?t("niche.fmt.m",{v:d1(v/1e6)}):v>=1e3?t("niche.fmt.k",{v:d1(v/1e3)}):I18N.num(Math.round(v));
+/* English keeps the browser's own number style for whole dollars (as before); the other languages their own currency format */
+const usd=v=>I18N.lang==="en"?"$"+Number(v).toLocaleString():I18N.money(v,{compact:false});
+const money=v=>v>=1e4?t("niche.fmt.money_k",{v:d1(v/1e3)}):usd(Math.round(v));
+/* a raw number as before (no grouping, every decimal) with the member's decimal mark */
+const n0=v=>I18N.num(v,{useGrouping:false,maximumFractionDigits:20});
+const pct=r=>I18N.pct(Math.round(r*100)/100);                                                                  /* = Math.round(r*100)+"%" */
+function spark(vals,w=150,h=34){vals=(vals||[]).filter(v=>v!=null);if(vals.length<2)return"";const l=vals.map(Math.sqrt),mx=Math.max(...l)||1,
+  s=[...vals].sort((a,b)=>a-b),med=Math.sqrt(s[Math.floor(s.length/2)]),y=v=>(h-2-(v/mx)*(h-4)).toFixed(1),
+  pts=l.map((v,i)=>(i*w/(l.length-1)).toFixed(1)+","+y(v)).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t("niche.spark_aria"))}"><line x1="0" x2="${w}" y1="${y(med)}" y2="${y(med)}" stroke="#8f99ad" stroke-dasharray="2 3"/><polyline fill="none" stroke="#ffd23f" stroke-width="1.7" points="${pts}"/></svg>`}
+
+/* ---------- writer (Claude) status ---------- */
+function writer(){const on=DATA.auto;$("wdot").className="dot"+(on?" on":"");
+  $("wtext").innerHTML=on?th("niche.writer.auto"):th("niche.writer.manual")}
+/* the message the member pastes to Claude (Claude's trigger phrase: stays English, Claude answers in the member's language) */
+function askText(){return "process my niche requests"+(DATA.root?" - the project folder is "+DATA.root+" (read its CLAUDE.md, then the ideation skill: .claude/skills/ideation/SKILL.md, section Niche Finder)":"")}
+function copyAsk(btn){return copyText(askText(),{btn,title:t("niche.writer.copy_title"),done:()=>toast(t("niche.writer.copied"))})}
+async function checkAuto(){$("wtext").textContent=t("niche.writer.checking_short");const r=await api("/api/niche/auto-check",{});DATA.auto=r.auto;writer()}
+
+/* ---------- jobs ---------- */
+/* ONE channel / @handle / video / Short link = "Channels like <name>" (same search, same filters) */
+const isLink=s=>/^\S+$/.test(s)&&(/(^|\/\/|\.)(youtube\.com|youtu\.be)\//i.test(s)||/^@[\w.\-]{2,}$/.test(s)||/^UC[\w-]{22}$/.test(s));
+async function go(seedIn){const seed=String(seedIn??$("seed").value).trim();if(!seed)return toast(t("niche.toast.no_seed"));
+  const link=isLink(seed);if(link&&!LOADED)await load(true);   /* typed before the page's first answer */
+  if(link&&!DATA.similar)return toast(LOADED?t("niche.toast.restart"):t("niche.toast.no_answer"));
+  let j;try{j=await api("/api/niche/search",{seed,mode:$("mode").value,max_age:$("maxAge").value,min_ratio:$("minRatio").value,max_subs:$("maxSubs").value,
+    channels:$("chans").value,faceless:$("faceless").checked,fresh:$("fresh").checked})}catch(e){return}      /* api() showed the reason */
+  WATCH[j.id]="search";toast(j.ahead?tn("niche.toast.queued",j.ahead):link?t("niche.toast.finding_like"):t("niche.toast.searching"));poll()}
+async function urlJob(kind,url,extra){let j;try{j=await api("/api/niche/"+kind,{url,...(extra||{})})}catch(e){return}WATCH[j.id]=kind;
+  toast(j.ahead?tn("niche.toast.queued",j.ahead):kind==="clone"?t("niche.toast.cloning"):kind==="ideas"?t("niche.toast.reading_outliers")
+    :kind==="comments"?t("niche.toast.reading_comments"):t("niche.toast.gathering"));poll()}
+function oneGo(kind){const u=$("one").value.trim();if(!u)return toast(t("niche.toast.no_channel"));if(kind==="comments")return commentsAsk(u,"");
+  if(kind==="similar")return isLink(u)?go(u):toast(t("niche.toast.no_channel_similar"));urlJob(kind,u)}
+const jobName=k=>I18N.has("niche.job."+k)?t(`niche.job.${k}`):String(k);      /* saturation check, comment miner, search ... */
+let pollT=null;
+async function poll(){clearTimeout(pollT);let any=false;
+  for(const jid of Object.keys(WATCH)){let j;try{j=await (await fetch("/api/niche/job/"+jid)).json()}catch(e){continue}
+    if(WATCH[jid]==="saturation")satProg(j);
+    if(WATCH[jid]==="board_score"||WATCH[jid]==="board_baseline")boardProg(j);
+    if(j.status==="done"||j.status==="error"){const kind=WATCH[jid];delete WATCH[jid];
+      if(j.status==="error"){toast(t("niche.toast.stopped",{error:j.error||t("niche.toast.error")}));if(kind.startsWith("board_")&&BOARD&&BOARD.name===j.args.board)openBoard(BOARD.name)}
+      else if(kind==="saturation"){openSat(j.result.key)}
+      else if(kind==="search"){openRun(j.result.run)}
+      else if(kind==="analyze"){toast(DATA.auto?t("niche.toast.numbers_auto"):t("niche.toast.numbers_manual"));openAna(j.result.cid)}
+      else if(kind==="ideas"){openIdeas(j.result.cid)}
+      else if(kind==="clone"){toast(j.result.status==="waiting"?t("niche.toast.clone_ready"):t("niche.toast.clone",{detail:j.result.detail||j.result.status}))}
+      else if(kind==="comments"){toast(j.result.answered?t("niche.toast.comments_ranked"):DATA.auto?t("niche.toast.comments_auto")
+          :t("niche.toast.comments_manual"));if($("modal").hidden)openComments(j.result.cid)}
+      else if(kind==="board_score"){toast(tn("niche.toast.scored",j.result.scored,{calls:j.result.youtube_calls})+(j.result.blocked?" · "+t("niche.stopped_lc",{reason:j.result.blocked}):""));
+        if(BOARD&&BOARD.name===j.result.board)openBoard(BOARD.name)}
+      else if(kind==="board_baseline"){toast(t("niche.toast.baseline_set"));if(BOARD&&BOARD.name===j.result.board)openBoard(BOARD.name)}
+      load()}else any=true}
+  await load(true);if(any||DATA.jobs.some(j=>j.status==="running"||j.status==="queued"))pollT=setTimeout(poll,2000)}
+function renderJobs(){const J=DATA.jobs||[];$("jobs").hidden=!J.length;
+  $("jobList").innerHTML=J.map(j=>`<div class="req" style="flex-direction:column;align-items:stretch"><div class="row"><b class="st-${j.status}">${esc(statusName(j.status))}</b>
+    <span>${esc(jobName(j.kind))}</span><span class="muted">${esc((j.args.seed||j.args.url||j.args.link||j.args.board||"")+(j.args.words?" · "+j.args.words:""))}</span>${j.status==="done"&&j.kind==="search"?`<button class="ghost small" style="margin-inline-start:auto" onclick='openRun(${js(j.result.run)})'>${th("niche.show")}</button>`:""}${j.status==="done"&&j.kind==="comments"&&j.result?`<button class="ghost small" style="margin-inline-start:auto" onclick='openComments(${js(j.result.cid)})'>${th("niche.show")}</button>`:""}${j.status==="error"?`<span class="st-error small" style="margin-inline-start:auto">${esc(j.error)}</span>`:""}</div>
+    ${j.status==="running"||j.status==="queued"?`<div class="log">${esc((j.log||[]).slice(-10).join("\n")||(j.status==="queued"?t("niche.jobs.waiting"):t("niche.jobs.starting")))}</div>`:""}</div>`).join("")}
+
+/* ---------- saturation check (the one box) ---------- */
+async function satGo(){const link=$("satLink").value.trim();if(!link)return toast(t("niche.toast.no_sat_link"));
+  const mine={impressions:$("mImp").value.trim(),ctr:$("mCtr").value.trim().replace("%",""),views:$("mViews").value.trim(),avd:$("mAvd").value.trim().replace("%",""),
+    length:$("mLen").value.trim(),ctr_channel:$("mCtrCh").value.trim().replace("%",""),revenue:$("mRev").value.trim(),x:$("mX").checked};
+  const j=await api("/api/niche/saturation",{link,words:$("satWords").value.trim(),mine,mine_text:$("mMore").value.trim(),fresh:$("satFresh").checked});
+  $("satFresh").checked=false;                 /* Refresh data is for this one check only, never the next links */
+  WATCH[j.id]="saturation";$("satCard").innerHTML="";satProg(j);toast(j.ahead?tn("niche.toast.queued",j.ahead):t("niche.toast.checking_niche"));poll()}
+function satProg(j){const p=$("satProg");if(!j||j.status==="done"||j.status==="error"){p.hidden=true;return}p.hidden=false;
+  const L=j.log||[];let k=0,n=6,step="",ki=-1,yi=-1,yl="";L.forEach((l,i)=>{const m=l.match(/step (\d+)\/(\d+) (.*)/);if(m){k=+m[1];n=+m[2];step=m[3];ki=i}
+    if(/^\[yt\] waiting/.test(l)){yi=i;yl=l}});
+  let frac=k?(k-1)/n:0.02;const sub=[...L].reverse().find(l=>/^\s+\[\d+\/\d+\]/.test(l));
+  if(k===4&&sub){const m=sub.match(/\[(\d+)\/(\d+)\]/);frac=(3+(+m[1])/(+m[2]))/n}
+  $("satBar").style.width=Math.round(frac*100)+"%";
+  const ytw=yi>=0&&yi===L.length-1?yl.match(/waiting for (\d+) other/):null;      /* the last line = we are queued behind other YouTube jobs */
+  $("satStep").textContent=j.status==="queued"?t("niche.sat.waiting"):ytw?t("niche.sat.step_queued",{k:k||1,total:n,others:ytw[1]})
+    :k?t("niche.sat.step",{k,total:n,step}):t("niche.jobs.starting");
+  $("satLog").textContent=L.slice(-6).join("\n")}
+/* the verdict card is server HTML in English (lang="en" dir="auto": right-to-left pages keep it readable) */
+async function openSat(key){const r=await fetch("/api/niche/saturation/"+encodeURIComponent(key)+"/card");if(!r.ok)return toast(t("niche.toast.sat_not_found"));
+  const html=await r.text();$("satCard").innerHTML='<div lang="en" dir="auto">'+html+"</div>";satComLine(key,html);$("satProg").hidden=true;history.replaceState(null,"","#sat="+key);$("satBox").scrollIntoView({behavior:"smooth",block:"start"})}
+function satComLine(key,html){      /* the link's channel (or the video itself) had its comments mined: one line with what its viewers ask for */
+  const m=String(html).match(/<\/h3><p class="src"><a href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/),c=(m&&comOf(m[1]))||comOf("v_"+String(key).replace(/-(long|shorts)$/,""));
+  if(!c||!(c.top||[]).length)return;
+  $("satCard").insertAdjacentHTML("beforeend",`<p class="small" style="margin:12px 0 0"><b>${th("niche.sat.viewers_ask")}</b> <span class="muted">${c.answer?th("niche.sat.viewers_ranked",{n:c.commenters}):th("niche.sat.viewers_draft",{n:c.commenters})}</span>: ${c.top.map(x=>`${esc(x.idea)} <span class="muted">(${x.n})</span>`).join(" · ")} · <a href="#" onclick='openComments(${js(c.cid)});return false'>${th("niche.sat.open")}</a></p>`)}
+function renderSatPast(){const S=DATA.saturations||[];
+  $("satPast").innerHTML=S.length?`<span class="small muted" style="align-self:center">${th("niche.sat.past")}</span>`+S.slice(0,10).map(s=>`<button onclick='openSat(${js(s.key)})' title="${esc(s.input)}"><b class="vb-${esc(s.verdict.split(" ")[0])}">${esc(s.verdict)}</b>${esc((s.title||s.input).slice(0,42))} · ${s.score??"–"}${s.mine?" · "+th("niche.sat.your_numbers"):""}</button>`).join(""):""}
+
+/* ---------- results ---------- */
+const COLS=[["score",t("niche.col.score"),r=>r.score],["name",t("niche.col.channel"),r=>(r.name||"").toLowerCase()],["subs",t("niche.col.subs"),r=>r.m.subs||0],["age",t("niche.col.age"),r=>r.m.age_months??999],
+  ["videos",t("niche.col.videos"),r=>r.m.video_count||0],["med",t("niche.col.median"),r=>med(r)],["ratio",t("niche.col.ratio"),r=>ratio(r)??-1],["x",t("niche.col.best_x"),r=>r.m.best_x||r.m.best_short_x||0],
+  ["hit",t("niche.col.hit_rate"),r=>r.m.hit_rate],["cad",t("niche.col.per_week"),r=>r.m.per_week],["mv",t("niche.col.monthly_views"),r=>r.m.monthly_views[1]],["rev",t("niche.col.revenue"),r=>r.m.revenue[1]],["sp",t("niche.col.last"),r=>0]];
+const isS=r=>r.m.kind==="shorts"||(REP&&REP.mode==="shorts"), med=r=>isS(r)?r.m.median_short_views:r.m.median_views, ratio=r=>isS(r)?r.m.short_views_per_sub:r.m.views_per_sub;
+async function openRun(rid){REP=await api("/api/niche/run/"+encodeURIComponent(rid));
+  if(REP.ref)SORT={k:"found",d:1};else if(SORT.k==="found")SORT={k:"score",d:-1};      /* a link's run opens in its own order: the link, featured, the rest */
+  /* similar channels are what the member asked for: a link's run shows them all (greyed + the reason when they fail the filters, e.g. older
+     than 12 months); the member's own tick comes back on the next niche search */
+  const so=$("showOff");if(REP.ref){if(so.dataset.own===undefined)so.dataset.own=so.checked?"1":"";so.checked=true}
+  else if(so.dataset.own!==undefined){so.checked=!!so.dataset.own;delete so.dataset.own}
+  $("results").hidden=false;renderRep();$("results").scrollIntoView({behavior:"smooth"})}
+function setView(v){VIEW=v;$("vTable").classList.toggle("on",v==="table");$("vCards").classList.toggle("on",v==="cards");renderRep()}
+function sortBy(k){SORT={k,d:SORT.k===k?-SORT.d:(k==="name"||k==="age"?1:-1)};renderRep()}
+function renderRep(){if(!REP)return;const s=REP.summary,f=REP.filters||{};
+  $("rTitle").textContent=REP.ref?t("niche.rep.title_like",{name:REP.ref.name,mode:modeName(REP.mode)}):t("niche.rep.title_seed",{seed:REP.seed,mode:modeName(REP.mode)});$("rVerdict").textContent=s.verdict;$("rVerdict").className="verdict v-"+s.verdict.split(" ")[0];
+  $("rLines").innerHTML=(s.lines||[]).filter(x=>!((s.checks||[]).length&&x.startsWith("Check - "))).map(esc).join("<br>");   /* raised checks show as badges below */
+  $("rChecks").innerHTML=ckBlock(s.checks);
+  $("rStats").innerHTML=[[t("niche.stat.channels"),s.n],[t("niche.stat.giants"),s.giants],[t("niche.stat.new"),s.new],[t("niche.stat.new_winning"),s.new_winning],[t("niche.stat.small_winning"),s.small_winning],[t("niche.stat.median"),fmt(s.median_views)],[t("niche.stat.ceiling"),t("niche.per_month",{v:money(s.ceiling||0)})]]
+    .map(([a,b])=>`<div class="stat"><b>${esc(typeof b==="number"?n0(b):b)}</b><span>${esc(a)}</span></div>`).join("");
+  const hid=$("showOff").checked?0:REP.channels.filter(r=>r.link!=="ref"&&(r.filtered_out||[]).length).length;
+  $("rNote").textContent=(nf=>f.faceless?t("niche.rep.note_faceless",nf):t("niche.rep.note",nf))({age:f.age_applied===false?t("niche.rep.age_not_applied"):tn("niche.months",f.max_age||t("niche.find.any")),ratio:f.min_ratio||t("niche.find.any")})
+    +(REP.ref&&$("showOff").checked?" · "+t("niche.rep.note_ref"):"")+(hid?" · "+tn("niche.rep.hidden",hid):"");
+  $("rHtml").href="/api/niche/run/"+encodeURIComponent(REP.id)+"/report.html";
+  const col=COLS.find(c=>c[0]===SORT.k)||COLS[0],at=new Map(REP.channels.map((r,i)=>[r,i])),key=SORT.k==="found"?(r=>at.get(r)):col[2];
+  const rows=REP.channels.filter(r=>r.link==="ref"||$("showOff").checked||!(r.filtered_out||[]).length)      /* the link's own channel always shows, first */
+    .sort((a,b)=>{const x=key(a),y=key(b);return ((b.link==="ref")-(a.link==="ref"))||(x>y?1:x<y?-1:0)*SORT.d});
+  $("tableBox").hidden=VIEW!=="table";$("cards").hidden=VIEW!=="cards";
+  $("thead").innerHTML="<tr>"+COLS.map(c=>`<th class="${c[0]===SORT.k?"on":""}" onclick='sortBy(${js(c[0])})'>${c[1]}${c[0]===SORT.k?(SORT.d>0?" ▲":" ▼"):""}</th>`).join("")+"<th></th></tr>";
+  if(!rows.length){$("tbody").innerHTML=`<tr><td colspan="14" class="muted">${th("niche.rep.none_pass")}</td></tr>`;$("cards").innerHTML="";return}
+  $("tbody").innerHTML=rows.map((r,i)=>{const m=r.m,off=r.link!=="ref"&&(r.filtered_out||[]).length,top=(m.outliers[0]||m.short_outliers[0]||{});
+    return `<tr class="${off?"off":""}${r.link==="ref"?" ref":""}"><td class="sc">${r.score}</td><td>${linkTag(r)}<a href="${esc(r.url)}" target="_blank">${esc(r.name||"?")}</a>
+      <div class="small muted">${esc(kindName(m.kind))} · ${esc(m.faceless.verdict)}${m.lang&&m.lang!=="en"?" · "+esc(m.lang):""}</div>${off?`<div class="flag">${esc(r.filtered_out.join(", "))}</div>`:""}${chFlags(m).length?`<div class="flag">⚠ ${esc(chFlags(m).join(" · "))}</div>`:""}${chBadges(m)?`<div style="margin-top:4px">${chBadges(m)}</div>`:""}</td>
+      <td>${fmt(m.subs)}</td><td>${th("niche.months",{n:m.age_months??"?"})}</td><td>${m.video_count==null?"?":n0(m.video_count)}</td><td>${fmt(med(r))}</td><td>${ratio(r)==null?"?":n0(ratio(r))}</td>
+      <td>${n0(m.best_x||m.best_short_x||0)}x</td><td>${pct(m.hit_rate)}</td><td>${n0(m.per_week)}</td>
+      <td>${fmt(m.monthly_views[0])}–${fmt(m.monthly_views[1])}</td><td>${money(m.revenue[0])}–${money(m.revenue[1])}<div class="small muted">${esc(m.rpm.label)}</div></td>
+      <td>${spark(m.spark,120,28)}<div class="small muted" title="${esc(top.title||"")}">${esc((top.title||"").slice(0,48))}${top.x?" · "+n0(top.x)+"x":""}</div></td>
+      <td style="white-space:nowrap"><button class="ghost small" onclick='urlJob("analyze",${js(r.url)})'>${th("niche.btn.analyze_short")}</button>
+        ${comOf(r.id)?`<button class="ghost small" title="${esc(t("niche.btn.wants_title"))}" onclick='openComments(${js(r.id)})'>${th("niche.btn.wants")}</button>`:`<button class="ghost small" title="${esc(t("niche.btn.comments_title"))}" onclick='commentsAsk(${js(r.url)},${js(r.name||"")})'>${th("niche.btn.comments")}</button>`}</td></tr>`}).join("");
+  $("cards").innerHTML=rows.map(r=>card(r)).join("")}
+const linkTag=r=>r.link==="ref"?`<span class="ck ck-gap" title="${esc(t("niche.tag.your_link_title"))}">${th("niche.tag.your_link")}</span> `:r.link==="featured"?`<span class="ck" title="${esc(r.via||"")}">${th("niche.tag.featured")}</span> `:"";
+function card(r){const m=r.m,top=[...(m.outliers||[]).slice(0,3),...(m.outliers.length?[]:m.short_outliers.slice(0,3))],fo=r.link==="ref"?[]:(r.filtered_out||[]);
+  return `<div class="card${r.link==="ref"?" ref":""}">${linkTag(r)?`<div>${linkTag(r)}</div>`:""}<span class="tag">${esc(m.rpm.label)} · ${esc(kindName(m.kind))} · ${esc(m.faceless.verdict)}</span>
+   <h4><a href="${esc(r.url)}" target="_blank" style="color:var(--tx);text-decoration:none">${esc(r.name||"?")}</a><span class="score" title="${esc(t("niche.card.score_title"))}">${r.score}</span></h4>
+   ${spark(m.spark,300,44)}
+   <div class="mini"><div><b>${fmt(m.subs)}</b>${th("niche.card.subs")}</div><div><b>${th("niche.months",{n:m.age_months??"?"})}</b>${th("niche.card.old_videos",{n:m.video_count??"?"})}</div><div><b>${fmt(med(r))}</b>${th("niche.card.median")}</div>
+    <div><b>${ratio(r)==null?"?":n0(ratio(r))}</b>${th("niche.card.ratio")}</div><div><b>${n0(m.best_x||m.best_short_x||0)}x</b>${th("niche.card.best_x")}</div><div><b>${th("niche.card.per_week",{n:m.per_week})}</b>${th("niche.card.long_uploads")}</div>
+    <div><b>${fmt(m.monthly_views[0])}–${fmt(m.monthly_views[1])}</b>${th("niche.card.monthly_views")}</div><div><b>${money(m.revenue[0])}–${money(m.revenue[1])}</b>${th("niche.card.revenue")}</div><div><b>${esc(m.ypp.split(" (")[0])}</b>${th("niche.card.ypp")}</div></div>
+   ${(r.why||[]).length?`<ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
+   ${chFlags(m).length||fo.length||chBadges(m)?`<div class="chips">${[...chFlags(m),...fo].map(f=>`<span class="chip red">${esc(f)}</span>`).join("")}${chBadges(m)}</div>`:""}
+   ${top.length?`<div class="small"><b>${th("niche.card.outliers")}</b><ol class="ol" style="margin:4px 0 0;padding-inline-start:18px">${top.map(o=>`<li><a href="https://youtu.be/${esc(o.id)}" target="_blank">${esc(o.title)}</a> <span class="muted">${fmt(o.views)} · ${n0(o.x)}x</span></li>`).join("")}</ol></div>`:""}
+   <div class="row" style="margin-top:auto"><button class="primary small" onclick='urlJob("analyze",${js(r.url)})'>${th("niche.btn.analyze")}</button>
+    <button class="ghost small" onclick='urlJob("ideas",${js(r.url)})'>${th("niche.btn.ideas")}</button>${comOf(r.id)?`<button class="ghost small" onclick='openComments(${js(r.id)})'>${th("niche.btn.viewers")}</button>`
+      :`<button class="ghost small" onclick='commentsAsk(${js(r.url)},${js(r.name||"")})'>${th("niche.btn.mine")}</button>`}<button class="ghost small" onclick='cloneAsk(${js(r.url)},${js(r.name||"")})'>${th("niche.btn.clone")}</button></div></div>`}
+
+/* ---------- analysis / ideas modals ---------- */
+function mdHtml(t){return esc(t).split("\n").map(l=>l.startsWith("# ")?`<h1>${l.slice(2)}</h1>`:l.startsWith("## ")?`<h2>${l.slice(3)}</h2>`:
+  /^\s*([-*]|\d+\.)\s/.test(l)?`<div style="padding-inline-start:14px">• ${l.replace(/^\s*([-*]|\d+\.)\s/,"")}</div>`:l?`<p style="margin:4px 0">${l}</p>`:"").join("").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function closeM(){$("modal").hidden=true}
+async function openAna(cid){const a=await api("/api/niche/analysis/"+cid),d=a.data,m=d.metrics,c=d.channel,tt=d.titles||{};
+  $("sheet").innerHTML=`<span class="tag" style="color:var(--acc);font-weight:800">${esc(m.rpm.label)} · ${esc(kindName(m.kind))} · ${esc(c.country||"")}</span>
+   <h2 style="margin-top:4px"><a href="${esc(c.url)}" target="_blank" style="color:var(--tx)">${esc(c.name)}</a></h2>
+   <div class="stats"><div class="stat"><b>${fmt(c.subs)}</b><span>${th("niche.card.subs")}</span></div><div class="stat"><b>${th("niche.months",{n:m.age_months??"?"})}</b><span>${c.joined_text?esc(c.joined_text):th("niche.ana.age")}</span></div>
+    <div class="stat"><b>${c.video_count==null?"?":n0(c.video_count)}</b><span>${th("niche.ana.videos")}</span></div><div class="stat"><b>${fmt(m.median_views||m.median_short_views)}</b><span>${th("niche.card.median")}</span></div>
+    <div class="stat"><b>${(m.views_per_sub??m.short_views_per_sub)==null?"?":n0(m.views_per_sub??m.short_views_per_sub)}</b><span>${th("niche.card.ratio")}</span></div><div class="stat"><b>${pct(m.hit_rate)}</b><span>${th("niche.ana.hit_rate")}</span></div>
+    <div class="stat"><b>${money(m.revenue[0])}–${money(m.revenue[1])}</b><span>${th("niche.ana.revenue")}</span></div><div class="stat"><b>${esc(m.ypp.split(" (")[0])}</b><span>${th("niche.card.ypp")}</span></div></div>
+   ${(d.checks||[]).length?`<h3 style="margin-top:18px">${th("niche.ana.checks")} <span class="muted small">${th("niche.ana.checks_hint")}</span></h3><div class="chips">${d.checks.map(ckChip).join("")}</div>${ckList(d.checks.filter(x=>x.status!=="ok"))}`:""}
+   <h3 style="margin-top:18px">${th("niche.ana.verdict")}</h3>${a.verdict?`<div class="md">${mdHtml(a.verdict)}</div>`:`<p class="muted">${DATA.auto?th("niche.ana.writing"):th("niche.not_written")}</p>`}
+   <h3 style="margin-top:18px">${th("niche.ana.top")} <span class="muted small">${th("niche.ana.top_hint")}</span></h3><ol class="ol">${(d.top_outliers.length?d.top_outliers:d.short_outliers).slice(0,10).map(o=>`<li><a href="${esc(o.url)}" target="_blank">${esc(o.title)}</a> <span class="muted">${fmt(o.views)} · ${n0(o.x)}x${o.minutes?" · "+th("niche.unit.min",{n:o.minutes}):""}${o.days_ago!=null?" · "+th("niche.ago.days",{n:o.days_ago}):""}</span></li>`).join("")}</ol>
+   ${(tt.top_phrases||[]).length?`<p class="small"><b>${th("niche.ana.phrases")}</b> ${tt.top_phrases.slice(0,8).map(p=>`<span class="chip">${esc(p.phrase)} ×${n0(p.in_outliers)}</span>`).join(" ")}</p>`:""}
+   ${(d.formats||[]).length?`<p class="small"><b>${th("niche.ana.lengths")}</b> ${d.formats.map(f=>th("niche.ana.length_item",{length:f.length,n:f.videos,median:fmt(f.median_views)})).join(" · ")}</p>`:""}
+   ${a.has_thumbs?`<h3>${th("niche.ana.thumbs")}</h3><img class="thumbs" src="/api/niche/analysis/${esc(cid)}/thumbs.jpg?${Date.now()}" alt="${esc(t("niche.ana.thumbs_alt"))}">`:""}
+   <div class="actions"><button class="primary" onclick='closeM();urlJob("ideas",${js(c.url)})'>${th("niche.btn.ideas")}</button>
+    ${a.has_comments?`<button class="ghost" onclick='openComments(${js(cid)})'>${th("niche.btn.viewers")}</button>`:`<button class="ghost" onclick='commentsAsk(${js(c.url)},${js(c.name||"")})'>${th("niche.btn.viewers_mine")}</button>`}
+    <button class="ghost" onclick='toScripts(${js(cid)})'>${th("niche.btn.best_to_scripts")}</button>
+    <button class="ghost" onclick='cloneAsk(${js(c.url)},${js(c.name||"")})'>${th("niche.btn.clone")}</button><button class="ghost" onclick="closeM()">${th("common.close")}</button></div>`;$("modal").hidden=false}
+async function openIdeas(cid){const a=await api("/api/niche/analysis/"+cid),I=a.ideas||{},c=a.data.channel;
+  $("sheet").innerHTML=`<h2 style="margin-top:0">${th("niche.ideas.title",{name:c.name})}</h2>
+   <p class="muted small">${th("niche.ideas.lead")}</p>
+   <h3>${th("niche.ideas.claude")}</h3>${(I.claude_ideas||[]).length?`<div class="reqs">${I.claude_ideas.map((it,i)=>`<label class="req"><input type="checkbox" class="pick" data-i="${i}" value="${esc(it.title)}" ${i<5?"checked":""} style="width:auto"> <b style="min-width:0;text-transform:none;font-size:13px;letter-spacing:0">${esc(it.title)}</b><span class="muted">${esc(it.why||"")}${it.from?" · "+th("niche.ideas.bends",{from:it.from}):""}</span></label>`).join("")}</div>`
+     :`<p class="muted">${DATA.auto?th("niche.ideas.writing"):th("niche.not_written")}</p>`}
+   <h3 style="margin-top:16px">${th("niche.ideas.templates")}</h3><ol class="ol">${(I.outliers||[]).map((o,i)=>`<li><a href="${esc(o.url)}" target="_blank">${esc(o.title)}</a> <span class="muted">${fmt(o.views)} · ${n0(o.x)}x</span><br><span class="small muted">${esc((I.templates||[])[i]||"")}</span></li>`).join("")}</ol>
+   <div class="actions"><button class="primary" onclick='toScripts(${js(cid)},true)'>${th("niche.btn.to_scripts")}</button>
+    ${(I.claude_ideas||[]).length?`<button class="ghost" onclick='ideasToBoard(${js(c.url)},${js(c.name||"")})'>${th("niche.btn.to_board")}</button>`:""}
+    <button class="ghost" onclick='cloneAsk(${js(c.url)},${js(c.name||"")})'>${th("niche.btn.clone")}</button><button class="ghost" onclick="closeM()">${th("common.close")}</button></div>
+   <p class="small muted">${th("niche.ideas.footer")}</p>`;$("modal").hidden=false;IDEAS=I.claude_ideas||[]}
+function ideasToBoard(url,name){const I=IDEAS||[],items=[...document.querySelectorAll(".pick:checked")].map(e=>I[+e.dataset.i]).filter(Boolean)
+  .map(it=>({title:it.title,why:it.why||"",from:it.from||"",format:it.format||""}));return boardPick(items,{source:"claude ideas",target:url,name})}
+async function toScripts(cid,picked){const topics=picked?[...document.querySelectorAll(".pick:checked")].map(e=>e.value):[];
+  const r=await api("/api/niche/to-scripts",{cid,topics});toast(t("niche.toast.sent_scripts"));
+  setTimeout(async()=>{if(await ask(t("niche.ask.open_scripts"),{ok:t("niche.ask.open_it"),cancel:t("niche.ask.later")}))location.href="/scripts"},400)}
+function cloneAsk(url,name){$("sheet").innerHTML=`<h3 style="margin-top:0">${th("niche.clone.title")}</h3>
+   <p class="small muted">${th("niche.clone.lead")}</p>
+   <input id="cName" value="${esc(t("niche.clone.default_name",{name:(name||t("niche.clone.my")).slice(0,30)}))}" style="width:100%">
+   <div class="actions"><button class="primary" onclick='const n=$("cName").value.trim();closeM();urlJob("clone",${js(url)},{name:n})'>${th("niche.clone.go")}</button><button class="ghost" onclick="closeM()">${th("common.cancel")}</button></div>`;$("modal").hidden=false}
+async function cancelReq(rid){await fetch("/api/niche/request/"+rid+"/cancel",{method:"POST"});load()}
+
+/* ---------- lists ---------- */
+const reqKind=k=>I18N.has("niche.req."+k)?t(`niche.req.${k}`):String(k);       /* ideas, viewer comments, verdict */
+const ROPEN={ideas:"openIdeas",comments:"openComments"};
+function renderLists(){const R=DATA.requests.filter(r=>r.status!=="done"||Date.now()/1000-(r.updated||r.created)<1800);
+  $("reqs").innerHTML=R.length?R.map(r=>`<div class="req"><b class="st-${r.status}">${esc(statusName(r.status))}</b><span>${esc(reqKind(r.kind))}</span><span class="muted">${esc(r.name||r.cid)}</span>
+    <span style="margin-inline-start:auto" class="muted">${esc(r.detail||"")}</span>${r.status==="done"?`<button class="primary small" onclick='${Object.prototype.hasOwnProperty.call(ROPEN,r.kind)?ROPEN[r.kind]:"openAna"}(${js(r.cid)})'>${th("niche.open")}</button>`:""}${r.status==="waiting"||r.status==="error"?`<button class="ghost small" onclick='cancelReq(${js(r.id)})'>${th("niche.reqs.cancel")}</button>`:""}</div>`).join(""):`<span class="muted small">${th("niche.reqs.none")}</span>`;
+  const C=DATA.comments||[];$("comBox").hidden=!C.length;
+  $("coms").innerHTML=C.map(c=>`<div class="req"><b class="${c.answer?"st-done":"st-waiting"}">${c.answer?th("niche.coms.ranked"):th("niche.coms.draft")}</b><span>${esc(c.channel||c.cid)}</span>
+    <span class="muted">${th("niche.coms.people",{n:c.commenters||0})} · ${th("niche.coms.videos",{n:c.videos})} · ${esc(ago(c.created))}${(c.top||[]).length?" · "+th("niche.coms.most_asked",{idea:c.top[0].idea,n:c.top[0].n}):""}</span>
+    <button class="primary small" style="margin-inline-start:auto" onclick='openComments(${js(c.cid)})'>${th("niche.open")}</button></div>`).join("");
+  $("anas").innerHTML=DATA.analyses.length?DATA.analyses.map(a=>`<div class="card"><span class="tag">${a.verdict?th("niche.anas.verdict_ready"):th("niche.anas.numbers_ready")}</span><h4>${esc(a.name)}</h4>
+    <p class="small muted" style="margin:0">${a.verdict?esc(a.verdict):th("niche.anas.no_verdict")}</p><div class="row"><button class="primary small" onclick='openAna(${js(a.id)})'>${th("niche.open")}</button><button class="ghost small" onclick='openIdeas(${js(a.id)})'>${th("niche.anas.ideas")}</button>
+    ${comOf(a.id)?`<button class="ghost small" onclick='openComments(${js(a.id)})'>${th("niche.anas.wants")}</button>`:`<button class="ghost small" onclick='commentsAsk(${js("https://www.youtube.com/channel/"+a.id)},${js(a.name||"")})'>${th("niche.btn.mine")}</button>`}</div></div>`).join(""):`<span class="muted small">${th("niche.anas.none")}</span>`;
+  $("runs").innerHTML=DATA.runs.length?DATA.runs.map(r=>`<div class="req"><b class="st-done">${esc(r.verdict)}</b><span>${esc(r.title||r.seed)}</span><span class="muted">${esc(modeName(r.mode))} · ${th("niche.runs.channels",{n:r.n})} · ${esc(new Date(r.created*1000).toLocaleString(I18N.lang==="en"?undefined:I18N.locale))}</span>
+    <button class="ghost small" style="margin-inline-start:auto" onclick='openRun(${js(r.id)})'>${th("niche.show")}</button></div>`).join(""):`<span class="muted small">${th("niche.runs.none")}</span>`}
+
+/* ---------- Studio numbers: the calibrated CTR / AVD reading ---------- */
+function renderScale(){const S=DATA.studio_scale,e=$("ctrTable");if(!S||!e||e.dataset.done)return;e.dataset.done="1";
+  const av=(S.avd||[]).map((a,i)=>{const prev=i?S.avd[i-1].up_to_min:null,lab=a.up_to_min==null?t("niche.scale.min_plus",{n:prev}):prev==null?t("niche.scale.under",{n:a.up_to_min}):t("niche.scale.range",{a:prev,b:a.up_to_min});
+    return a.fine_min?t("niche.scale.avd_fine",{lab,lo:a.lo,hi:a.hi,fine:a.fine_min}):t("niche.scale.avd",{lab,lo:a.lo,hi:a.hi})}).join(" · ");
+  e.innerHTML=`<p class="small" style="margin:14px 0 0">${th("niche.scale.how")}</p>
+   <div class="tw"><table class="ctrt"><thead><tr><th>${th("niche.scale.col_imp")}</th><th>${th("niche.scale.col_normal")}</th><th>${th("niche.scale.col_milked")}</th></tr></thead><tbody>${(S.ctr||[]).map(r=>`<tr><td>${esc(r.band)}</td><td>${th("niche.scale.range_pct",{lo:r.lo,hi:r.hi})}</td><td>${th("niche.scale.pct",{v:r.milked_below})}</td></tr>`).join("")}</tbody></table></div>
+   <p class="small muted" style="margin:6px 0 0">${th("niche.scale.note",{views:fmt(S.strong_views),revenue:usd(Number(S.strong_revenue)),avd:av})}</p>`}
+
+/* ---------- comment miner: what viewers ask for ---------- */
+function commentsAsk(url,name){
+  $("sheet").innerHTML=`<h3 style="margin-top:0">${th("niche.cm.title")}${name?` <span style="color:var(--acc)">${esc(name)}</span>`:""}</h3>
+   <p class="small muted">${th("niche.cm.lead")}</p>
+   <div class="row" style="align-items:flex-end"><label class="f">${th("niche.cm.videos")}<select id="cmV"><option value="3">3</option><option value="5" selected>5</option><option value="10">${th("niche.n_slow",{n:10})}</option></select></label>
+    <label class="f">${th("niche.cm.per_video")}<select id="cmM"><option value="100">100</option><option value="300" selected>300</option><option value="600">${th("niche.n_slow",{n:600})}</option></select></label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:6px;padding-bottom:10px"><input type="checkbox" id="cmL" style="width:auto"> ${th("niche.cm.latest")}</label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:6px;padding-bottom:10px" title="${esc(t("niche.cm.fresh_title"))}"><input type="checkbox" id="cmF" style="width:auto"> ${th("niche.fresh")}</label></div>
+   <p class="small muted" id="cmEst"></p>
+   <div class="actions"><button class="primary" id="cmGo" onclick='commentsGo(${js(url)})'>${th("niche.cm.go")}</button><button class="ghost" onclick="closeM()">${th("common.cancel")}</button></div>`;
+  const one=/youtu\.be\/|[?&]v=|\/shorts\//.test(url), est=()=>{const v=one?1:+$("cmV").value,m=+$("cmM").value,calls=v*(2+Math.ceil(m/20)),big=v*m>3000;
+    $("cmGo").disabled=big;
+    $("cmEst").textContent=big?t("niche.cm.too_much",{v,m})
+      :(pe=>one?t("niche.cm.est_one",pe):t("niche.cm.est",pe))({calls,min:Math.max(1,Math.round((calls*4.7+v*8)/60))})};
+  $("cmV").onchange=$("cmM").onchange=est;est();$("modal").hidden=false}
+function commentsGo(url){const o={videos:+$("cmV").value,max:+$("cmM").value,latest:$("cmL").checked,fresh:$("cmF").checked};closeM();urlJob("comments",url,o)}
+async function openComments(cid){const c=await api("/api/niche/comments/"+encodeURIComponent(cid));COM=c;
+  const A=c.answer,ideas=(A?A.ideas:c.draft)||[],mx=Math.max(1,...ideas.map(i=>i.n_commenters||0)),V={};(c.videos||[]).forEach(v=>V[v.id]=v);
+  const vl=id=>V[id]?`<a href="${esc(safeUrl(V[id].url))}" target="_blank" title="${esc(V[id].title||"")}">v${V[id].n}</a>`:"";
+  const rq=c.request||{}, tot=c.totals||{}, au=c.audience||{}, ppl=n=>tn("niche.cm.people",n);
+  const state=A?`<span class="ck ck-ok">${th("niche.cm.state_ranked",{ago:ago(A.saved)})}</span>${A.unsupported?` <span class="small muted">${th("niche.cm.unsupported",{n:A.unsupported})}</span>`:""}`
+    :rq.status==="running"?`<span class="ck ck-info">${th("niche.cm.state_running")}</span>`
+    :rq.status==="error"?`<span class="ck ck-flag">${th("niche.cm.state_failed")}</span> <span class="small muted">${esc(rq.detail||"")}</span>`
+    :`<span class="ck ck-gap">${th("niche.cm.draft")}</span> <span class="small muted">${c.auto?th("niche.cm.draft_auto"):th("niche.cm.draft_manual")}</span>`;
+  const thin=ideas.length&&mx<(c.thin_below||3), per=n=>tot.commenters?" · "+th("niche.cm.per100",{v:d1(100*n/tot.commenters)}):"";
+  const ideaKind=k=>I18N.has("niche.cm.kind."+k)?t(`niche.cm.kind.${k}`):String(k);
+  const want=(i,k)=>`<div class="want"><input type="checkbox" class="cpick" data-i="${k}" ${k<5&&i.n_commenters>=2&&i.signal!=="discussed"?"checked":""} style="width:auto;margin-top:4px" aria-label="${esc(t("niche.cm.pick_aria"))}">
+    <div><b>${esc(i.idea_title||i.idea)}</b>${i.kind&&i.kind!=="subject"?` <span class="ck">${esc(ideaKind(i.kind))}</span>`:""}
+    ${i.idea_title&&i.idea&&i.idea!==i.idea_title?`<div class="small muted">${esc(i.idea)}</div>`:""}
+    ${thin?"":`<div class="pb"><i style="width:${Math.round(100*i.n_commenters/mx)}%"></i></div>`}
+    <div class="small"><b>${esc(ppl(i.n_commenters))}</b> <span class="muted">${per(i.n_commenters)} · ${th("niche.cm.likes",{n:i.likes})}${(i.videos||[]).length?" · "+i.videos.map(vl).join(" "):""}</span></div>
+    ${(i.quotes||[]).map(q=>`<q>${th("niche.cm.quote",{q})}</q>`).join("")}${(i.paraphrases||[]).map(q=>`<div class="small muted">${th("niche.cm.paraphrase",{q})}</div>`).join("")}${i.why?`<div class="small muted" style="margin-top:3px">${esc(i.why)}</div>`:""}</div></div>`;
+  const idx=ideas.map((i,k)=>[i,k]), asked=idx.filter(([i])=>!A||(i.signal!=="discussed"&&i.signal!=="corrected")), disc=A?idx.filter(([i])=>i.signal==="discussed"):[];
+  const grp=(title,xs,hint)=>(xs||[]).length?`<div><b>${title}</b> <span class="small muted">${hint}</span><ol class="ol">${xs.slice(0,8).map(x=>`<li>${esc(x.text)} <span class="muted">· ${esc(ppl(x.n_commenters))}</span></li>`).join("")}</ol></div>`:"";
+  const bucket=k=>{const l=k.toLowerCase();return I18N.has("niche.cm.bucket."+l)?t(`niche.cm.bucket.${l}`):l};
+  const B=c.buckets||{}, bk=A?"":["REQUEST","CORRECTION","COMPLAINT","PRAISE","QUESTION","LIFE","AI"].filter(k=>B[k]&&B[k].commenters).map(k=>`<span class="chip">${esc(bucket(k))} ${B[k].commenters}</span>`).join(" ");
+  const langs=Object.entries(au.languages||{}).filter(([k,v])=>v>=0.02).map(([k,v])=>`${esc(k)} ${Math.round(v*100)} %`).join(" · ");
+  $("sheet").innerHTML=`<span class="tag" style="color:var(--acc);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase">${c.kind==="video"?th("niche.cm.one_video"):c.latest?th("niche.cm.newest"):th("niche.cm.top_outliers")} · ${esc(modeName(c.mode||"long"))}</span>
+   <h2 style="margin-top:4px">${th("niche.cm.heading",{name:c.channel||cid})}</h2>
+   <p class="small muted" style="margin:0">${th("niche.cm.summary",{comments:tot.comments||0,people:ppl(tot.commenters||0),n:(c.videos||[]).length,ago:ago(c.created)})}${c.run?" · "+th("niche.cm.calls",{calls:c.run.youtube_calls,n:c.run.videos_from_cache}):""}. ${th("niche.cm.no_names")}</p>
+   <div class="row" style="margin-top:10px">${state}</div>
+   ${c.older_answer?`<p class="small muted">${th("niche.cm.older",{ago:ago(c.older_answer.saved)})}</p>`:""}
+   ${thin?`<p class="ck ck-flag" style="margin-top:12px;white-space:normal">${th("niche.cm.thin",{people:ppl(mx)})}</p>`:""}
+   <h3 style="margin-top:16px">${A?th("niche.cm.asked_for"):th("niche.cm.draft")} <span class="small muted">${th("niche.cm.ranked_by")}</span></h3>${asked.length?`<div class="wants">${asked.map(([i,k])=>want(i,k)).join("")}</div>`
+     :ideas.length?`<p class="muted small">${th("niche.cm.nobody_direct")}</p>`
+     :`<p class="muted small">${!A&&c.draft_single?th("niche.cm.singles",{n:c.draft_single}):tot.comments?th("niche.cm.nobody"):th("niche.cm.nobody_none")}</p>`}
+   ${!A&&c.draft_single&&ideas.length?`<p class="small muted">${th("niche.cm.singles_more",{n:c.draft_single})}</p>`:""}
+   ${disc.length?`<h3 style="margin-top:16px">${th("niche.cm.discussed")} <span class="small muted">${th("niche.cm.discussed_hint")}</span></h3><div class="wants">${disc.map(([i,k])=>want(i,k)).join("")}</div>`:""}
+   <div class="cols">${A?grp(th("niche.cm.corrections"),A.corrections,th("niche.cm.corrections_hint"))+grp(th("niche.cm.complaints"),A.complaints,th("niche.cm.complaints_hint"))+grp(th("niche.cm.praise"),A.praise,th("niche.cm.praise_hint")):""}
+    <div><b>${th("niche.cm.audience")}</b> <span class="small muted">${th("niche.cm.audience_hint")}</span><div class="small" style="margin-top:4px">${th("niche.cm.age55",{hint:au.share_55_plus_hint||t("niche.cm.unclear"),n:au.age_55_plus_mentions||0})} · ${th("niche.cm.young",{hint:au.young_hint||t("niche.cm.unclear"),n:au.young_mentions||0})}${au.tv_mentions?" · "+th("niche.cm.tv",{n:au.tv_mentions}):""}</div>
+     ${au.notes?`<div class="small muted">${esc(au.notes)}</div>`:""}${langs?`<div class="small muted">${th("niche.cm.languages",{list:I18N.raw(langs)})}</div>`:""}${bk?`<div class="small muted" style="margin-top:6px">${th("niche.cm.regex")}</div><div class="chips" style="margin-top:4px">${bk}</div>`:""}</div></div>
+   <details style="margin-top:12px"><summary class="small muted" style="cursor:pointer">${th("niche.cm.videos_read",{n:(c.videos||[]).length})}</summary><div class="tw"><table><thead><tr><th>#</th><th>${th("niche.cm.col_video")}</th><th>${th("niche.cm.col_views")}</th><th>x</th><th>${th("niche.cm.col_read")}</th><th>${th("niche.cm.col_per1k")}</th><th>${th("niche.cm.col_replayed")}</th></tr></thead><tbody>
+    ${(c.videos||[]).map(v=>`<tr><td>v${v.n}</td><td><a href="${esc(safeUrl(v.url))}" target="_blank">${esc(v.title||v.id)}</a>${v.hearts_everything?`<div class="small muted">${th("niche.cm.hearts",{n:Math.round((v.hearted_share||0)*100)})}</div>`:""}${v.error?`<div class="small st-error">${esc(v.error)}</div>`:""}</td>
+     <td>${fmt(v.views)}</td><td>${v.x!=null?esc(v.x)+"x":"-"}</td><td>${v.est_comments?th("niche.cm.read_of",{read:v.read??0,est:fmt(v.est_comments)}):esc(v.read??0)}</td><td>${esc(v.comments_per_1k_views??"-")}</td><td>${(v.replayed||[]).map(p=>mmss(p.t)).join(", ")||"-"}</td></tr>`).join("")}</tbody></table></div></details>
+   <div class="actions">${ideas.length?`<button class="primary" onclick="comToBoard()">${th("niche.cm.to_board")}</button><button class="ghost" onclick="comToScripts()">${th("niche.cm.to_scripts")}</button>`:""}
+    <button class="ghost" onclick='commentsAsk(${js(c.input||"")},${js(c.channel||"")})'>${th("niche.cm.again")}</button><button class="ghost" onclick='forgetComments(${js(cid)})'>${th("niche.cm.forget")}</button><button class="ghost" onclick="closeM()">${th("common.close")}</button></div>`;
+  $("modal").hidden=false}
+const comPicked=()=>{const I=(COM&&(COM.answer?COM.answer.ideas:COM.draft))||[];return [...document.querySelectorAll(".cpick:checked")].map(e=>I[+e.dataset.i]).filter(Boolean)};
+function comToBoard(){const c=COM,V={};(c.videos||[]).forEach(v=>V[v.id]=v);
+  const items=comPicked().map(i=>({title:i.idea_title||i.idea,format:i.format||"",
+    why:(i.signal==="discussed"?tn("niche.cm.why_discussed",i.n_commenters):i.signal==="corrected"?tn("niche.cm.why_corrected",i.n_commenters):tn("niche.cm.why_asked",i.n_commenters))+(i.why?": "+i.why:""),
+    demand:{people:i.n_commenters,kind:i.kind||"subject",signal:i.signal||null,idea:i.idea||null,commenters:(c.totals||{}).commenters||null,
+            videos:(i.videos||[]).filter(id=>V[id]).map(id=>({id,views:V[id].views,x:V[id].x,title:V[id].title}))}}));
+  return boardPick(items,{source:"comments",target:/^UC[\w-]{22}$/.test(c.cid)?"https://www.youtube.com/channel/"+c.cid:(c.input||""),name:c.channel})}
+async function comToScripts(){const topics=comPicked().map(i=>i.idea_title||i.idea);if(!topics.length)return toast(t("niche.toast.tick_one"));
+  await api("/api/niche/to-scripts",{cid:COM.cid,topics});toast(t("niche.toast.sent_scripts"));
+  setTimeout(async()=>{if(await ask(t("niche.ask.open_scripts"),{ok:t("niche.ask.open_it"),cancel:t("niche.ask.later")}))location.href="/scripts"},400)}
+async function forgetComments(cid){if(!await ask(t("niche.ask.forget_comments"),{ok:t("common.delete"),danger:true}))return;
+  await api("/api/niche/comments/"+encodeURIComponent(cid)+"/forget",{});closeM();toast(t("niche.toast.deleted"));load()}
+
+/* ---------- idea board ---------- */
+const bName=n=>String(n||"").replace(/[\/\\?#%]+/g," ").trim();
+async function boardPick(items,o){if(!items.length)return toast(t("niche.toast.tick_one"));const r=await api("/api/niche/boards");PICK={items,o};const B=r.boards||[];
+  $("sheet").innerHTML=`<h3 style="margin-top:0">${th("niche.bp.title",{n:items.length})}</h3>
+   <p class="small muted">${th("niche.bp.lead")}</p>
+   <div class="row" style="align-items:flex-end"><label class="f">${th("niche.bp.board")}<select id="bpSel" onchange="$('bpNew').hidden=this.value!==''">${B.map(b=>`<option value="${esc(b.name)}">${th("niche.bp.option",{name:b.title||b.name,n:b.ideas})}</option>`).join("")}<option value="">${th("niche.bp.new_option")}</option></select></label>
+    <span id="bpNew" class="row" style="align-items:flex-end" ${B.length?"hidden":""}><label class="f">${th("niche.bp.new_name")}<input id="bpName" value="${esc(t("niche.bp.default_name",{name:o.name||t("niche.bp.my")}).slice(0,50))}"></label>
+     <label class="f">${th("niche.board.target")}<input id="bpTarget" value="${esc(o.target||"")}" style="width:min(300px,80vw)" placeholder="${esc(t("niche.board.target_ph"))}"></label></span></div>
+   <ol class="ol small">${items.map(i=>`<li>${esc(i.title)}</li>`).join("")}</ol>
+   <div class="actions"><button class="primary" onclick="boardPickGo()">${th("niche.bp.go")}</button><button class="ghost" onclick="closeM()">${th("common.cancel")}</button></div>`;
+  if(!B.length)$("bpSel").value="";$("modal").hidden=false}
+async function boardPickGo(){const sel=$("bpSel").value,name=bName(sel||$("bpName").value),target=sel?"":$("bpTarget").value.trim();
+  if(!name)return toast(t("niche.toast.name_board"));if(!sel&&!target)return toast(t("niche.toast.target_needed_long"));
+  const r=await api("/api/niche/board/"+encodeURIComponent(name)+"/add",{items:PICK.items,source:PICK.o.source||"member",target});
+  $("sheet").innerHTML=`<h3 style="margin-top:0">${th("niche.bp.added",{n:r.added,name:r.board.title||r.board.name})}</h3>
+   <p class="small muted">${r.skipped?th("niche.bp.skipped",{n:r.skipped})+" ":""}${th("niche.bp.open_hint")}</p>
+   <div class="actions"><button class="primary" onclick='closeM();setTab("board",${js(r.board.name)})'>${th("niche.bp.open")}</button><button class="ghost" onclick="closeM()">${th("common.close")}</button></div>`}
+function setTab(t,open){const b=t==="board";$("tabFind").hidden=b;$("tabBoard").hidden=!b;$("tbFind").classList.toggle("on",!b);$("tbBoard").classList.toggle("on",b);
+  $("tbFind").setAttribute("aria-selected",String(!b));$("tbBoard").setAttribute("aria-selected",String(b));
+  if(b)return loadBoards(open);if(/^#board/.test(location.hash))history.replaceState(null,"",location.pathname)}
+async function loadBoards(open){const r=await api("/api/niche/boards");BOARDS=r.boards||[];IMPORTABLE=r.importable||[];if(r.statuses)STATUSES=r.statuses;
+  const n=open||(BOARD&&BOARD.name)||(BOARDS[0]&&BOARDS[0].name);renderBList(n);if(n)return openBoard(n);
+  BOARD=null;renderBoard();$("bNewBox").open=true;history.replaceState(null,"","#board")}
+function renderBList(cur){$("bList").innerHTML=BOARDS.length?BOARDS.map(b=>`<button class="ghost small ${b.name===cur?"on":""}" onclick='openBoard(${js(b.name)})'>${esc(b.title||b.name)} <span class="muted">· ${th("niche.board.n_ideas",{n:b.ideas})} · ${th("niche.board.n_scored",{n:b.scored})} · ${th("niche.board.n_results",{n:b.results})}</span></button>`).join("")
+  :`<span class="muted small">${th("niche.board.none")}</span>`}
+async function openBoard(name){let r;try{r=await api("/api/niche/board/"+encodeURIComponent(name))}catch(e){BOARD=null;renderBoard();return}BOARD=r.board;
+  if(!BOARDS.some(b=>b.name===BOARD.name))await refreshBList();
+  renderBList(BOARD.name);renderBoard();history.replaceState(null,"","#board="+BOARD.name);
+  for(const b of BOARD.busy||[])if(!WATCH[b.id]){WATCH[b.id]=b.kind;clearTimeout(pollT);pollT=setTimeout(poll,800)}}
+async function refreshBList(){try{const q=await api("/api/niche/boards");BOARDS=q.boards||[];IMPORTABLE=q.importable||[];renderBList(BOARD&&BOARD.name)}catch(e){}}
+const levelName=l=>I18N.has("niche.board.level."+l)?t(`niche.board.level.${l}`):String(l);     /* the title-shape level code */
+function partChips(s){const x=[];if(s.search==="offline")x.push(th("niche.board.offline"));
+  if(s.level)x.push(th("niche.board.shape",{x:s.multiple,level:levelName(s.level)}));if(s.sat_pct!=null&&s.search!=="offline")x.push(th("niche.board.sat",{n:Math.round(s.sat_pct*100)}));
+  if(s.search!=="offline"||s.covered)x.push(th("niche.board.covered",{n:s.covered||0}));if(s.proof)x.push((s.proof_from_comments?th("niche.board.proof_asked",{v:fmt(s.proof)}):th("niche.board.proof",{v:fmt(s.proof)})));
+  if(s.demand_people)x.push((s.demand_signal==="discussed"?th("niche.board.demand_discussed",{n:s.demand_people}):th("niche.board.demand_asked",{n:s.demand_people})));if(s.twist)x.push(esc(s.twist));(s.magnets||[]).slice(0,3).forEach(m=>x.push(th("niche.board.magnet",{w:m})));
+  const part=k=>I18N.has("niche.board.part."+k)?t(`niche.board.part.${k}`):k, tip=Object.entries(s.parts||{}).map(([k,v])=>`${part(k)} ${v>=0?"+":""}${n0(v)}`).join(" · ");
+  return `<div class="chips" style="margin-top:4px" title="${esc(tip)}">${x.map(c=>`<span class="chip">${c}</span>`).join("")}</div>`}
+const bStatusName=s=>I18N.has("niche.bstatus."+s)?t(`niche.bstatus.${s}`):String(s);        /* proposed / approved / rejected / made / uploaded */
+const yesNo=o=>o==="yes"?t("niche.board.yes"):o==="no"?t("niche.board.no"):(o||"-");
+const nx=v=>typeof v==="number"?n0(v):v;
+const d2=v=>I18N.num(+(+v).toFixed(2),{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});    /* = v.toFixed(2) */
+function renderBoard(){const v=BOARD;if(!v){$("bView").innerHTML="";return}const bl=v.baseline,ls=v.last_score,fb=v.feedback||{rows:[],lines:[]},fr=fb.rows||[];
+  const sc=x=>x.score?x.score.score:-1, I=[...v.ideas].sort((a,b)=>BSORT==="score"?sc(b)-sc(a):BSORT==="status"?STATUSES.indexOf(a.status)-STATUSES.indexOf(b.status):(b.added||0)-(a.added||0));
+  const row=it=>{const s=it.score,r=it.result,vd=it.verdict,id=esc(it.id);return `<tr><td class="muted">${id}</td>
+    <td style="white-space:nowrap">${s?`<span class="scb"><i style="width:${Math.round(s.score*100)}%"></i></span><b>${d2(s.score)}</b>`:`<span class="muted">${th("niche.board.not_scored")}</span>`}</td>
+    <td class="tt"><b>${esc(it.title)}</b>${s&&s.reason?`<div class="small muted">${esc(s.reason)}</div>`:""}${it.why?`<div class="small">${esc(it.why)}</div>`:""}${it.from?`<div class="small muted">${th("niche.ideas.bends",{from:it.from})}</div>`:""}${s?partChips(s):""}</td>
+    <td><select aria-label="${esc(t("niche.board.status_aria"))}" onchange='boardStatus(${js(it.id)},this.value)'>${STATUSES.map(x=>`<option value="${esc(x)}" ${x===it.status?"selected":""}>${esc(bStatusName(x))}</option>`).join("")}</select></td>
+    <td>${vd?`<span class="ck ${vd.ok?"ck-gap":"ck-flag"}">${vd.ok?th("niche.board.yes"):th("niche.board.no")}</span>${vd.reason?`<div class="small muted">${esc(vd.reason)}</div>`:""}`:""}
+     <div class="row" style="gap:4px;margin-top:4px;flex-wrap:nowrap"><input class="sm" id="vr_${id}" placeholder="${esc(t("niche.board.why_ph"))}" aria-label="${esc(t("niche.board.why_aria"))}"><button class="ghost small" onclick='boardVerdict(${js(it.id)},true)'>${th("common.yes")}</button><button class="ghost small" onclick='boardVerdict(${js(it.id)},false)'>${th("common.no")}</button></div></td>
+    <td>${r?`${th("niche.board.result_views",{v:fmt(r.views)})}${r.x!=null?` · <b>${esc(nx(r.x))}x</b>`:""}${r.days!=null?" · "+th("niche.board.days",{n:r.days}):""}${r.url?` · <a href="${esc(safeUrl(r.url))}" target="_blank">${th("niche.board.video")}</a>`:""}`:""}
+     <div class="row" style="gap:4px;margin-top:4px;flex-wrap:nowrap"><input class="sm" id="rv_${id}" placeholder="${esc(t("niche.board.views_ph"))}" inputmode="numeric" aria-label="${esc(t("niche.board.views_ph"))}"><input class="sm" id="rd_${id}" placeholder="${esc(t("niche.board.days_ph"))}" inputmode="numeric" style="width:58px" aria-label="${esc(t("niche.board.days_aria"))}"><input class="sm" id="ru_${id}" placeholder="${esc(t("niche.board.link_ph"))}" aria-label="${esc(t("niche.board.link_ph"))}"><button class="ghost small" onclick='boardResult(${js(it.id)})'>${th("common.save")}</button></div></td>
+    <td><button class="ghost small" title="${esc(t("niche.board.remove_title"))}" aria-label="${esc(t("niche.board.remove_aria"))}" onclick='boardRemove(${js(it.id)})'>✕</button></td></tr>`};
+  $("bView").innerHTML=`<div class="panel"><div class="row"><h3 style="margin:0">${esc(v.title||v.name)}</h3>
+     <span class="small muted">${th("niche.board.judged",{target:v.target||t("niche.board.nothing_yet")})} · ${bl?th("niche.board.baseline",{v:fmt(bl.views),source:bl.source}):th("niche.board.baseline_none")}</span></div>
+    ${ls?`<p class="small muted" style="margin:8px 0 0">${th("niche.board.last_scored",{ago:ago(ls.at),label:ls.label,n:ls.n,median:ls.median_x,calls:ls.youtube_calls})}${ls.blocked?" · "+th("niche.stopped_lc",{reason:ls.blocked}):""}</p>`:""}
+    ${ls&&ls.format_backtest&&ls.format_backtest.note?`<p class="small" style="margin:6px 0 0">${ls.format_backtest.rho!=null&&ls.format_backtest.rho<0.2?`<span class="ck ck-flag">${th("niche.board.hint_only")}</span> `:`<span class="ck">${th("niche.board.backtest")}</span> `}<span class="muted">${esc(ls.format_backtest.note)}${ls.weak_channels?" · "+th("niche.board.weak",{n:ls.weak_channels}):""}</span></p>`:""}
+    <div class="row" style="margin-top:12px"><button class="primary" onclick="boardScore(false)">${th("niche.board.score_new")}</button><button class="ghost" onclick="boardScore(true)">${th("niche.board.rescore")}</button>
+     <label class="small muted" style="display:inline-flex;gap:6px;align-items:center" title="${esc(t("niche.board.offline_title"))}"><input type="checkbox" id="bOff" style="width:auto"> ${th("niche.board.offline_label")}</label>
+     <span class="small muted">${th("niche.board.search_note")}</span></div>
+    <div id="bJob"></div>
+    <div class="row" style="margin-top:12px"><input id="bBase" class="grow" placeholder="${esc(t("niche.board.base_input_ph"))}" aria-label="${esc(t("niche.board.base_aria"))}"><button class="ghost" onclick="boardBaseline()">${th("niche.board.set_base")}</button></div></div>
+   <div class="panel"><h3>${th("niche.board.add_title")}</h3><textarea id="bAdd" rows="3" style="width:100%" placeholder="${esc(t("niche.board.add_ph"))}" aria-label="${esc(t("niche.board.add_aria"))}"></textarea>
+    <div class="row" style="margin-top:8px"><input id="bWhy" class="grow" placeholder="${esc(t("niche.board.add_why_ph"))}" aria-label="${esc(t("niche.board.add_why_aria"))}"><button class="primary" onclick="boardAdd()">${th("niche.board.add")}</button></div>
+    ${IMPORTABLE.length?`<div class="row" style="margin-top:8px"><select id="bImp" aria-label="${esc(t("niche.board.import_aria"))}">${IMPORTABLE.map(x=>`<option value="${esc(x.cid)}">${th("niche.board.import_option",{name:x.name||x.cid,n:x.ideas})}</option>`).join("")}</select><button class="ghost" onclick="boardImport()">${th("niche.board.import")}</button></div>`:""}</div>
+   <div class="panel"><div class="row"><h3 style="margin:0">${th("niche.board.ideas")} <span class="muted small">(${v.ideas.length})</span></h3><span style="margin-inline-start:auto" class="seg">${[["score",th("niche.board.sort_score")],["added",th("niche.board.sort_newest")],["status",th("niche.board.sort_status")]].map(([k,l])=>`<button class="${BSORT===k?"on":""}" onclick='BSORT=${js(k)};renderBoard()'>${l}</button>`).join("")}</span></div>
+    ${I.length?`<div class="tw" style="margin-top:10px"><table class="board"><thead><tr><th>#</th><th>${th("niche.board.col_score")}</th><th>${th("niche.board.col_idea")}</th><th>${th("niche.board.col_status")}</th><th>${th("niche.board.col_call")}</th><th>${th("niche.board.col_result")}</th><th></th></tr></thead><tbody>${I.map(row).join("")}</tbody></table></div>`:`<p class="muted small">${th("niche.board.no_ideas")}</p>`}</div>
+   <div class="panel"><h3>${th("niche.board.feedback")} <span class="muted small">${th("niche.board.feedback_hint")}</span></h3>${(fb.lines||[]).map(l=>`<p class="small" style="margin:4px 0">${esc(l)}</p>`).join("")}
+    ${fr.length?`<div class="tw"><table><thead><tr><th>#</th><th>${th("niche.board.col_score")}</th><th>${th("niche.board.col_call")}</th><th>${th("niche.board.col_views")}</th><th>x</th><th>${th("niche.board.col_days")}</th><th>${th("niche.board.col_worked")}</th><th>${th("niche.board.col_idea")}</th></tr></thead><tbody>${[...fr].sort((a,b)=>(b.score||0)-(a.score||0)).map(r=>`<tr><td class="muted">${esc(r.id)}</td><td>${r.score!=null?d2(r.score):"-"}</td><td>${esc(yesNo(r.owner))}</td><td>${fmt(r.views)}</td><td>${esc(r.x==null?"-":nx(r.x))}</td><td>${esc(r.days??"-")}</td>
+      <td>${r.worked==null?"-":r.worked?`<b style="color:var(--ok)">${th("niche.board.yes")}</b>`:th("niche.board.no")}${r.early?` <span class="muted small">${th("niche.board.early")}</span>`:""}</td><td>${esc(r.title)}</td></tr>`).join("")}</tbody></table></div>`:""}
+    <p class="small muted" style="margin:8px 0 0">${th("niche.board.worked_note")}</p></div>`}
+const bUrl=p=>"/api/niche/board/"+encodeURIComponent(BOARD.name)+"/"+p;
+async function bPost(p,o){const r=await api(bUrl(p),o);if(r.board){BOARD=r.board;renderBoard()}return r}
+async function boardCreate(){const name=bName($("bnName").value),target=$("bnTarget").value.trim(),baseline=$("bnBase").value.trim();
+  if(!name)return toast(t("niche.toast.name_board"));if(!target)return toast(t("niche.toast.target_needed"));
+  const r=await api("/api/niche/board",{name,target,baseline});if(r.job){WATCH[r.job.id]="board_baseline";poll()}
+  $("bnName").value=$("bnTarget").value=$("bnBase").value="";$("bNewBox").open=false;await loadBoards(r.board.name);toast(t("niche.toast.board_created"))}
+async function boardAdd(){const text=$("bAdd").value.trim();if(!text)return toast(t("niche.toast.type_idea"));
+  const r=await bPost("add",{text,why:$("bWhy").value.trim(),source:"member"});toast(tn("niche.toast.ideas_added",r.added)+(r.skipped?" "+tn("niche.toast.already_there",r.skipped):""));refreshBList()}
+async function boardImport(){const r=await bPost("import",{cid:$("bImp").value});toast(tn("niche.toast.ideas_imported",r.added));refreshBList()}
+async function boardScore(all){const j=await api(bUrl("score"),{all,offline:$("bOff").checked});WATCH[j.id]="board_score";boardProg(j);
+  toast(j.ahead?tn("niche.toast.queued",j.ahead):t("niche.toast.scoring"));poll()}
+function boardProg(j){const e=$("bJob");if(!e||!BOARD||!j||!j.args||j.args.board!==BOARD.name)return;
+  e.innerHTML=j.status==="done"||j.status==="error"?"":`<div class="log" style="margin-top:10px">${esc((j.log||[]).slice(-8).join("\n")||(j.status==="queued"?t("niche.jobs.waiting"):t("niche.jobs.starting")))}</div>`}
+async function boardVerdict(id,ok){await bPost("verdict",{id,ok,reason:$("vr_"+id).value.trim()});toast(ok?t("niche.toast.marked_yes"):t("niche.toast.marked_no"))}
+async function boardStatus(id,status){await bPost("status",{id,status})}
+async function boardResult(id){const views=$("rv_"+id).value.trim();if(!views)return toast(t("niche.toast.type_views"));
+  await bPost("result",{id,views,days:$("rd_"+id).value.trim(),url:$("ru_"+id).value.trim()});toast(t("niche.toast.result_saved"));refreshBList()}
+async function boardRemove(id){if(!await ask(t("niche.ask.remove_idea"),{ok:t("common.remove"),danger:true}))return;await bPost("remove",{id});refreshBList()}
+async function boardBaseline(){const value=$("bBase").value.trim();if(!value)return toast(t("niche.toast.type_baseline"));
+  const r=await bPost("baseline",{value});if(r.job){WATCH[r.job.id]="board_baseline";boardProg(r.job);toast(t("niche.toast.reading_median"));poll()}else toast(t("niche.toast.baseline_set"))}
+
+/* ---------- 3 · Niche blueprint (BETA - LOCKED: /api/niche/blueprint answers 404 while studio/flags.py reverse() is off, and the
+   panel stays hidden). The page starts a run and shows its 9 steps live; it never runs Claude (the owner's pick 13): step 9 is the
+   member's own Claude in the chat - the words to say are copied from here. Server texts (the verdict, a stop's reason, the risk
+   rules) are English: lang="en" dir="auto"; Claude's own words keep dir="auto" ---------- */
+const BP_STEPS=["map","winners","flops","titles","thumbs","hooks","formula","avoid","ideas"];
+const BP_ICON={map:"🗺️",winners:"🏆",flops:"📉",titles:"🔤",thumbs:"🖼️",hooks:"🪝",formula:"🎞️",avoid:"⚠️",ideas:"💡"};
+let BP={cur:null,t:null,runs:[],s:null};
+const bpName=s=>I18N.has("niche.blueprint.step."+s)?t(`niche.blueprint.step.${s}`):String(s??"");
+const bpState=s=>I18N.has("niche.blueprint.state."+s)?t(`niche.blueprint.state.${s}`):String(s??"");
+async function bpApi(u,o){const r=await fetch(u,o?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}:{});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error){const c=j.code;toast(c&&I18N.has("niche.blueprint.err."+c)?t(`niche.blueprint.err.${c}`):(j.error||t("niche.err.generic")));throw j}return j}
+/* the live poll: no toast, and a failed answer tries again in 5 s (a state read refused for a moment); a run that is gone stops it */
+async function bpPoll(id){const r=await fetch("/api/niche/blueprint/"+encodeURIComponent(id));const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error)throw {gone:r.status===404};return j}
+async function bpLoad(){let r;try{r=await fetch("/api/niche/blueprint")}catch(e){return false}
+  if(!r.ok){$("bpBox").hidden=true;return false}                          /* locked (404): no panel */
+  const j=await r.json().catch(()=>({}));BP.runs=j.runs||[];$("bpBox").hidden=false;bpPast();return true}
+function bpPast(){$("bpPast").innerHTML=BP.runs.length?`<span class="small muted">${th("niche.blueprint.past")}</span> `+BP.runs.slice(0,8).map(s=>
+  `<button onclick='bpOpen(${js(s.id)})'><b class="bps-${esc(s.state)}">${esc(bpState(s.state))}</b><span dir="auto">${esc(s.words)}</span>${s.mode==="shorts"?" · "+th("niche.blueprint.mode_shorts"):""}</button>`).join(""):""}
+async function bpGo(s){const words=s?s.words:$("bpWords").value.trim(),link=s?s.link:$("bpLink").value.trim(),mode=s?s.mode:$("bpMode").value;
+  if(!words)return toast(t("niche.blueprint.toast.no_words"));
+  let j;try{j=await bpApi("/api/niche/blueprint",{words,link,mode,fresh:!s&&$("bpFresh").checked})}catch(e){return}
+  $("bpFresh").checked=false;toast(t("niche.blueprint.toast.started"));bpOpen(j.id)}
+async function bpOpen(id,quiet){BP.cur=id;clearTimeout(BP.t);let s;
+  try{s=quiet?await bpPoll(id):await bpApi("/api/niche/blueprint/"+encodeURIComponent(id))}
+  catch(e){if(quiet&&!(e&&e.gone)&&BP.cur===id)BP.t=setTimeout(()=>bpOpen(id,true),5000);return}
+  if(BP.cur!==id)return;BP.s=s;bpShow(s);history.replaceState(null,"","#bp="+id);
+  if(s.state==="running"||s.state==="new")BP.t=setTimeout(()=>bpOpen(id,true),2500);
+  else{if(s.state==="claude")BP.t=setTimeout(()=>bpOpen(id,true),5000);bpLoad()}}
+/* the words the member pastes in a Claude tab (Claude's trigger phrase stays English; Claude answers in the member's language) */
+const bpAsk=id=>"finish my niche blueprint "+id+(DATA.root?" - the project folder is "+DATA.root+" (read its CLAUDE.md, then the ideation skill: .claude/skills/ideation/SKILL.md, section Niche blueprint)":"");
+function bpSteps(s){const done=new Set(s.done||[]);return `<ol class="bpsteps">`+BP_STEPS.map((k,i)=>{
+  const st=done.has(k)?"done":s.state==="stopped"&&s.step===k?"stop":s.step===k||(k==="ideas"&&s.state==="claude")?"now":"later";
+  return `<li class="bpst bpst-${st}"><span class="bpi" aria-hidden="true">${BP_ICON[k]}</span><span>${i+1} · ${esc(bpName(k))}</span>${st==="done"?' <b aria-hidden="true">✓</b>':""}</li>`}).join("")+`</ol>`}
+function bpShow(s){let h=`<div class="row" style="margin-top:14px"><h3 style="margin:0" dir="auto">${esc(s.words)}</h3>${s.link?`<a class="small" href="${esc(safeUrl(s.link))}" target="_blank" rel="noopener">${esc(s.link)}</a>`:""}<b class="small bps-${esc(s.state)}">${esc(bpState(s.state))}</b></div>`+bpSteps(s);
+  if(s.state==="running"||s.state==="new")h+=`<div class="bar"><i style="width:${Math.max(2,Math.round(s.pct||0))}%"></i></div><div class="small muted">${s.k?th("niche.blueprint.progress",{k:s.k,step:bpName(s.step),min:d1(s.eta_min||0)}):th("niche.blueprint.progress_start")}</div>`;
+  if(s.state==="stopped")h+=`<p class="small"><b>${th("niche.blueprint.stopped",{k:s.k||1})}</b> <span lang="en" dir="auto">${esc(s.error||"")}</span></p><button class="primary" onclick='bpGo(BP.s)'>${th("niche.blueprint.go_on")}</button>`;
+  if(s.state==="claude")h+=`<div class="bpask"><b>${th("niche.blueprint.claude_title")}</b><p class="small" style="margin:6px 0">${th("niche.blueprint.claude_how")}</p>
+    <div class="row"><code class="grow" dir="ltr">${esc(bpAsk(s.id))}</code><button class="primary" onclick='copyText(bpAsk(${js(s.id)}),{btn:this,title:t("niche.blueprint.copy_title"),done:()=>toast(t("niche.blueprint.copied"))})'>${th("niche.blueprint.copy")}</button></div></div>`;
+  if(s.state==="done"&&s.report)h+=bpReport(s);
+  $("bpRun").innerHTML=h}
+/* the real examples under a formula or a DO / DON'T pair (its evidence ids, resolved by the report) */
+const bpSeen=xs=>(xs||[]).length?`<div class="small muted">${th("niche.blueprint.seen_in")} `+xs.map(e=>`<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener" dir="auto">${esc(e.title||e.id)}</a> (${d1(e.x||0)}x)`).join(" · ")+`</div>`:"";
+function bpReport(s){const r=s.report,id=s.id;
+  const forms=(r.formulas||[]).map((f,i)=>`<div class="card"><span class="tag">${th("niche.blueprint.formula",{n:i+1})}</span><h4 dir="auto">${esc(f.name)}</h4>`+
+    [[th("niche.blueprint.f_title"),f.title],[th("niche.blueprint.f_thumb"),f.thumbnail],[th("niche.blueprint.f_hook"),f.hook],[th("niche.blueprint.f_video"),f.video]]
+      .map(([k,v])=>`<div class="small"><b>${k}</b> <span dir="auto">${esc(v)}</span></div>`).join("")+bpSeen(f.examples)+`</div>`).join("");
+  const dd=(r.do_dont||[]).map(x=>`<tr><td dir="auto">${esc(x.do)}</td><td dir="auto">${esc(x.dont)}</td></tr>`+((x.examples||[]).length?`<tr><td colspan="2">${bpSeen(x.examples)}</td></tr>`:"")).join("");
+  const idea=x=>{const pk=String(x.pick||"");return `<li value="${+x.n}"><b dir="auto">${esc(x.title)}</b><div class="small muted">${th("niche.blueprint.from")} `+
+    (x.parents||[]).map(p=>`<a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener" dir="auto">${esc(p.title||p.id)}</a> (${d1(p.x||0)}x)`).join(" + ")+`</div>
+    <div class="small" dir="auto">${esc(x.why||"")}</div><div class="small muted" dir="auto">${esc(x.hook||"")}</div><div class="row" style="margin-top:6px">`+
+    (pk?`<span class="small">${pk.startsWith("script request")?th("niche.blueprint.picked_script"):pk.startsWith("format request")?th("niche.blueprint.picked_format"):th("niche.blueprint.picked_no")}</span>`+
+      (pk.startsWith("format request")?`<button class="ghost" onclick='bpPick(${js(id)},${Number(x.n)},"write",this)'>${th("niche.blueprint.write")}</button>`:"")   /* a format request that failed or was cancelled: Write asks again (while it is made: the same request) */
+      :`<button class="primary" onclick='bpPick(${js(id)},${Number(x.n)},"write",this)'>${th("niche.blueprint.write")}</button><button class="ghost" onclick='bpPick(${js(id)},${Number(x.n)},"no",this)'>${th("niche.blueprint.no")}</button>`)+`</div></li>`};
+  const lane=(k,head)=>{const xs=(r.ideas||[]).filter(x=>(x.lane||"proven")===k);return xs.length?`<h3>${head}</h3><ol class="bpideas">${xs.map(idea).join("")}</ol>`:""};
+  return `<p style="margin-top:14px"><span class="verdict v-${esc(String(r.verdict||"NO").split(" ")[0])}" lang="en">${esc(r.verdict||"")}</span> <span class="small" lang="en" dir="auto">${esc((r.score!=null?r.score+"/100 · ":"")+(r.head||""))}</span></p>
+    <div class="grid">${forms}</div>
+    <h3>${th("niche.blueprint.dodont")}</h3><table class="bpdd"><tr><th>${th("niche.blueprint.do")}</th><th>${th("niche.blueprint.dont")}</th></tr>${dd}</table>
+    <details><summary>${th("niche.blueprint.risks")}</summary><ul class="small" lang="en" dir="auto">${(r.risks||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`+
+    ((s.sheets||[]).length?`<details><summary>${th("niche.blueprint.sheets")}</summary>`+s.sheets.map(k=>`<img loading="lazy" style="width:100%;border-radius:10px;margin-top:8px" alt="" src="/api/niche/blueprint/${encodeURIComponent(id)}/sheet/${encodeURIComponent(k)}">`).join("")+`</details>`:"")+
+    lane("proven",th("niche.blueprint.ideas"))+lane("growing",th("niche.blueprint.growing"))}
+/* the two buttons wait for the answer (a double click made two Script Reaper requests for one idea) */
+async function bpPick(id,n,what,btn){const bs=btn&&btn.parentNode?[...btn.parentNode.querySelectorAll("button")]:[];bs.forEach(b=>b.disabled=true);
+  let j;try{j=await bpApi("/api/niche/blueprint/"+encodeURIComponent(id)+(what==="write"?"/write":"/skip"),{n})}catch(e){bs.forEach(b=>b.disabled=false);return}
+  toast(what!=="write"?t("niche.blueprint.toast.not_for_me"):j.format?t("niche.blueprint.toast.format"):t("niche.blueprint.toast.script"));bpOpen(id)}
+
+async function load(quiet){try{DATA=await api("/api/niche");LOADED=true}catch(e){return}if(!DATA.auto_checked&&!quiet)checkAuto();else writer();
+  renderJobs();renderLists();renderSatPast();renderScale();for(const j of DATA.jobs)if((j.status==="running"||j.status==="queued")&&!WATCH[j.id]){WATCH[j.id]=j.kind;clearTimeout(pollT);pollT=setTimeout(poll,1500)}}
+load().then(()=>{bpLoad().then(on=>{const p=location.hash.match(/^#bp=([\w-]+)/);if(on&&p)bpOpen(p[1])});   /* #bp=<id> opens that blueprint */
+  const b=location.hash.match(/^#board(?:=([\w-]+))?/);if(b)return setTab("board",b[1]);       /* #board=<name> opens that idea board */
+  const h=location.hash.match(/^#sat=([\w-]+)/);if(h)return openSat(h[1]);      /* #sat=<key> opens that check */
+  const rn=location.hash.match(/^#run=([\w-]+)/);if(rn)return openRun(rn[1]).catch(()=>{});      /* #run=<rid> opens that search (the Niche window's #niche:run=<rid>) */
+  if(DATA.runs.length&&!REP)openRun(DATA.runs[0].id).then(()=>window.scrollTo(0,0))});setInterval(()=>{if($("modal").hidden&&!Object.keys(WATCH).length)load(true)},8000);
+</script>
+</body>
+</html>

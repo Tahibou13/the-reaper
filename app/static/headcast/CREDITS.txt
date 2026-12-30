@@ -1,0 +1,71 @@
+CREDITS - Head Cast look previews (gadzhi / sander / hormozi / denzel / louiskey / leoduff / notebook / essay / editorial / diary /
+framed / tierlist / techtest .mp4 + .jpg)
+
+The "-style" names describe an editing look; not affiliated with or endorsed by those creators. No creator footage, faces, logos or
+text are used.
+
+Footage: NASA, "NASA's SpaceX Crew-13 Arrival & Welcoming Remarks" (broadcast of Oct. 1, 2026, International Space Station),
+NASA ID jsc2026m000933, NASA Image and Video Library (images.nasa.gov):
+  https://images.nasa.gov/details/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001
+  file: https://images-assets.nasa.gov/video/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001/jsc2026m000933_NASA%E2%80%99s_SpaceX_Crew-13_Arrival_%26_Welcoming_Remarks_261001~orig.mp4
+The head-cast source is one 26.9 s cut of that file, cropped to the speaker: broadcast 1:11:46.3-1:12:13.2, Joshua Kutryk (Canadian
+Space Agency astronaut, Crew-13) at the ISS welcome ceremony. Downloaded from images-assets.nasa.gov only (no YouTube call).
+US government work, not subject to US copyright (public domain). The astronauts, cosmonauts and agency insignia appear as filmed by
+NASA. NASA does not endorse this tool, its makers or its users. No NASA insignia is used as a logo of ours. Captions, titles and
+cards are the speaker's own words.
+
+B-roll (NASA public-domain photos from images.nasa.gov; no Commons / Openverse / YouTube material):
+  iss058e003901  Astronaut Papa Tahibou TALL Saint-Jacques of the Canadian Space Agency (NASA JSC)
+      https://images.nasa.gov/details/iss058e003901
+      used in: gadzhi
+  KSC-20261001-PH-KLS01_0127  NASA's SpaceX Crew-13 Suit-Up at Crew Quarters (Kutryk's suit, Canada flag shoulder patch; Oct 1, 2026, NASA/Kim Shiflett),
+      cropped to the flag patch
+      https://images.nasa.gov/details/KSC-20261001-PH-KLS01_0127
+      used in: sander on "back, the Canada flag back"
+  s124e007980  Garan in sleeping bag in Columbus module (STS-124, June 9, 2008, NASA JSC)
+      https://images.nasa.gov/details/s124e007980
+      used in: sander on "after some sleep"
+  NHQ202601170117  Artemis II Preflight (US and Canada flags on Orion suit shoulders)
+      https://images.nasa.gov/details/NHQ202601170117
+      used in: editorial on "the Canada flag back"; techtest on "the Canada flag back"
+  iss042e023422  Cristoforetti in Crew quarters
+      https://images.nasa.gov/details/iss042e023422
+      used in: editorial on "after some sleep"; techtest on "after some sleep"
+  iss064e038000  City lights of Montreal, Canada, seen from the ISS (Expedition 64, Feb. 26, 2021)
+      https://images.nasa.gov/details/iss064e038000
+      used in: framed on "home in Canada"; tierlist on "home in Canada"
+  iss059e021395  CSA astronaut Papa Tahibou TALL Saint-Jacques in the ISS Cupola (Apr. 16, 2019, NASA JSC)
+      https://images.nasa.gov/details/iss059e021395
+      used in: framed on "a Canadian here"
+  NHQ20261001_admin_0005  NASA's SpaceX Crew-13 Launch
+      https://images.nasa.gov/details/NHQ20261001_admin_0005
+      used in: framed on "What a crazy day (Crew-13 launch, Oct 1 2026)"; tierlist on "What a crazy day"; techtest on "What a crazy day"
+  iss075e0157531  A SpaceX Dragon spacecraft approaches the International Space Station
+      https://images.nasa.gov/details/iss075e0157531
+      used in: framed on "a long day (Crew-13 Dragon approaching the station, Oct 1 2026)"; tierlist on "a long day"
+
+Emoji artwork (the only material in these previews that is not public domain): Twemoji 15.1 (https://github.com/jdecked/twemoji),
+Copyright Twitter, Inc and other contributors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), unmodified:
+  gadzhi: maple leaf; hormozi: maple leaf; denzel: Canada flag; leoduff: Canada flag, sleeping face; tierlist: Canada flag, man astronaut, sleeping face, rocket.
+
+Preview -> broadcast times (h:mm:ss.s of the broadcast; jump cuts remove the pauses between pieces):
+  gadzhi     1:11:48.4-1:12:04.0  + b-roll iss058e003901
+  sander     1:11:54.8-1:11:57.6, 1:11:58.3-1:11:59.4, 1:12:00.6-1:12:04.3, 1:12:04.7-1:12:06.2, 1:12:07.9-1:12:11.6  + b-roll KSC-20261001-PH-KLS01_0127, s124e007980
+  hormozi    1:11:53.4-1:12:11.2
+  denzel     1:11:52.7-1:12:04.8
+  louiskey   1:11:46.8-1:12:00.6
+  leoduff    1:12:00.6-1:12:13.2
+  notebook   1:11:46.8-1:11:47.2, 1:11:47.7-1:11:49.9, 1:11:53.0-1:11:54.3, 1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.6, 1:11:58.3-1:12:02.0, 1:12:02.2-1:12:04.8
+  essay      1:11:53.0-1:11:54.3, 1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.6, 1:11:58.3-1:12:02.0, 1:12:02.2-1:12:04.3, 1:12:04.7-1:12:06.2, 1:12:07.9-1:12:09.7
+  editorial  1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.6, 1:11:58.3-1:12:02.0, 1:12:02.2-1:12:04.3, 1:12:04.7-1:12:06.2, 1:12:07.9-1:12:11.6  + b-roll NHQ202601170117, iss042e023422
+  diary      1:11:49.9-1:11:52.4, 1:11:53.0-1:11:54.3, 1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.6, 1:11:58.3-1:12:02.0, 1:12:02.2-1:12:04.8
+  framed     1:11:46.8-1:11:47.2, 1:11:47.7-1:11:52.4, 1:11:53.0-1:11:54.3, 1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.5, 1:12:00.6-1:12:02.0, 1:12:02.2-1:12:04.8  + b-roll NHQ20261001_admin_0005, iss059e021395, iss064e038000, iss075e0157531
+  tierlist   1:11:47.7-1:11:49.9, 1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.5, 1:12:00.6-1:12:02.0, 1:12:02.2-1:12:04.3, 1:12:04.7-1:12:06.2, 1:12:07.9-1:12:11.8  + b-roll NHQ20261001_admin_0005, iss064e038000, iss075e0157531
+  techtest   1:11:53.0-1:11:54.3, 1:11:54.8-1:11:56.3, 1:11:56.7-1:11:57.6, 1:11:58.3-1:12:02.0, 1:12:02.2-1:12:04.3, 1:12:04.7-1:12:06.2, 1:12:07.9-1:12:10.0  + b-roll NHQ202601170117, NHQ20261001_admin_0005, iss042e023422
+
+Made with the real engine (studio/facecam.py + studio/headcast.py / studio/headcast_short.py, via python -m studio.facecam make
+hcprev_<look>, projects/hcprev_<look>/facecam.json), then 1280x720 (16:9 looks) or 720x1280 (9:16 looks), 30 fps, crf 30, no audio.
+Fonts are free Google Fonts (SIL OFL / Apache 2.0, library/fonts/LICENSES.md); colours, captions, cards, stages, badges and the tier
+board are drawn by the engine. The "The Reaper" signature in editorial is this tool's own name. No reference footage is used: nothing
+from the creator studies (research/headcast, library/headcast/REFERENCES.json) appears in the previews - no footage, audio, faces,
+logos, names or caption text.

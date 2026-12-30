@@ -1,0 +1,10 @@
+{
+ "check": [],
+ "precision": [
+  "no shot study of ref: python -m app.reaper study zz_kit_gold (then LOOK at every research/study/<ref>/sheet_NN.jpg)",
+  "the member's own video ref/ref.mp4 (0:09) has no whole-video sheets pass yet: python -m app.reaper sheets zz_kit_gold 2 (one frame every 2 s of ALL of it) -> LOOK at every sheet and write SHOTLIST.md's INVENTORY of it - the windowed study alone is not enough",
+  "research/BREAKDOWN.md is missing: python -m app.reaper study zz_kit_gold starts it with the measured numbers",
+  "no side-by-side compare yet: python -m app.reaper preview zz_kit_gold -> python -m app.reaper compare zz_kit_gold (-> research/compare_NN.jpg), LOOK at every pair",
+  "research/MATCH.md is missing: one line per device - '<name>: MATCH' or '<name>: CLOSE - <what differs and why>'"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "name": "The Reaper - Editor",
+ "short_name": "Editor",
+ "description": "The Reaper's Editor window: one video's timeline before the render, notes for Claude, Approve. It needs the studio running on this PC.",
+ "id": "/editor",
+ "start_url": "/editor",
+ "scope": "/editor",
+ "display": "standalone",
+ "background_color": "#0d0618",
+ "theme_color": "#0d0618",
+ "icons": [
+  {"src": "/static/px/editor_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "/static/px/editor_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+ ]
+}

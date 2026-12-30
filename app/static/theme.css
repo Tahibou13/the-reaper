@@ -1,0 +1,459 @@
+/* The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. */
+/* theme.css - the studio's NIGHT look (the default since 2026-11-09; Papa Tahibou TALL: "love the theme" of the GTA 6 Farm): its violet night,
+   the pink / sunset glow and the pink-white text on every page - without anything of GTA 6 itself (no sun, palms, skyline or words).
+   Active only on <html data-look="night">, set by i18n.js from the studio's own setting (GET /api/settings "look"; the language
+   panel's Look row; python -m app.i18n look night|classic). "classic" = the look before (nothing here applies).
+   How it reaches every panel: the pages and scripts write their colours as tokens with the classic value as fallback -
+   var(--panel,#10131b), rgba(var(--bg-rgb,7,8,12),.8), and the night-only greys --nd0..--nd5 / --nl0..--nl4 - so this file only
+   redefines the tokens and restyles a few shared pieces (the sky, the header tab, the main buttons, headings). The GTA 6 Farm keeps
+   its own page (<html data-own-look>); a page inside the Ideation frame (data-framed) lets the frame's sky show through. */
+
+@font-face{font-family:"YtaNightB";src:url(/gta6/font/Inter.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"YtaNightH";src:url(/gta6/font/Archivo-900i.ttf) format("truetype");font-weight:900;font-style:italic;font-display:swap}
+
+:root[data-look="night"]{
+  /* the classic palette, in the night's colours */
+  --bg:#0d0618;--panel:#170b2b;--panel2:#1f0f39;--line:#3a1e55;--tx:#fff4fb;--mut:#c6a9d8;--acc:#ffd23f;--pink:#ff2e93;--cyan:#2de0d0;
+  --lime:#b6ff3a;--ok:#3be39b;--err:#ff6b7a;--run:#7cc4ff;--orange:#ff8a3d;
+  --bg-rgb:13,6,24;--panel-rgb:23,11,43;--panel2-rgb:31,15,57;--line-rgb:58,30,85;--tx-rgb:255,244,251;--mut-rgb:198,169,216;
+  /* the other greys of the pages, darkest first (classic: their own value - these names exist only here) */
+  --nd0:#08030f;--nd1:#120725;--nd2:#1a0c32;--nd3:#231140;--nd4:#2d1750;--nd5:#3a1f60;
+  --nl0:#a088b5;--nl1:#b89fcb;--nl2:#cfb8de;--nl3:#e4d2ef;--nl4:#f6ecfa;
+  /* the night's own accents */
+  --sun:#ff8a3d;--hot:#ff4fd8;--vio:#7b2cbf;--line2:rgba(255,120,200,.38);--glow:0 0 18px rgba(255,46,147,.45);
+  color-scheme:dark;
+  background:var(--bg);
+  scrollbar-color:rgba(255,120,200,.32) transparent;
+}
+
+/* the sky: two soft glows (violet top right, pink on the left) that stay while the page scrolls */
+:root[data-look="night"] body{background:transparent;font-family:"YtaNightB","Segoe UI",system-ui,sans-serif}
+:root[data-look="night"]:not([data-framed]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1200px 600px at 80% -10%,rgba(123,44,191,.35),transparent 60%),
+             radial-gradient(900px 500px at 0% 30%,rgba(255,46,147,.14),transparent 60%)}
+/* a page inside the Ideation frame: no sky of its own - the frame shows the page's sky behind it */
+:root[data-look="night"][data-framed]{background:transparent}
+:root[data-look="night"] .stage iframe{background:transparent}
+:root[data-look="night"] ::selection{background:rgba(255,46,147,.45);color:#fff}
+
+/* the header: the frosted night bar, the open tab glowing pink */
+:root[data-look="night"] body>header{background:rgba(13,6,24,.86);border-bottom-color:rgba(255,120,200,.18)}
+:root[data-look="night"] body>header nav :is(a,button){color:var(--mut)}
+:root[data-look="night"] body>header nav :is(a,button):hover{color:var(--tx)}
+:root[data-look="night"] body>header nav :is(a,button).on{color:#fff;border-color:var(--pink);
+  background:linear-gradient(90deg,rgba(255,46,147,.25),rgba(255,138,61,.2));box-shadow:var(--glow)}
+
+/* buttons: the main action in the pink -> sunset gradient, the quiet ones see-through with a pink edge */
+:root[data-look="night"] .primary{background:linear-gradient(90deg,var(--pink),var(--sun));color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.35)}
+:root[data-look="night"] .primary:not(:disabled):hover{filter:brightness(1.08)}
+:root[data-look="night"] .ghost{background:rgba(255,255,255,.04);border-color:var(--line2)}
+:root[data-look="night"] .ghost:not(:disabled):hover{border-color:var(--pink)}
+
+/* headings: the night's italic display type, white into pink */
+:root[data-look="night"] :is(.sect h3,.hero h2){font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.01em}
+:root[data-look="night"] .sect h3{background:linear-gradient(90deg,#fff,#ffb3e0);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-look="night"] .hero h2 .g{background-image:linear-gradient(90deg,var(--sun),var(--pink),var(--hot),var(--pink))}
+:root[data-look="night"] .hero p{color:var(--nl3)}
+
+/* keyboard focus + scrollbars in the night's colours */
+:root[data-look="night"] :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* "Claude: here" (static/focus.js, the chat-first plan): the ring and its label in the night's gold - not the pink the active tabs and buttons glow in */
+:root[data-look="night"] #yta-focus{--yta-ring:var(--acc,#ffd23f)}
+:root[data-look="night"] ::-webkit-scrollbar{width:10px;height:10px}
+:root[data-look="night"] ::-webkit-scrollbar-track{background:transparent}
+:root[data-look="night"] ::-webkit-scrollbar-thumb{background:rgba(255,120,200,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+:root[data-look="night"] ::-webkit-scrollbar-thumb:hover{background:rgba(255,120,200,.45);background-clip:padding-box}
+
+/* the language / look panel (i18n.js) */
+:root[data-look="night"] #langPanel,:root[data-look="night"] #langTip{background:#170b2b;border-color:rgba(255,120,200,.28);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)}
+:root[data-look="night"] #langPanel :is(button.l,.looks button)[aria-pressed="true"]{border-color:var(--pink);box-shadow:var(--glow)}
+
+/* ======================================================================================================================
+   Page by page (2026-11-09: a visual audit of every tab, popup and Ideation step in headless Chrome against the GTA 6 Farm -
+   each rule proven with a before / after screenshot; the classic look unchanged, checked pixel by pixel)
+   ====================================================================================================================== */
+
+/* ---------------------------------------------------------------------------------------------------- the home page: Styles, Animation Builder, Trending styles */
+/* ---- the home page (night): the Styles tab (#pCat + its popups #modal / #sent), the Animation Builder (#pAnim + its detail
+   #abModal) and Trending styles (#pTrend). Every rule is scoped to those panes: theme.css loads on every page, and .tabs / .chip /
+   .go / .drop / .cmd / .modal mean other things on Autopilot, Niche Finder, Scripts, Start, Add-ons and Voices. ---- */
+
+/* hero: the Reaper's title in the GTA hero's colours (a magenta drop under white, the second line in the sunset gradient) and the
+   Orbi labels glowing pink instead of ice blue (the render one stays gold) */
+:root[data-look="night"] #pCat .orbiTitle{text-shadow:0 3px 0 #6d1347,0 0 22px rgba(255,46,147,.4)}
+:root[data-look="night"] #pCat .orbiTitle span{background:linear-gradient(180deg,#fff7c2,#ffcf5a 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;
+  color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #7a1650) drop-shadow(0 0 14px rgba(255,138,61,.45))}
+:root[data-look="night"] #pCat .orbi svg{filter:drop-shadow(0 0 8px rgba(255,120,200,.55))}
+:root[data-look="night"] #pCat .orbi span{color:#ffd6ef;text-shadow:0 0 6px rgba(255,46,147,.8)}
+:root[data-look="night"] #pCat .orbi.o4 span{color:#ffe08a;text-shadow:0 0 6px rgba(255,210,63,.8)}
+:root[data-look="night"] #pCat .hiCard{border-color:var(--line2);box-shadow:var(--glow)}
+
+/* "Video taking hours?": a night card instead of the navy panel, its heading in the night's teal */
+:root[data-look="night"] #slowCard{border-color:var(--line);background:linear-gradient(160deg,rgba(45,224,208,.07),rgba(var(--panel2-rgb),.72) 55%)}
+:root[data-look="night"] #slowCard h3{color:var(--cyan)}
+
+/* "New to this? Just talk to Claude": gold-lit instead of olive; [brackets] on a teal tint (were on navy), the folder in gold,
+   the numbers as the GTA page's glowing step numbers */
+:root[data-look="night"] #askBox{border-color:rgba(255,210,63,.3);background:linear-gradient(180deg,rgba(255,210,63,.08),rgba(255,138,61,.03) 40%,rgba(var(--panel2-rgb),.72))}
+:root[data-look="night"] #askBox .askf code{color:var(--acc)}
+:root[data-look="night"] #askBox .askl .q i{background:rgba(45,224,208,.12)}
+:root[data-look="night"] #askBox .askl li:before{background:linear-gradient(180deg,#fff3a6,#ffb347);color:#1a0630;box-shadow:0 0 10px rgba(255,190,90,.45)}
+
+/* the pixel blocks (the feature deck, the style cards): night stone - the same pixels tinted dark violet; their YouTube-red /
+   emerald buttons and badges in the night's pink; the pixel buttons keep their black pixel edge (theme.css .ghost made it pink) */
+:root[data-look="night"] #pCat :is(.reapcta,.reapdeck .dslide,.style){background-color:#b48ae0;background-blend-mode:multiply}
+:root[data-look="night"] #pCat .style .srow .pick{background-color:var(--pink);background-blend-mode:luminosity}
+:root[data-look="night"] #pCat .style .srow .ghost{background-color:#d2b2f2;background-blend-mode:multiply;border-color:#000}
+:root[data-look="night"] #pCat :is(.reapcta em,.rtry,.reapdeck .ddots i.on){background:var(--pink)}
+:root[data-look="night"] #pCat .reapcta:hover{box-shadow:inset 4px 4px 0 rgba(255,255,255,.13),inset -4px -4px 0 rgba(0,0,0,.5),9px 9px 0 var(--pink)}
+
+/* "Before you pick a style": still a red alert, in the night's pink-red instead of a maroon box */
+:root[data-look="night"] #pCat .stylenote{border-color:rgba(255,79,106,.45);background:linear-gradient(180deg,rgba(255,79,106,.15),rgba(255,46,147,.04))}
+:root[data-look="night"] #pCat .stylenote>b{color:var(--err)}
+
+/* "Let the Reaper build my style": the highlighted first option above the style cards */
+:root[data-look="night"] #pCat .rpk:hover{border-color:var(--pink)}
+:root[data-look="night"] #pCat .rpk.on{border-color:var(--pink);background:linear-gradient(135deg,rgba(255,46,147,.18),rgba(255,138,61,.05) 55%,rgba(var(--panel2-rgb),.72));box-shadow:var(--glow)}
+:root[data-look="night"] #pCat :is(.rpk .rpkb,.rpk.on .rpks){background:linear-gradient(90deg,var(--pink),var(--sun));border-color:transparent;color:#fff}
+
+/* tabs (Upload audio | Script -> AI voice, the builder's Catalog | My animations) glow like the GTA tabs instead of a white pill;
+   selected chips (the builder's kind / place / "GTA 6 animations" chips, the niche filter) in the GTA filters' pink */
+:root[data-look="night"] :is(#pCat,#pAnim) .tabs button.on{background:linear-gradient(90deg,rgba(255,46,147,.35),rgba(255,138,61,.25));color:#fff;
+  border-color:rgba(255,120,200,.5);box-shadow:var(--glow)}
+:root[data-look="night"] :is(#pCat,#pAnim) .chip.on{background:rgba(255,46,147,.22);color:#fff;border-color:var(--pink)}
+
+/* the main actions - Send to Claude, the picker's "Use this style", the builder's Colours and save / Save as my style - in the
+   pink -> sunset gradient with white text (were gold -> pink with dark text, or the style's own colour: lime, cyan...) */
+:root[data-look="night"] :is(#pCat,#pAnim) .go{background:linear-gradient(90deg,var(--pink),var(--sun));
+  color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.35)}
+:root[data-look="night"] :is(#pCat,#pAnim) .go:not(:disabled):hover{filter:brightness(1.08)}
+:root[data-look="night"] :is(#pCat,#pAnim) .go:disabled{opacity:.35;filter:saturate(.55);box-shadow:none}
+
+/* fields: the GTA page's dark wells with a pink edge (were lighter violet boxes) */
+:root[data-look="night"] :is(#pCat,#pAnim) :is(input[type=text],input[type=search],textarea,select){background:var(--nd0);border-color:var(--line2)}
+/* the voice-over drop zone: the GTA page's pink dashed edge, pink when a file is over it (was gold) */
+:root[data-look="night"] #pCat .drop{border-color:rgba(255,120,200,.4)}
+:root[data-look="night"] #pCat :is(.drop:hover,.drop.hover){border-color:var(--pink);background:rgba(255,46,147,.08)}
+
+/* the option boxes: a picked choice glows pink (sound effects was cyan), the rules box's edge gold instead of lime */
+:root[data-look="night"] #pCat :is(.sfxp .sfxo button.on,.aibp .aibo button.on){border-color:var(--pink);box-shadow:var(--glow)}
+:root[data-look="night"] #pCat .rulesbox{border-inline-start-color:var(--acc)}
+:root[data-look="night"] #pCat .rulesbox .rchips button:hover{border-color:var(--pink)}
+:root[data-look="night"] #pCat .rulesbox .rchips button.on{border-color:var(--pink);color:#fff;background:rgba(255,46,147,.18)}
+
+/* "Claude makes the video" / "Request saved": the night's pink -> violet card instead of the cyan wash; commands in gold like
+   the GTA page (were lime); the popups' backdrop a violet night instead of black */
+:root[data-look="night"] :is(#pCat,#sent) .claude{border-color:rgba(255,120,200,.28);background:linear-gradient(160deg,rgba(255,46,147,.10),rgba(123,44,191,.12))}
+:root[data-look="night"] :is(#pCat,#pAnim,#sent) .cmd code{color:var(--acc);font-weight:700}
+:root[data-look="night"] #folder{--lime:var(--acc)}
+:root[data-look="night"] :is(#modal,#sent,#abModal){background:rgba(8,2,16,.86);backdrop-filter:blur(4px)}
+:root[data-look="night"] #sent .claude{background:linear-gradient(180deg,#2a0d4a,#160a2a);box-shadow:0 30px 90px rgba(0,0,0,.7)}   /* opaque, like the GTA dialog: the page no longer shows through it */
+
+/* the home page's header: the logo keeps its 34 px and "Reaper V6" one line, as on the GTA page (both were squeezed by the tabs) */
+:root[data-look="night"] body:has(>main>#pCat)>header>.logo{flex:none}
+:root[data-look="night"] body:has(>main>#pCat)>header>h1{white-space:nowrap}
+
+/* Animation Builder: a ticked card, the picked colours, the open Tags button, the current slot and the picked example glow pink
+   (were red-pink #ff4f6a and gold) */
+:root[data-look="night"] #pAnim :is(.abc.on,.abpc.on){border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,46,147,.22),var(--glow)}
+:root[data-look="night"] #pAnim .abc.on .tk{background:var(--pink);border-color:var(--pink)}
+:root[data-look="night"] #pAnim .abc .tk:hover{background:rgba(255,46,147,.6)}
+:root[data-look="night"] #pAnim :is(.abtagb.on,.abchip.cur),:root[data-look="night"] #abModal .exs button.on{border-color:var(--pink)}
+:root[data-look="night"] #pAnim .abopt input{accent-color:var(--pink)}
+
+/* Trending styles: the #1 row glows pink (was red); "Use this style" gets the main-action gradient - the row sets no --c, so the
+   button had no background at all (dark text on the dark row) */
+:root[data-look="night"] #pTrend .trow.top{border-color:var(--pink);box-shadow:0 0 0 1px rgba(255,46,147,.35),0 14px 40px -18px var(--pink)}
+:root[data-look="night"] #pTrend .trow .srow .pick{background:linear-gradient(90deg,var(--pink),var(--sun));color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.3)}
+
+/* ---------------------------------------------------------------------------------------------------- the home page's other tabs: Video Reaper, Clipping Farm, Shorts / Stickman / 3D Doc / Head Cast Studio, Instagram styles, More */
+/* ---- the studio tabs: Video Reaper, Clipping Farm (podcast + stream), Shorts / Stickman / 3D Doc / Head Cast Studio, Instagram styles,
+   and the More menu (navmore.js). The request-form pieces the Styles tab shares (.tabs, .claude, .cmd, .rulesbox, .sfxp, ticks, file
+   buttons) are scoped to these tabs - #pReap #pPod #pShorts #pStick #pDoc3d #pHead, plus the #sent popup / the .mvd voice dialog;
+   .rhero, .rgo, .fmt, .cs, .hs, .stype, .kref and .igb only exist in these tabs. */
+
+/* the tab heroes: the night's italic display type and the sunset -> pink gradient, like .hero h2 on the other tabs */
+:root[data-look="night"] .rhero h2{font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.01em}
+:root[data-look="night"] .rhero h2 span{background-image:linear-gradient(90deg,var(--sun),var(--pink),var(--hot));padding-inline-end:.08em}
+
+/* segmented choices (Upload | Paste a link, Podcast | Stream, Script -> AI voice | Upload my audio, chat): the open one glows pink
+   like the GTA 6 Farm's tabs instead of a white pill */
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .tabs button.on{color:#fff;border-color:rgba(255,120,200,.55);
+  background:linear-gradient(90deg,rgba(255,46,147,.35),rgba(255,138,61,.25));box-shadow:var(--glow)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .tabs button:not(.on):hover{color:var(--tx);border-color:var(--line2)}
+
+/* "Then, in the Claude console" and the "Request saved" popup (#sent): a night card with the pink edge (no cold cyan wash), the
+   command in gold like the GTA 6 Farm's; the popup gets a solid panel under the wash (the page's big title showed through it) */
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead,#sent) .claude{border-color:var(--line2);
+  background:linear-gradient(160deg,rgba(255,46,147,.10),rgba(123,44,191,.16))}
+:root[data-look="night"] #sent .claude{background-color:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead,#sent) .cmd code{color:var(--acc);font-weight:700;border-color:var(--line2)}
+
+/* the send buttons (Reap this style, Train my style, Reap my podcast / stream, Make my short, Send to Claude, Edit my head cast):
+   the night's pink -> sunset action, like .primary (was red -> pink -> lavender) */
+:root[data-look="night"] .rgo{background:linear-gradient(90deg,var(--pink),var(--sun));color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.35)}
+:root[data-look="night"] .rgo:disabled{background:linear-gradient(90deg,var(--pink),var(--hot));box-shadow:none}   /* dimmed (opacity .3): pink, not muddy brown */
+:root[data-look="night"] .rgo:not(:disabled):hover{filter:brightness(1.08)}
+
+/* picked cards (formats, clip styles, looks, the kind of stream): the pink glow instead of the classic red ring */
+:root[data-look="night"] :is(.fmt,.cs,.hs):hover,:root[data-look="night"] .stype button:hover{border-color:rgba(255,120,200,.6)}
+:root[data-look="night"] :is(.fmt,.cs,.hs).on,:root[data-look="night"] .stype button.on{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,46,147,.22),var(--glow)}
+:root[data-look="night"] :is(.fmt,.cs,.hs).on:after{background:var(--pink);box-shadow:var(--glow)}
+:root[data-look="night"] .cs i{white-space:nowrap}                         /* the YOUR STYLE badge in one piece */
+
+/* Your rules + Sound effects: night accents (gold = your rules, pink = the sound choice) instead of lime and cyan */
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .rulesbox{border-inline-start-color:var(--acc)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .rulesbox .rchips button:hover{border-color:var(--acc)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .rulesbox .rchips button.on{border-color:var(--acc);color:var(--acc)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .sfxp{border-inline-start-color:var(--pink)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .sfxp .sfxo button:hover{border-color:var(--line2)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .sfxp .sfxo button.on{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,46,147,.2),var(--glow)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) .sfxp .sfxo button b em{background:var(--acc);color:#1a0630}
+
+/* ticks and sliders in the night's pink (the Length tick was system blue, the others the classic #ff4f6a), the file button like a .ghost */
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead) :is(input[type=range],input[type=checkbox],input[type=radio]){accent-color:var(--pink)}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead,.mvd) input[type=file]::file-selector-button{font:inherit;font-weight:700;
+  color:var(--tx);background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:5px 12px;margin-inline-end:10px;cursor:pointer}
+:root[data-look="night"] :is(#pReap,#pPod,#pShorts,#pStick,#pDoc3d,#pHead,.mvd) input[type=file]::file-selector-button:hover{border-color:var(--pink)}
+
+/* Stickman looks: the "Inspired by" link in the night's lavender (it was a cold grey-teal, var(--muted) does not exist) */
+:root[data-look="night"] .kref{color:var(--mut)}
+/* Instagram styles: the card's main button (Use in Shorts Studio / Head Cast Studio) had no colour - .igc sets no --c */
+:root[data-look="night"] .igb .srow .pick{background:linear-gradient(90deg,var(--pink),var(--sun));color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.3)}
+
+/* the "+ Add my voice" dialog (myvoices.js, opened from the voice pickers of Shorts / Stickman / 3D Doc): the night's font and panel,
+   pink tabs and Save like the rest of the night, the consent box warm gold on violet (it was an olive #1a1708 box with khaki text) */
+:root[data-look="night"] .mvd .mvbox{font-family:"YtaNightB","Segoe UI",system-ui,sans-serif;border-color:rgba(255,120,200,.28);
+  box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)}
+:root[data-look="night"] .mvd .mvtabs .mvb.on{color:#fff;border-color:rgba(255,120,200,.55);background:linear-gradient(90deg,rgba(255,46,147,.35),rgba(255,138,61,.25));box-shadow:var(--glow)}
+:root[data-look="night"] .mvd .mvb.p{color:#fff;border-color:transparent;background:linear-gradient(90deg,var(--pink),var(--sun))}
+:root[data-look="night"] .mvd .mvc{background:rgba(255,210,63,.06);border-color:rgba(255,210,63,.42)}
+:root[data-look="night"] .mvd .mvc .mvsub{color:var(--nl2)}
+:root[data-look="night"] .mvd .mvfish .mvfp{border-color:var(--line2)}
+:root[data-look="night"] .mvd .mvfish ul{color:var(--nl2)}
+:root[data-look="night"] .mvd .mvlog{color:var(--nl1)}
+
+/* the More button: lit like an open tab while one of its tools is open (its own rule kept the dark pill, only the glow showed);
+   its menu in the night panel (like the language panel), the open tool glowing pink instead of a gold edge */
+:root[data-look="night"] #tMore.on{color:#fff;border-color:var(--pink);background:linear-gradient(90deg,rgba(255,46,147,.25),rgba(255,138,61,.2));box-shadow:var(--glow)}
+:root[data-look="night"] #tMore[aria-expanded=true]:not(.on){border-color:var(--line2)}
+:root[data-look="night"] #tMore:focus-visible,:root[data-look="night"] #navMoreMenu>[data-f]:focus-visible{outline-color:var(--acc)}
+:root[data-look="night"] #navMoreMenu{border-color:rgba(255,120,200,.28);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)}
+:root[data-look="night"] #navMoreMenu>[data-f]:hover{border-color:var(--line2)}
+:root[data-look="night"] #navMoreMenu>[data-f].on{border-color:var(--pink);background:linear-gradient(90deg,rgba(255,46,147,.22),rgba(255,138,61,.14));box-shadow:var(--glow)}
+
+/* ---------------------------------------------------------------------------------------------------- My videos + the overlays every page shows (Tabs, bell, bug report, ask boxes, What's new, copy boxes, sound / AI b-roll / thumbnail widgets, bars) */
+/* ---- Area 3: My videos + the overlays (tabs panel, bell, bug report, ask / say, copy box, What's new, restart bar,
+   sound-effects + AI b-roll choices, thumbnails) in the night's colours ---- */
+
+/* progress bars (My videos, Video Reaper, style training lists): the GTA 6 Farm's pink -> sunset -> gold on a soft track
+   (was gold -> pink -> teal, grey in the middle, on a near-black track) */
+:root[data-look="night"] .pbar{background:rgba(255,255,255,.08)}
+:root[data-look="night"] .pbar i{background-image:linear-gradient(90deg,var(--pink),var(--sun),var(--acc));background-size:100% 100%;animation:none}
+/* status chips: tinted like the GTA 6 Farm's (was a near-black pill); the colours keep their meaning */
+:root[data-look="night"] .pill{background:rgba(var(--mut-rgb),.1);border-color:rgba(var(--mut-rgb),.28)}
+:root[data-look="night"] .pill.running{background:rgba(124,196,255,.12);border-color:rgba(124,196,255,.34)}
+:root[data-look="night"] .pill.waiting{background:rgba(255,210,63,.12);border-color:rgba(255,210,63,.36)}
+:root[data-look="night"] .pill.done{background:rgba(59,227,155,.12);border-color:rgba(59,227,155,.34)}
+:root[data-look="night"] :is(.pill.error,.pill.cancelled,.pill.interrupted){background:rgba(255,107,122,.12);border-color:rgba(255,107,122,.38)}
+/* "Claude makes the video" / "waiting for Claude" boxes: the pink / violet wash of the GTA 6 Farm (was a cold cyan wash), the command in
+   gold like its command lines; in the "Request saved" window the box gets a solid night base (the page showed through it) */
+:root[data-look="night"] .claude{border-color:var(--line2);background:linear-gradient(160deg,rgba(255,46,147,.1),rgba(123,44,191,.14))}
+:root[data-look="night"] #sent .claude{background:linear-gradient(160deg,rgba(255,46,147,.1),rgba(123,44,191,.14)),var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)}
+:root[data-look="night"] .cmd code{color:var(--acc);font-weight:700}
+:root[data-look="night"] .claude code#folder{color:var(--acc)!important}   /* the folder path next to it (an inline lime colour) */
+
+/* My videos: the picked video glows pink (was a gold border); a quiet pink edge on hover */
+:root[data-look="night"] #pVids .job:hover{border-color:var(--line2)}
+:root[data-look="night"] #pVids .job.sel{border-color:var(--pink);box-shadow:var(--glow)}
+/* the step being worked on: a pink edge + glow and a sunset dot (was a cold blue-grey edge) */
+:root[data-look="night"] #pVids .st.running{border-color:rgba(255,120,200,.5);box-shadow:0 0 16px rgba(255,46,147,.2)}
+:root[data-look="night"] #pVids .st.running .ic{background:linear-gradient(135deg,var(--pink),var(--sun));color:#fff}
+/* a step not started yet: a soft ring on the track's colour (was a near-black hole) */
+:root[data-look="night"] #pVids .st.pending .ic{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line)}
+/* the big percentage in the night's display type */
+:root[data-look="night"] #pVids .big{font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;letter-spacing:-.01em;
+  background-image:linear-gradient(90deg,var(--acc),var(--sun),var(--pink));padding-inline-end:.08em}
+/* the log in lavender (was a cold blue-grey) */
+:root[data-look="night"] #pVids pre{color:var(--nl1)}
+/* an error / a warning note keeps its colour and gets a tinted edge so it stands out on violet */
+:root[data-look="night"] #pVids .note[style*="#ffb3b3"]{border-color:rgba(255,107,122,.45);background:rgba(255,107,122,.08)}
+:root[data-look="night"] #pVids .note[style*="#ffd27a"]{border-color:rgba(255,210,63,.4);background:rgba(255,210,63,.07)}
+/* (2026-12-02) the same edge for a warning note coloured with the accent token (a video's download-lane line - lanesNote) */
+:root[data-look="night"] #pVids .note[style*="color:var(--acc,#ffd23f)"]{border-color:rgba(255,210,63,.4);background:rgba(255,210,63,.07)}
+/* nothing yet: the GTA 6 Farm's dashed invite card */
+:root[data-look="night"] #pVids #detail>.card.empty{border:1px dashed var(--line2);background:linear-gradient(160deg,rgba(255,46,147,.08),rgba(123,44,191,.12))}
+
+/* thumbnails (thumbs.js) + AI images (aibroll.js): the main button in pink -> sunset, drop zones dashed pink like the GTA 6 Farm's */
+:root[data-look="night"] .thx-b.thx-go{background:linear-gradient(90deg,var(--pink),var(--sun));border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,46,147,.3)}
+:root[data-look="night"] :is(.thx-drop,.aix-drop){border-color:rgba(255,120,200,.35)}
+:root[data-look="night"] :is(.thx-drop,.aix-drop).over{border-color:var(--pink);background:rgba(255,46,147,.08)}
+:root[data-look="night"] :is(.thx-b,.aix-b):not(.thx-go):hover{border-color:var(--pink)}
+/* a shot still waiting for its AI picture: the GTA 6 Farm's violet -> pink placeholder, softened (was a near-black box) */
+:root[data-look="night"] .aix-pic{background:linear-gradient(135deg,rgba(123,44,191,.32),rgba(255,46,147,.14));box-shadow:inset 0 0 0 1px var(--line)}
+
+/* sound effects (sfxpick.js) + AI images (aibroll.js) choices: the picked option glows pink like the GTA 6 Farm's (was a teal edge + blue ring) */
+:root[data-look="night"] :is(.sfxp .sfxo,.aibp .aibo) button.on{border-color:var(--pink);box-shadow:var(--glow)}
+:root[data-look="night"] :is(.sfxp .sfxo,.aibp .aibo) button:not(.on):hover{border-color:var(--line2)}
+
+/* every window on top of a page: the night panel with a soft pink edge (like the language panel) */
+:root[data-look="night"] :is(#tabsPanel,#apBellP,#bugM .bq-pn,.askbox,#wnBox){background:var(--panel);border-color:rgba(255,120,200,.28);
+  box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)}
+:root[data-look="night"] #copybox>div{border-color:rgba(255,120,200,.28)!important;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,46,147,.08)!important}
+:root[data-look="night"] :is(#bugM,.askbg,#wnBg){background:rgba(8,3,15,.72)}
+/* main buttons in the pink -> sunset gradient (were blue / gold / flat red); a red "delete" button stays red */
+:root[data-look="night"] :is(.askbtns button.askok:not(.askdanger),#wnBox button,#bugM .bq-row button.bq-go,#langPanel .row button.go,#langTip .row button.go){
+  background:linear-gradient(90deg,var(--pink),var(--sun));border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(255,46,147,.35)}
+:root[data-look="night"] :is(.askbtns button.askok,#wnBox button,#bugM .bq-row button.bq-go):not(:disabled):hover{filter:brightness(1.08)}
+/* the quiet buttons: see-through with a pink edge, like .ghost */
+:root[data-look="night"] :is(.askbtns button.askno,#bugM .bq-row button.bq-see,#tabsPanel button,#langPanel .row button:not(.go),#langTip .row button:not(.go)){
+  background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--tx)}
+:root[data-look="night"] :is(.askbtns button.askno,#bugM .bq-row button.bq-see,#tabsPanel button):hover{border-color:var(--pink)}
+/* checkboxes in pink (were the browser's blue) */
+:root[data-look="night"] :is(#tabsPanel,#bugM) input[type=checkbox]{accent-color:var(--pink)}
+/* the night's body type (Inter) in the windows that hard-code Segoe UI / system-ui, like the rest of the page (Arabic keeps its own
+   font; the monospace boxes stay) */
+:root[data-look="night"]:not([lang="ar"]) :is(#tabsPanel,#apBellP,#apTrk,#bugM .bq-pn,.askbox,#wnBox,#suBar,#ugBar,#langPanel,#langTip,#langBar,#langBtn,.thx-b,.aix-b){
+  font-family:"YtaNightB","Segoe UI",system-ui,sans-serif}
+:root[data-look="night"]:not([lang="ar"]) :is(#bugM select,#bugM textarea,#bugM input,#bugM .bq-row button,#bugM .bq-st,.askbtns button,#apBellP .x){font-family:inherit}
+:root[data-look="night"]:not([lang="ar"]) #copybox>div{font-family:"YtaNightB","Segoe UI",system-ui,sans-serif!important}
+
+/* What's new: the night's display type, "new" in the sunset gradient */
+:root[data-look="night"]:not([lang="ar"]) #wnBox h2{font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.01em}
+:root[data-look="night"] #wnBox h2 span{background-image:linear-gradient(90deg,var(--sun),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.1em}
+
+/* the bell's list: unread items glow pink (were brown), Papa Tahibou TALL's reminder in a gold-edged night card (was olive), chips tinted */
+:root[data-look="night"] #apBellP a.it.new{border-color:rgba(255,120,200,.35);background:rgba(255,46,147,.07)}
+:root[data-look="night"] #apBellP a.it:hover{background:rgba(255,46,147,.1);border-color:var(--line2)}
+:root[data-look="night"] #apBellP .nt{background:var(--panel2);border-color:var(--line)}
+:root[data-look="night"] #apBellP .nt.new{border-color:rgba(255,210,63,.42);background:linear-gradient(160deg,rgba(255,210,63,.09),rgba(255,138,61,.05)),var(--panel2)}
+:root[data-look="night"] #apBellP .x{background:rgba(59,227,155,.14);color:var(--ok)}
+:root[data-look="night"] #apBellP :is(.x.y,.nt .x){background:rgba(255,210,63,.14);color:var(--acc)}
+:root[data-look="night"] :is(#apBell,#bugBtn,#apTrk):hover{border-color:var(--line2)}
+
+/* the bug report: darker fields with a pink edge (like the GTA 6 Farm's), the file button in the night, tinted status chips */
+:root[data-look="night"] #bugM :is(select,textarea,input[type=text],pre){background:var(--nd0);border-color:rgba(255,120,200,.22)}
+:root[data-look="night"] #bugM input[type=file]::file-selector-button{background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line2);border-radius:8px;
+  padding:5px 11px;margin-inline-end:10px;font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer}
+:root[data-look="night"] #bugM .bq-it{border-color:var(--line);background:rgba(255,255,255,.02)}
+:root[data-look="night"] #bugM .bq-st{background:rgba(45,224,208,.14);color:var(--cyan)}
+:root[data-look="night"] #bugM .bq-st.bq-s-fixed{background:rgba(59,227,155,.14);color:var(--ok)}
+:root[data-look="night"] #bugM .bq-st.bq-s-need-info{background:rgba(255,210,63,.14);color:var(--acc)}
+:root[data-look="night"] #bugM .bq-st.bq-s-waiting{background:rgba(var(--mut-rgb),.14);color:var(--nl3)}
+
+/* the update bar (restart.js) and the "language changed in another tab" bar (i18n.js): a violet -> pink -> sunset band (was a flat
+   olive strip); the button stays gold - it is a notice */
+:root[data-look="night"] #suBar{background:linear-gradient(90deg,rgba(123,44,191,.35),rgba(255,46,147,.22) 55%,rgba(255,138,61,.22)),var(--bg);
+  border-bottom-color:rgba(255,138,61,.45);color:var(--tx)}
+:root[data-look="night"] #suX{color:var(--nl3)}
+:root[data-look="night"] #langBar{background:linear-gradient(90deg,rgba(123,44,191,.35),rgba(255,46,147,.22) 55%,rgba(255,138,61,.22)),var(--panel);
+  border-color:rgba(255,138,61,.45);color:var(--tx)}
+:root[data-look="night"] #langBar button.x{color:var(--nl3)}
+
+/* ---------------------------------------------------------------------------------------------------- Ideation and its steps (Start, My feeds, Autopilot, Niche Finder, Script Reaper, My voices) + Add-ons / My voices pages */
+/* ---- Area 4: Ideation (its frame + steps), Don't know where to start, My feeds, Autopilot, Niche Finder, Script Reaper,
+   My voices (+ the "Add my voice" dialog, static/myvoices.js), Add-ons. Night only; the pages' own layout untouched. ---- */
+
+/* checkboxes + radios: the night's pink instead of the browser's blue (the voice-consent radios keep their gold); the file pickers'
+   "Choose File" as a night ghost button instead of the browser's light grey one */
+:root[data-look="night"] input:is([type=radio],[type=checkbox]){accent-color:var(--pink)}
+:root[data-look="night"] .mvopt input{accent-color:var(--acc)}
+:root[data-look="night"] input[type=file]::file-selector-button{font:inherit;font-weight:700;color:var(--tx);background:rgba(255,255,255,.06);
+  border:1px solid var(--line2);border-radius:9px;padding:5px 11px;margin-inline-end:10px;cursor:pointer}
+:root[data-look="night"] input[type=file]::file-selector-button:hover{border-color:var(--pink)}
+
+/* page titles in the night's italic display type (the step colour of the second word stays) */
+:root[data-look="night"] :is(h2[data-i18n-html="start.heading"],h2[data-i18n-html="feeds.heading"],h2[data-i18n-html^="niche."],
+  h2[data-i18n-html="scripts.title_html"],h2[data-i18n-html="voices.title_html"],h2[data-i18n-html="addons.title_html"],main>h2:has(>em.beta)){
+  font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.01em}
+/* the BETA pills (an inline light blue - ideation.html:76, autopilot.html:139) in the night's hot pink, like the NEW pills */
+:root[data-look="night"] em.beta[style]{background:var(--hot)!important;color:#fff!important}
+
+/* Ideation steps: the open step glows like a neon sign in its own colour; the numbers glow too, in the italic display type */
+:root[data-look="night"] .steps[role=tablist]>.stepw>.step[aria-selected="true"]{
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent),0 0 24px color-mix(in srgb,var(--c) 38%,transparent)}
+:root[data-look="night"] .steps[role=tablist]>.stepw>.step .n{font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;
+  box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
+/* their (i) popup (#stepInfo): the language panel's night card, the step's colour on its top edge and in its glow */
+:root[data-look="night"] #stepInfo{background:linear-gradient(180deg,#22103d,#170b2b 70%);border-color:rgba(255,120,200,.28);border-block-start-color:var(--c);
+  box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 26px color-mix(in srgb,var(--c) 22%,transparent)}
+:root[data-look="night"] #stepInfo h2{font-family:"YtaNightH","Segoe UI",system-ui,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.01em}
+:root[data-look="night"][dir="rtl"] #stepInfo h2{font-style:normal}   /* (Arabic letters are never slanted) */
+
+/* windows (Niche Finder / Script Reaper, the voice dialog): the GTA 6 Farm's dialog - a deep violet fall, pink edge, blurred page */
+:root[data-look="night"] .modal:has(>#sheet),:root[data-look="night"] #dlg,:root[data-look="night"] .mvd{background:rgba(8,2,16,.74);backdrop-filter:blur(4px)}
+:root[data-look="night"] :is(#sheet,#dlg .dbox,.mvbox){background:linear-gradient(180deg,#2a0d4a,#160a2a 60%);border-color:var(--line2);box-shadow:0 30px 90px rgba(0,0,0,.7)}
+:root[data-look="night"] .mvbox{font-family:"YtaNightB","Segoe UI",system-ui,sans-serif}
+:root[data-look="night"] #dlg .opt:hover{border-color:rgba(255,120,200,.55)}
+
+/* the sound-effects choice (static/sfxpick.js, also on the request forms): the picked card glows pink like every other choice */
+:root[data-look="night"] .sfxp .sfxo button.on{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,46,147,.2),var(--glow)}
+
+/* My feeds: the trending strip + the open sort pill in the night's pink (was a green terminal box), the refresh bar in the sunset */
+:root[data-look="night"] #secs .trend{background:linear-gradient(90deg,rgba(255,46,147,.11),rgba(255,138,61,.04));border-color:var(--line);border-inline-start-color:var(--pink)}
+:root[data-look="night"] #secs .trend .p{background:rgba(255,46,147,.16);color:#ffd6ec}
+:root[data-look="night"] #secs .tab.on{color:#fff;border-color:var(--pink);background:rgba(255,46,147,.22)}
+:root[data-look="night"] :is(#secs,#eng) .ibar i{background:linear-gradient(90deg,var(--pink),var(--sun),var(--acc))}
+
+/* Autopilot: setup choices (night cards, the picked one glows pink), the alert lines (a gold / red glow on violet instead of olive and
+   brown boxes), the fold pills, the picked channel chip, the action buttons, the drop zone and the charts in the night's colours */
+:root[data-look="night"] #setup :is(.modes,.opt) label{background:rgba(46,20,82,.55)}
+:root[data-look="night"] #setup .modes label:has(input:checked){border-color:var(--pink);box-shadow:var(--glow)}
+:root[data-look="night"] #setup .opt label:has(input:checked){border-color:var(--pink)}
+:root[data-look="night"] #dash .warn{background:linear-gradient(90deg,rgba(255,210,63,.13),rgba(255,138,61,.04) 60%,transparent)}
+:root[data-look="night"] #dash .warn.bad{background:linear-gradient(90deg,rgba(255,107,122,.15),rgba(255,107,122,.04) 60%,transparent)}
+:root[data-look="night"] #dash h3.fold .fb{color:#ffd0ea;border-color:var(--line2);background:rgba(255,46,147,.08)}
+:root[data-look="night"] #dash h3.fold .fb:hover{border-color:var(--pink);background:rgba(255,46,147,.18)}
+:root[data-look="night"] #dash h3.fold .fb.closed{color:#fff;border-color:transparent;background:linear-gradient(90deg,var(--pink),var(--sun))}
+:root[data-look="night"] #chstrip .chip.sel{border-color:var(--pink);background:rgba(255,46,147,.12);box-shadow:var(--glow)}
+:root[data-look="night"] #ideas .mk{color:#fff;background:linear-gradient(90deg,var(--pink),var(--sun));box-shadow:0 6px 18px rgba(255,46,147,.3)}
+:root[data-look="night"] #ideas .mkq{color:var(--tx);border-color:var(--line2)}
+:root[data-look="night"] #ideas .mkq:hover{border-color:var(--pink)}
+:root[data-look="night"] #ready a.primary{background:linear-gradient(90deg,var(--pink),var(--sun))!important;color:#fff!important}   /* (inline green) */
+:root[data-look="night"] #studiobox .drop{border-color:var(--line2);background:rgba(255,255,255,.02)}
+:root[data-look="night"] #studiobox .drop.over{border-color:var(--pink);background:rgba(255,46,147,.08)}
+:root[data-look="night"] #dash .chart line[stroke="#252b3a"]{stroke:var(--line)}
+:root[data-look="night"] #dash .chart line[stroke="#3a4256"]{stroke:var(--nd5)}
+:root[data-look="night"] #dash :is(.chart,.spark) polyline[stroke="#3ad7ff"]{stroke:var(--cyan)}
+:root[data-look="night"] #dash .chart circle[fill="#3ad7ff"]{fill:var(--cyan)}
+
+/* Niche Finder: the sub-tabs + Table / Cards in the night's pink, the saturation box a warm gold glow on violet (was olive), the check
+   chips as tints, the seed row, and the saturation card's own classic greys (its box, lines, labels and gauge) */
+:root[data-look="night"] :is(#tbFind,#tbBoard).on{color:#fff;border-color:rgba(255,120,200,.5);background:linear-gradient(180deg,rgba(255,46,147,.26),rgba(255,138,61,.08))}
+:root[data-look="night"] .seg button.on{color:#fff;background:rgba(255,46,147,.22);box-shadow:inset 0 0 0 1px rgba(255,120,200,.5)}
+:root[data-look="night"] #satBox.sat{border-color:rgba(255,210,63,.3);background:linear-gradient(180deg,rgba(255,210,63,.1),rgba(255,138,61,.03) 200px,transparent 340px),var(--panel)}
+:root[data-look="night"] #satBox input.big{border-color:rgba(255,210,63,.42)}
+:root[data-look="night"] .ck-gap{background:rgba(59,227,155,.1);border-color:rgba(59,227,155,.38)}
+:root[data-look="night"] .ck-flag{background:rgba(255,107,122,.1);border-color:rgba(255,107,122,.4)}
+:root[data-look="night"] #tbody tr.ref td{background:rgba(255,210,63,.07)}
+:root[data-look="night"] #cards .card.ref{border-color:rgba(255,210,63,.42)}
+:root[data-look="night"] #results svg line[stroke="#8f99ad"]{stroke:var(--nl0)}
+:root[data-look="night"] .satc{--line2:var(--line);--mut2:var(--mut);--p3:var(--nd1)}
+:root[data-look="night"] .satc :is(.p-UNPROVEN,.p-NO,.p-INCOMPLETE){background:var(--panel2);color:var(--tx)}
+:root[data-look="night"] .satc .s-info{background:var(--panel2)}
+:root[data-look="night"] .satc .s-gap{background:rgba(45,224,208,.14);color:var(--cyan)}
+:root[data-look="night"] .satc .ban{border-color:rgba(255,210,63,.38)}
+:root[data-look="night"] .satc .gauge path[stroke="#252b3a"]{stroke:var(--nd3)}
+:root[data-look="night"] .satc .gauge text[fill="#f2f4f9"]{fill:var(--tx)}
+:root[data-look="night"] .satc .gauge text[fill="#8f99ad"]{fill:var(--mut)}
+
+/* My voices: the one big button + the setup bar in the pink -> sunset gradient (was cyan -> gold), the header links as night ghosts */
+:root[data-look="night"] #add.addbig{color:#fff;background:linear-gradient(90deg,var(--pink),var(--sun));box-shadow:0 10px 30px rgba(255,46,147,.35)}
+:root[data-look="night"] #eng details.log pre{color:var(--nl1)}
+:root[data-look="night"] body>header .hbtn{background:rgba(255,255,255,.04);border-color:var(--line2)}
+:root[data-look="night"] body>header .hbtn:hover{border-color:var(--pink)}
+
+/* the "Add my voice" dialog (static/myvoices.js - also behind every voice picker): the main button, the open tab, the consent box
+   (gold on violet, not olive), the Fish panel (was blue) and the log / list greys */
+:root[data-look="night"] .mvb.p{color:#fff;border-color:transparent;background:linear-gradient(90deg,var(--pink),var(--sun));box-shadow:0 8px 24px rgba(255,46,147,.35)}
+:root[data-look="night"] .mvtabs .mvb.on{color:#fff;border-color:rgba(255,120,200,.5);background:linear-gradient(90deg,rgba(255,46,147,.35),rgba(255,138,61,.25))}
+:root[data-look="night"] .mvc{border-color:rgba(255,210,63,.4);background:linear-gradient(180deg,rgba(255,210,63,.08),rgba(255,210,63,.02))}
+:root[data-look="night"] .mvc .mvsub{color:var(--nl2)}
+:root[data-look="night"] .mvbar i{background:linear-gradient(90deg,var(--pink),var(--sun),var(--acc))}
+:root[data-look="night"] .mvlog{color:var(--nl1)}
+:root[data-look="night"] .mvfish .mvfp{border-color:var(--line2)}
+:root[data-look="night"] .mvfish ul{color:var(--nl2)}
+
+/* Add-ons: the open tab like the GTA 6 Farm's filter pills; an add-on without a preview gets the night's violet -> pink card */
+:root[data-look="night"] :is(#tM,#tS).on{color:#fff;border-color:var(--pink);background:rgba(255,46,147,.22)}
+:root[data-look="night"] #market .card .ph{background:linear-gradient(135deg,rgba(123,44,191,.6),rgba(255,46,147,.35))}

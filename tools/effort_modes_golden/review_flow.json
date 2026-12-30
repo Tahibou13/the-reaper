@@ -1,0 +1,323 @@
+{
+ "assembly_look2": {
+  "batches": {
+   "b1": [
+    2,
+    4,
+    6,
+    7,
+    8,
+    10
+   ]
+  },
+  "state": "look2"
+ },
+ "look2_ids": [
+  2,
+  8,
+  4,
+  6,
+  7,
+  10
+ ],
+ "look2_line": "2nd and last look at the new clips: python -m studio.review split zz_full 2,8,4,6,7,10",
+ "look2_split": {
+  "b1": [
+   2,
+   4,
+   6,
+   7,
+   8,
+   10
+  ]
+ },
+ "marks": {
+  "10": "new",
+  "11": "card",
+  "2": "new",
+  "3": "kept",
+  "4": "new",
+  "5": "unchanged",
+  "6": "new",
+  "7": "new",
+  "8": "new"
+ },
+ "merge_print": "[review] 10 shots reviewed, 10 to fix (3 hard, 7 soft) 2 HARD a presenter talking to the camera -> the Iowa at sea [redo] 8 HARD another ship: the USS Missouri -> the USS Iowa [redo] 11 HARD no footage -> the USS Iowa, line 11 [redo] 3 SOFT the Iowa at sea, not its 16-inch guns firing -> the Iowa's 16-inch guns firing [redo] 4 SOFT a generic warship, not the Iowa -> the USS Iowa [redo] 5 SOFT the ",
+ "misses": [
+  {
+   "batch": "b1",
+   "fix": "the Iowa at sea",
+   "id": 2,
+   "ok": false,
+   "problem": "a presenter talking to the camera",
+   "queries": [
+    "USS Iowa at sea"
+   ],
+   "route": "redo",
+   "severity": "hard"
+  },
+  {
+   "batch": "b1",
+   "fix": "the USS Iowa",
+   "id": 8,
+   "ok": false,
+   "problem": "another ship: the USS Missouri",
+   "queries": [
+    "USS Iowa BB-61"
+   ],
+   "route": "redo",
+   "severity": "hard"
+  },
+  {
+   "batch": "",
+   "fix": "the USS Iowa, line 11",
+   "id": 11,
+   "ok": false,
+   "problem": "no footage",
+   "queries": [],
+   "route": "redo",
+   "severity": "hard"
+  },
+  {
+   "batch": "b1",
+   "fix": "the Iowa's 16-inch guns firing",
+   "id": 3,
+   "ok": false,
+   "problem": "the Iowa at sea, not its 16-inch guns firing",
+   "queries": [
+    "USS Iowa 16 inch guns firing"
+   ],
+   "route": "redo",
+   "severity": "soft"
+  },
+  {
+   "batch": "b1",
+   "fix": "the USS Iowa",
+   "id": 4,
+   "ok": false,
+   "problem": "a generic warship, not the Iowa",
+   "queries": [
+    "USS Iowa battleship"
+   ],
+   "route": "redo",
+   "severity": "soft"
+  },
+  {
+   "batch": "b1",
+   "fix": "the Iowa's bow",
+   "id": 5,
+   "ok": false,
+   "problem": "the Iowa, but the line names its bow",
+   "queries": [
+    "USS Iowa bow"
+   ],
+   "route": "redo",
+   "severity": "soft"
+  },
+  {
+   "batch": "b1",
+   "fix": "a clean shot of the Iowa",
+   "id": 6,
+   "ok": false,
+   "problem": "the Iowa with a channel logo in the corner",
+   "queries": [
+    "USS Iowa battleship clean"
+   ],
+   "route": "redo",
+   "severity": "soft"
+  },
+  {
+   "batch": "b1",
+   "fix": "the USS Iowa",
+   "id": 7,
+   "ok": false,
+   "problem": "a similar battleship, not the Iowa",
+   "queries": [
+    "USS Iowa hull number 61"
+   ],
+   "route": "redo",
+   "severity": "soft"
+  },
+  {
+   "batch": "b1",
+   "fix": "the Iowa's engine room",
+   "id": 10,
+   "ok": false,
+   "problem": "the Iowa's deck, the line names its engine room",
+   "queries": [
+    "USS Iowa engine room"
+   ],
+   "route": "redo",
+   "severity": "soft"
+  },
+  {
+   "batch": "b1",
+   "fix": "the Iowa firing",
+   "id": 12,
+   "ok": false,
+   "problem": "the Iowa film, not the moment the line names",
+   "queries": [
+    "USS Iowa firing"
+   ],
+   "route": "rushes",
+   "severity": "soft"
+  }
+ ],
+ "redo_plan": {
+  "10": {
+   "avoid": [
+    "vid10"
+   ],
+   "miss": "soft",
+   "queries": [
+    "USS Iowa engine room",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "11": {
+   "avoid": null,
+   "miss": "hard",
+   "queries": [
+    "the USS Iowa line 11"
+   ]
+  },
+  "2": {
+   "avoid": [
+    "vid02"
+   ],
+   "miss": "hard",
+   "queries": [
+    "USS Iowa at sea",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "3": {
+   "avoid": [
+    "vid03"
+   ],
+   "miss": "soft",
+   "queries": [
+    "USS Iowa 16 inch guns firing",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "4": {
+   "avoid": [
+    "vid04"
+   ],
+   "miss": "soft",
+   "queries": [
+    "USS Iowa battleship",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "5": {
+   "avoid": [
+    "vid05"
+   ],
+   "miss": "soft",
+   "queries": [
+    "USS Iowa bow",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "6": {
+   "avoid": [
+    "vid06"
+   ],
+   "miss": "soft",
+   "queries": [
+    "USS Iowa battleship clean",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "7": {
+   "avoid": [
+    "vid07"
+   ],
+   "miss": "soft",
+   "queries": [
+    "USS Iowa hull number 61",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  },
+  "8": {
+   "avoid": [
+    "vid08"
+   ],
+   "miss": "hard",
+   "queries": [
+    "USS Iowa BB-61",
+    "USS Iowa battleship b-roll",
+    "Iowa class battleship at sea drone footage",
+    "battleship 16 inch guns stock footage 4k",
+    "USS Iowa battleship stock footage 4k",
+    "Iowa class battleship at sea stock footage 4k"
+   ]
+  }
+ },
+ "redo_targets": [
+  2,
+  8,
+  11,
+  3,
+  4,
+  5,
+  6,
+  7,
+  10
+ ],
+ "redone": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  10,
+  11
+ ],
+ "split": {
+  "b1": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   12
+  ]
+ }
+}

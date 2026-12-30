@@ -1,0 +1,313 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title>Script Reaper · Auto B-Roll Studio</title>
+<script>
+/* embed mode (?embed=1, or shown inside the Ideation tab /ideation): no page header - the Ideation tab shows the studio header */
+const EMBED=(()=>{try{if(new URLSearchParams(location.search).get("embed")==="1")return true;
+  return window.parent!==window&&window.parent.location.pathname==="/ideation";}catch(e){return false;}})();
+if(EMBED)document.documentElement.classList.add("embed");
+function goTop(u){(EMBED?window.parent:window).location.href=u}   /* studio pages open in the whole window, not in the Ideation frame */
+try{if(EMBED&&window.parent.location.pathname==="/nicheapp")goTop=u=>{window.open(u,"_blank","noopener")}}catch(e){}   /* inside the Niche window (/nicheapp): a studio page opens in a new tab - the window keeps its step */
+</script>
+<style>
+  .embed body>header{display:none} .embed main{padding-top:18px}
+  .embed .grid{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+  @media(max-width:640px){.embed main{padding:14px 16px 60px}.embed .writer{flex-wrap:wrap}.embed #wtext{flex:1 1 220px;min-width:0}.embed .writer .wbtns{flex-wrap:wrap;flex-shrink:1;min-width:0;margin-inline-start:0}.embed .req{flex-wrap:wrap}}
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+  a{color:var(--cyan)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+  .primary{background:var(--acc);color:#1b1400}.primary:disabled{opacity:.35;cursor:default}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .logo{width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px} header nav{margin-inline-start:auto}
+  main{max-width:1240px;margin:0 auto;padding:26px 28px 80px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--acc)} h3{margin:0 0 10px;font-size:18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input,select,textarea{font:inherit;color:var(--tx);background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  input.grow{flex:1;min-width:260px} textarea{width:100%;min-height:420px;font:14px/1.6 Consolas,monospace}
+  .writer{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;border:1px dashed var(--line);background:var(--nd1,#0c0f17)}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--mut)} .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+  .card h4{margin:0;font-size:19px} .card p{margin:0}
+  .beats{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:4px 0}
+  .beats i{display:block;height:100%} .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--nd1,#0b0d13);border:1px solid var(--line);cursor:pointer}
+  .chip:hover{border-color:var(--acc)}
+  .reqs{display:flex;flex-direction:column;gap:6px}
+  .req{display:flex;gap:10px;align-items:center;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--nd1,#0b0d13);border:1px solid var(--line)}
+  .req b{min-width:80px;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+  .st-waiting{color:var(--acc)} .st-running{color:var(--run)} .st-done{color:var(--ok)} .st-error{color:var(--err)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .sheet{width:min(1100px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .sheet .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  pre.md{white-space:pre-wrap;font:14px/1.6 "Segoe UI",system-ui;background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:14px;max-height:340px;overflow:auto}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;z-index:60}
+  /* the phrase to type in the other tab: blinking red so members know they must go there */
+  .gotab{color:#ff3b30;animation:gotab 1s steps(1) infinite;text-shadow:0 0 8px rgba(255,59,48,.6)}
+  @keyframes gotab{50%{color:#7a1a14;text-shadow:none}}
+  @media (prefers-reduced-motion:reduce){.gotab{animation:none}}
+  .imp{display:inline-block;margin-inline-end:8px;padding:2px 7px;border-radius:4px;background:#ff3b30;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;animation:impb 1s steps(1) infinite}
+  @keyframes impb{50%{background:#7a1a14}}
+  @media (prefers-reduced-motion:reduce){.imp{animation:none}}
+  .writer .wbtns{margin-inline-start:auto;display:flex;gap:8px;flex-shrink:0}
+  #dlg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px}
+  #dlg .dbox{width:min(620px,100%);max-height:88vh;overflow:auto;background:var(--panel,#10131b);border:1px solid var(--nd4,#2b3245);border-radius:18px;padding:22px}
+  #dlg .opt{display:block;padding:10px 12px;margin:6px 0;border:1px solid var(--nd4,#2b3245);border-radius:12px;cursor:pointer}
+  #dlg .opt:hover{border-color:#4a5578} #dlg select{margin-top:6px}
+  h3.fold{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}h3.fold .arr{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border:1px solid var(--line);border-radius:8px;font-size:14px}h3.fold:hover .arr{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><div><h1>Script Reaper</h1><div class="sub" data-i18n="scripts.sub">One link → a script format → scripts that sound like the niche</div></div>
+  <nav><button class="ghost" onclick='document.querySelector("h3[data-f=vq]").scrollIntoView({behavior:"smooth"})'><span data-i18n="scripts.vq.nav">My video queue</span> <span id="vqn"></span></button><button class="ghost" onclick="location.href='/'" data-i18n="nav.back_home">← HOME</button></nav></header>
+<main>
+  <h2 data-i18n-html="scripts.title_html">Reap a <span>script format</span></h2>
+  <p class="muted" data-i18n="scripts.lead">Paste any YouTube video. Claude studies its script - hook, structure, pacing, voice - names the format, shows how future
+    scripts in that niche will sound and which other formats to explore. Then ask for new scripts, beat a competitor's new video,
+    tweak, translate, make the voice-over and send it to the editor. Your own audio upload still works on HOME.</p>
+
+  <div class="panel"><h3 data-i18n="scripts.cat.title">1 · Catalogue a format from one video</h3>
+    <div class="row"><input class="grow" id="url" data-focus="script-topic" placeholder="https://youtu.be/... (a video whose script works)" data-i18n-placeholder="scripts.cat.url_ph" />
+      <input id="niche" placeholder="Your niche (optional)" data-i18n-placeholder="scripts.ph.niche" style="width:220px" />
+      <select id="chan" title="Also study more videos from the same channel" data-i18n-title="scripts.cat.chan_title"><option value="0" data-i18n="scripts.cat.chan_0">This video only</option>
+        <option value="3" data-i18n="scripts.cat.chan_3">+ 3 top channel videos</option><option value="5" selected data-i18n="scripts.cat.chan_5">+ 5 top channel videos</option><option value="8" data-i18n="scripts.cat.chan_8">+ 8 top channel videos</option></select>
+      <button class="primary" onclick="newCatalog()" data-focus="script-send" data-i18n="scripts.cat.go">Reap the format</button></div>
+    <input id="cnotes" placeholder="Notes (optional): what you like about it, your channel, your language…" data-i18n-placeholder="scripts.cat.notes_ph" style="width:100%;margin-top:10px" /></div>
+
+  <div class="writer" style="margin-top:14px" id="writer"><i class="dot" id="wdot"></i><div id="wtext" class="small"><span data-i18n="scripts.writer.checking">Checking the writer…</span></div>
+    <div class="wbtns"><button class="primary small" id="wcopy" onclick="copyAsk(this)" data-i18n="scripts.writer.copy">Copy the message</button><button class="ghost small" onclick="checkAuto()" data-i18n="scripts.writer.check">Check again</button></div></div>
+
+  <div class="panel"><h3 data-i18n="scripts.req.title">In progress</h3><div class="reqs" id="reqs"><span class="muted small" data-i18n="scripts.req.nothing_yet">Nothing yet.</span></div></div>
+
+  <h3 class="fold" data-f="cats" style="margin-top:28px" onclick="fold('cats')"><span class="arr">&#9662;</span> <span data-i18n="scripts.formats.title">Your formats</span> <span class="fcnt muted small"></span></h3><div class="grid" id="cats"><span class="muted" data-i18n="scripts.formats.none">No format yet - reap one above.</span></div>
+  <h3 class="fold" data-f="scrs" style="margin-top:28px" onclick="fold('scrs')"><span class="arr">&#9662;</span> <span data-i18n="scripts.list.title">Your scripts</span> <span class="fcnt muted small"></span></h3><div class="grid" id="scrs"><span class="muted" data-i18n="scripts.list.none">No script yet.</span></div>
+  <h3 class="fold" data-f="vq" style="margin-top:28px" onclick="fold('vq')"><span class="arr">&#9662;</span> <span data-i18n="scripts.vq.title">Your video queue</span> <span class="fcnt muted small"></span></h3>
+  <div id="vq"><div class="reqs" id="vqList"><span class="muted small" data-i18n="scripts.vq.none">No video yet - open a script and press Send to the editor.</span></div>
+   <p class="small muted" style="margin-top:8px"><span data-i18n-html="scripts.vq.note">Videos marked <b>waiting</b> start when you say <b>make my video</b> in your Claude editing tab. Full progress and the finished videos:</span> <a href="/#vids" class="totop" style="color:var(--acc)" data-i18n="nav.my_videos">My videos</a>.</p></div>
+</main>
+
+<div id="dlg" hidden></div>
+<div class="modal" id="modal" hidden onclick="if(event.target===this)closeM()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/ask.js"></script>   <!-- ask() / say(): the "are you sure?" and message boxes My voices uses (the page's own form box is dlgAsk) -->
+<script src="/static/myvoices.js"></script>
+<script src="/static/sfxpick.js"></script>
+<script src="/static/copytext.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
+  js=v=>esc(JSON.stringify(v??""));   /* a value inside an onclick='...': a JS literal, escaped for the attribute (niche.html's js) */
+let DATA={catalogs:[],scripts:[],requests:[]}, STYLES=[];
+const COLORS=["#ffd23f","#ff4f9a","#3ad7ff","#b6ff3a","#ff8a3d","#9b7bff","#2ee59d","#ff6b6b","#5ab8ff"];
+/* the server's codes -> words in the member's language (an unknown code is shown as it is) */
+const rStatus=s=>I18N.has(`scripts.req.status.${s}`)?t(`scripts.req.status.${s}`):String(s??"");      // waiting / running / done / error
+const kindKey=k=>String(k??"").toLowerCase().replace(/[^a-z0-9]+/g,"_");                                  // "a/b test" -> a_b_test
+const sKind=k=>I18N.has(`scripts.kind.${kindKey(k)}`)?t(`scripts.kind.${kindKey(k)}`):String(k??"");      // catalog / write / counter ... / a/b test
+const jStatus=s=>I18N.has(`scripts.vq.status.${s}`)?t(`scripts.vq.status.${s}`,{cmd:t("scripts.cmd.make_video")}):String(s??"");
+const pctTxt=v=>v!=null&&v!==""&&isFinite(+v)?I18N.pct(+v/100,1):esc(v)+"%";                             // 12 -> "12%", in the member's language
+function toast(msg,ms){const e=$("toast");e.textContent=msg;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
+async function api(u,o){const r=await fetch(u,o?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}:{});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error){toast(j.error||t("scripts.toast.wrong"));throw j}return j}
+async function req(kind,args){const r=await api("/api/scripts/request",{kind,...args});toast(r.detail||t("scripts.toast.saved"));load()}
+function writer(){const on=DATA.auto;$("wdot").className="dot"+(on?" on":"");
+  $("wtext").innerHTML=on?th("scripts.writer.auto")
+   :`<span class="imp">${th("scripts.writer.important")}</span>`+th("scripts.writer.manual",{tab:I18N.raw(`<b class="gotab">${th("scripts.writer.go_tab")}</b>`),
+     cmd:I18N.raw(`<b class="gotab">${th("scripts.cmd.process")}</b>`)})}
+function askText(){return t("scripts.cmd.process")+(DATA.root?" - "+t("scripts.ask.folder",{root:DATA.root}):"")}
+function copyAsk(btn){return copyText(askText(),{btn,title:t("scripts.writer.copy_title"),done:()=>toast(t("scripts.toast.copied"))})}
+async function checkAuto(){$("wtext").textContent=t("scripts.writer.checking_short");const r=await api("/api/scripts/auto-check",{});DATA.auto=r.auto;writer()}
+async function newCatalog(){const url=$("url").value.trim();if(!url)return toast(t("scripts.toast.paste_yt"));
+  await req("catalog",{url,niche:$("niche").value,notes:$("cnotes").value,channel:$("chan").value});$("url").value=""}
+async function cancelReq(rid){const r=await fetch(`/api/scripts/request/${rid}/cancel`,{method:"POST"});const j=await r.json().catch(()=>({}));
+  toast(r.ok?t("scripts.toast.cancelled"):(j.error||t("scripts.toast.cancel_failed")));load()}
+/* Remove one of your own formats (an add-on format is removed on the Add-ons page): the "are you sure" box first. The server moves it
+   aside (script_lab/removed/catalogs/ - Claude can bring it back), so the scripts already written with it keep working */
+async function removeCat(cid){const c=DATA.catalogs.find(x=>x.id===cid)||{};let u={};
+  try{u=await (await fetch(`/api/scripts/catalog/${encodeURIComponent(cid)}/usage`)).json()}catch(e){}
+  if((u.busy||[]).length)return toast(t("scripts.cat.remove_busy"));
+  dlgAsk(th("scripts.cat.remove_title"),`<p>${th("scripts.cat.remove_text",{name:c.name||cid})}</p>`+
+   ((u.autopilot||[]).length?`<p class="small">${th("scripts.cat.remove_autopilot",{channel:I18N.list(u.autopilot)})}</p>`:""),
+   th("scripts.cat.remove_ok"),()=>{doRemoveCat(cid)})}
+async function doRemoveCat(cid){const r=await fetch(`/api/scripts/catalog/${encodeURIComponent(cid)}/remove`,{method:"POST"});
+  const j=await r.json().catch(()=>({}));toast(r.ok?t("scripts.toast.removed"):j.code==="busy"?t("scripts.cat.remove_busy"):t("scripts.toast.wrong"));load()}
+/* Remove one of your scripts (a copy a writer saved twice, one you don't want): the "are you sure" box first, naming the script.
+   The server moves it aside WITH its voice-over (script_lab/removed/scripts/ - Claude can bring it back); only this copy goes. A
+   script still in use is refused and the toast says why (a request on it, its voice-over, a video made from it, Channel Autopilot) */
+const scrBusy=why=>{const M={request:()=>t("scripts.scr.remove_busy_request"),voice:()=>t("scripts.scr.remove_busy_voice"),
+  video:()=>t("scripts.scr.remove_busy_video"),autopilot:()=>t("scripts.scr.remove_busy_autopilot")};
+  return (why||[]).filter(w=>M[w]).map(w=>M[w]()).join(" ")||t("scripts.toast.wrong")};
+async function removeScr(sid){const s=DATA.scripts.find(x=>x.id===sid)||{};let u={};
+  try{u=await (await fetch(`/api/scripts/script/${encodeURIComponent(sid)}/usage`)).json()}catch(e){}
+  if((u.busy||[]).length)return toast(scrBusy(u.busy),9000);
+  dlgAsk(th("scripts.scr.remove_title"),`<p>${th("scripts.scr.remove_text",{title:s.title||sid})}</p>`+
+   (s.created?`<p class="small muted">${th("scripts.scr.remove_saved",{date:I18N.dateTime(s.created)})}</p>`:"")+
+   ((u.copies||[]).length?`<p class="small">${th("scripts.scr.remove_copies")}</p>`:""),
+   th("scripts.scr.remove_ok"),()=>{doRemoveScr(sid)})}
+async function doRemoveScr(sid){
+  document.querySelectorAll("#sheet audio").forEach(a=>{try{a.pause();a.removeAttribute("src");a.load()}catch(e){}});   /* a voice-over still loaded in a closed script sheet keeps its file open */
+  const r=await fetch(`/api/scripts/script/${encodeURIComponent(sid)}/remove`,{method:"POST"});const j=await r.json().catch(()=>({}));
+  toast(r.ok?t("scripts.toast.script_removed"):j.code==="busy"?scrBusy(j.why):j.code==="locked"?t("scripts.scr.remove_locked"):t("scripts.toast.wrong"),r.ok?3500:9000);load()}
+function render(){
+  const R=DATA.requests.filter(r=>r.status!=="done"||Date.now()/1000-(r.updated||r.created)<600);
+  $("reqs").innerHTML=R.length?R.map(r=>`<div class="req"><b class="st-${esc(r.status)}">${esc(rStatus(r.status))}</b><span>${esc(sKind(r.kind))}</span>
+    <span class="muted">${esc(r.args.topic||r.args.angle||r.args.url||r.args.notes||r.args.lang||"")}</span><span style="margin-inline-start:auto" class="muted">${esc(r.detail||"")}</span>${r.status==="done"&&r.kind==="ideas"&&r.result&&r.result.catalog?`<button class="primary small" onclick='writeFrom(${js(r.result.catalog)})'>${th("scripts.req.see_ideas")}</button>`:""}${r.status==="done"&&r.result&&r.result.scripts?`<button class="primary small" onclick='openScr(${js(r.result.scripts[0])})'>${th("scripts.req.open_scripts")}</button>`:""}${r.status==="waiting"||r.status==="error"?`<button class="ghost small" title="${esc(t("scripts.req.cancel_title"))}" onclick='cancelReq(${js(r.id)})'>${th("scripts.req.cancel")}</button>`:""}</div>`).join(""):`<span class="muted small">${th("scripts.req.none")}</span>`;
+  $("cats").innerHTML=DATA.catalogs.length?DATA.catalogs.map(c=>{
+    const beats=(c.structure||[]).map((b,i)=>`<i title="${esc(b.beat)} ${esc(pctTxt(b.share_pct))}" style="width:${+b.share_pct||10}%;background:${COLORS[i%9]}"></i>`).join("");
+    return `<div class="card"><span class="tag">${esc(c.niche||"")} · ${th("scripts.card.len_min",{min:c.length_min||"?"})}</span><h4>${esc(c.name)}</h4>
+     <p class="muted small">${esc(c.promise||"")}</p><div class="beats">${beats}</div>
+     <p class="small"><b>${th("scripts.card.hook")}</b> ${esc((c.hook||{}).type||"")}</p>
+     <div class="chips">${(c.topic_ideas||[]).slice(0,6).map((ti,i)=>`<span class="chip" data-c="${esc(c.id)}" data-i="${i}">${esc(ti.title)}</span>`).join("")}</div>
+     <div class="row" style="margin-top:6px"><button class="primary small" onclick='writeFrom(${js(c.id)},"")'>${th("scripts.new_script")}</button>
+      <button class="ghost small" onclick='counter(${js(c.id)})'>${th("scripts.card.competitor")}</button><button class="ghost small" onclick='openCat(${js(c.id)})'>${th("scripts.open")}</button>${c.addon?"":`<button class="ghost small" style="margin-inline-start:auto" onclick='removeCat(${js(c.id)})'>${th("common.remove")}</button>`}</div></div>`}).join(""):`<span class="muted">${th("scripts.formats.none")}</span>`;
+  $("scrs").innerHTML=DATA.scripts.length?DATA.scripts.map(s=>`<div class="card"><span class="tag">${esc(sKind(s.kind))}${s.ab?" · "+esc(s.ab)+(s.recommended?" · "+th("scripts.card.recommended"):""):""}${s.lang?" · "+esc(s.lang):""}${s.has_voice?" · "+th("scripts.card.voiced"):""}</span>
+     <h4>${esc(s.title)}</h4><p class="muted small">${th("scripts.card.words_min",{n:s.words||0,min:Math.round((s.words||0)/150)})}</p>
+     <div class="row"><button class="primary small" onclick='openScr(${js(s.id)})'>${th("scripts.open")}</button><button class="ghost small" style="margin-inline-start:auto" onclick='removeScr(${js(s.id)})'>${th("common.remove")}</button></div></div>`).join(""):`<span class="muted">${th("scripts.list.none")}</span>`}
+/* an idea chip on a format card opens the write box with that idea ticked: the chip holds only the format's id and the idea's place
+   (data-c / data-i) and its title is looked up in DATA - a title (a model's or an add-on's words) is never written into an onclick
+   (security report 1, H-04, 2026-11-22: a ' cut the handler - a dead chip - or let a crafted title add its own attribute) */
+function chipClick(e){const ch=e.target&&e.target.closest&&e.target.closest(".chip[data-i]");if(!ch)return;
+  const c=DATA.catalogs.find(x=>x.id===ch.dataset.c),ti=c&&(c.topic_ideas||[])[+ch.dataset.i];if(ti)writeFrom(c.id,ti.title||"")}
+$("cats").addEventListener("click",chipClick);
+function fold(id,keep){let c={};try{c=JSON.parse(localStorage.getItem("yta_fold")||"{}")}catch(e){}if(!keep)c[id]=!c[id];
+  try{localStorage.setItem("yta_fold",JSON.stringify(c))}catch(e){}const h=document.querySelector(`h3[data-f=${id}]`);
+  $(id).hidden=!!c[id];h.querySelector(".arr").innerHTML=c[id]?"&#9656;":"&#9662;";
+  h.querySelector(".fcnt").textContent=$(id).querySelectorAll(".card").length?"("+$(id).querySelectorAll(".card").length+")":""}
+async function load(){DATA=await api("/api/scripts");if(!DATA.auto_checked)checkAuto();else writer();render();fold("cats",1);fold("scrs",1);queue()}
+async function queue(){let J=[];try{J=await (await fetch("/api/jobs")).json()}catch(e){return}
+  const pct=j=>{const o=j.order||Object.keys(j.stages||{});if(j.status==="done")return 100;if(!o.length)return 0;return Math.round(o.reduce((a,k)=>a+((j.stages||{})[k]?.pct||0),0)/o.length)};
+  const act=J.filter(j=>j.status!=="done").length;$("vqn").textContent=act?`(${act})`:"";
+  $("vqList").innerHTML=J.length?J.slice(0,15).map(j=>`<div class="req"><b class="st-${j.status==="done"?"done":j.status==="error"?"error":j.status==="waiting"?"waiting":"running"}">${esc(jStatus(j.status))}</b>
+    <span>${esc(j.title||j.slug)}</span><span class="muted small">${esc((j.options||{}).style_name||"")}${j.audio_seconds?" · "+th("scripts.card.len_min",{min:Math.round(j.audio_seconds/60)}):""}</span>
+    <span style="margin-inline-start:auto" class="muted">${j.status==="waiting"?"":esc(I18N.pct(pct(j)/100))}</span><button class="ghost small" onclick="goTop('/#vids')">${j.status==="done"?th("scripts.vq.watch"):th("scripts.open")}</button></div>`).join(""):`<span class="muted small">${th("scripts.vq.none")}</span>`;
+  fold("vq",1)}
+function closeM(){$("modal").hidden=true}
+/* dlgAsk(title, body HTML, OK label, onOk): the page's own in-page dialog with a form (#dlg; onOk returning false keeps it
+   open) - window.prompt is blocked inside app windows / the Claude browser pane. Never name it ask: that is ask.js's
+   "are you sure?" box, ask(text, {ok, danger}) -> true / false, which My voices (myvoices.js) uses on this page too - a page
+   function named ask replaced it (My voices -> Delete opened this box with "[object Object]" and deleted nothing, 2026-11-10;
+   tools/scripts_ask_selftest.py) */
+function dlgAsk(title,body,okText,onOk){const d=$("dlg");d.innerHTML=`<div class="dbox"><h3 style="margin-top:0">${title}</h3>${body}
+   <div class="actions"><button class="primary" id="dlgOk">${okText||th("common.ok")}</button><button class="ghost" onclick='$("dlg").hidden=true'>${th("common.cancel")}</button></div></div>`;
+  d.hidden=false;$("dlgOk").onclick=()=>{if(onOk()!==false)d.hidden=true};const f=d.querySelector("input,textarea");if(f)f.focus()}
+const LEN=`<label class="small muted">${th("scripts.len.label")}</label><select id="dLen"><option value="1">${th("scripts.len.short")}</option>`+
+  [3,5,8,10,15,20,25,30,35,40,45,50,60,75,90].map(m=>`<option value="${m}"${m===10?" selected":""}>${esc(I18N.unit(m,"minute"))}</option>`).join("")+`</select>`;
+async function writeFrom(cid,topic){let c={};try{c=await api("/api/scripts/catalog/"+cid)}catch(e){}
+  const ideas=(c.topic_ideas||[]).slice(0,60),bk=ti=>ti.batch||(ti.angle!==undefined?"a:"+ti.angle:"base"),
+    pick=topic?Math.max(0,ideas.findIndex(ti=>ti.title===topic)):0,cur=ideas.length?bk(ideas[pick]):"",nEarlier=ideas.filter(ti=>bk(ti)!==cur).length;
+  dlgAsk(th("scripts.write.title",{name:I18N.raw(`<span style="color:var(--acc)">${esc(c.name||t("scripts.write.this_format"))}</span>`)}),
+   `<p class="small muted">${th("scripts.write.which")}</p>
+    <label class="opt"><input type="radio" name="dT" value="" ${topic?"":"checked"}> <b>${th("scripts.write.strongest")}</b></label>
+    ${ideas.map((ti,i)=>`<label class="opt${bk(ti)!==cur?" earlier":""}" ${bk(ti)!==cur?"hidden":""}><input type="radio" name="dT" value="${i}" ${topic===ti.title?"checked":""}> ${ti.angle!==undefined?`<span class="tag" style="color:var(--acc);margin-inline-end:6px">NEW${ti.angle?" · "+esc(ti.angle):""}</span>`:""}${esc(ti.title)}${ti.why?`<br><span class="muted small">${esc(ti.why)}</span>`:""}</label>`).join("")}
+    ${nEarlier?`<button class="ghost small" id="eBtn" onclick='document.querySelectorAll("#dlg .earlier").forEach(e=>e.hidden=!e.hidden);this.dataset.open=this.dataset.open?"":"1";this.textContent=this.dataset.open?t("scripts.write.hide_earlier"):t("scripts.write.show_earlier",{n:${js(nEarlier)}})'>${th("scripts.write.show_earlier",{n:nEarlier})}</button>`:""}
+    <div class="opt" style="border-style:dashed"><b>${th("scripts.write.explore")}</b> <span class="muted small">${th("scripts.write.explore_help")}</span>
+     <div class="row" style="margin-top:6px"><input id="dAngle" placeholder="${esc(t("scripts.write.explore_ph"))}" style="flex:1"><button class="ghost small" onclick='moreIdeas(${js(cid)})'>${th("scripts.write.explore_go")}</button></div></div>
+    ${LEN}`,
+   th("scripts.write.ok"),()=>{const v=(document.querySelector("input[name=dT]:checked")||{}).value||"";
+     const tp=v==="own"?$("dOwn").value.trim():(v===""?"":ideas[+v].title);if(v==="own"&&!tp){toast(t("scripts.toast.type_topic"));return false}
+     req("write",{catalog:cid,topic:tp,minutes:$("dLen").value});toast(t("scripts.toast.write_requested",{cmd:t("scripts.cmd.process")}))})}
+function moreIdeas(cid){const a=$("dAngle").value.trim();$("dlg").hidden=true;
+  req("ideas",{catalog:cid,angle:a,minutes:$("dLen").value});toast(t("scripts.toast.ideas_requested",{cmd:t("scripts.cmd.process")}))}
+function counter(cid){dlgAsk(th("scripts.counter.title"),`<p class="small muted">${th("scripts.counter.text")}</p><input id="dUrl" placeholder="https://youtu.be/..." style="width:100%">${LEN}`,
+  th("scripts.counter.ok"),()=>{const u=$("dUrl").value.trim();if(!u){toast(t("scripts.toast.paste_link"));return false}req("counter",{catalog:cid,url:u,minutes:$("dLen").value})})}
+/* askLine(title, placeholder, ok label, fn, optional): plain texts (escaped here) */
+function askLine(title,ph,okText,fn,optional){dlgAsk(esc(title),`<input id="dTxt" placeholder="${esc(ph)}" style="width:100%">`,esc(okText),()=>{const v=$("dTxt").value.trim();if(!v&&!optional){toast(t("scripts.toast.type_something"));return false}fn(v)})}
+async function openCat(cid){const c=await api("/api/scripts/catalog/"+cid);
+  $("sheet").innerHTML=`<span class="tag" style="color:var(--acc);font-weight:800">${esc(c.niche)} / ${esc(c.sub_niche||"")}</span><h2 style="margin-top:4px">${esc(c.name)}</h2>
+   <p class="muted">${th("scripts.cat.from",{title:(c.source||{}).title||"",channel:(c.source||{}).channel||""})}</p><p><b>${th("scripts.cat.promise")}</b> ${esc(c.promise)}</p>
+   <p><b>${th("scripts.cat.hook_type",{type:(c.hook||{}).type||""})}</b> ${esc((c.hook||{}).mechanics)}<br><span class="muted">${th("scripts.cat.template",{template:(c.hook||{}).template||""})}</span></p>
+   <h3>${th("scripts.cat.structure")}</h3>${(c.structure||[]).map(b=>`<p class="small"><b>${esc(b.beat)}</b> (${esc(pctTxt(b.share_pct))}) - ${esc(b.what_happens)}</p>`).join("")}
+   <h3>${th("scripts.cat.future")}</h3><pre class="md">${esc(c.future_script_sound)}</pre>
+   <h3>${th("scripts.cat.explore")}</h3>${(c.formats_to_explore||[]).map(f=>`<p class="small"><b>${esc(f.name)}</b> - ${esc(f.angle)}</p>`).join("")}
+   ${(c.channel_formats||[]).length?`<h3>${th("scripts.cat.channel_formats")}</h3>${c.channel_formats.map(f=>`<p class="small"><b>${esc(f.name)}</b> (${esc(f.share_of_uploads||"")}) - ${esc(f.performance||"")}<br><span class="muted">${esc((f.example_titles||[]).slice(0,3).join(" · "))}</span></p>`).join("")}`:""}
+   <h3>${th("scripts.cat.weak")}</h3><p class="small">${(c.weak_spots||[]).map(esc).join(" · ")}</p>
+   <div class="actions"><button class="primary" onclick='closeM();writeFrom(${js(cid)},"")'>${th("scripts.new_script")}</button>
+    <button class="ghost" onclick='closeM();counter(${js(cid)})'>${th("scripts.counter.title")}</button>
+    <button class="ghost" onclick='askLine(t("scripts.cat.translate"),t("scripts.ph.language"),t("scripts.translate"),l=>{closeM();req("translate",{catalog:${js(cid)},lang:l})})'>${th("scripts.cat.translate")}</button>
+    <button class="ghost" onclick="closeM()">${th("common.close")}</button></div>`;$("modal").hidden=false}
+function sect(txt,name){const m=txt.match(new RegExp("##\\s*"+name+"\\s*\\n([\\s\\S]*?)(?=\\n##\\s|$)"));return m?m[1].trim():""}
+function copyBox(id,btn){return copyText($(id).value,{btn,title:t("scripts.kit.copy_title"),where:"YouTube Studio"})}
+function pubKit(sid,txt){const titles=((txt.match(/^TITLES:\s*(.+)$/m)||[])[1]||"").split("|").map(x=>x.trim()).filter(Boolean),
+    thumb=((txt.match(/^THUMBNAIL:\s*(.+)$/m)||[])[1]||"").trim(),desc=sect(txt,"DESCRIPTION"),tags=sect(txt,"TAGS").replace(/\s*\n\s*/g,", ");
+  const ttl=(txt.match(/^#\s+(.+)$/m)||[])[1]||"";
+  return `<div class="pkit" style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:6px 0 12px">
+    <h3 style="margin:0 0 8px">${th("scripts.kit.title")}</h3>
+    <div class="small muted">${th("scripts.kit.video_title")}</div><div class="row"><input id="pkT" value="${esc(ttl)}" readonly style="flex:1"><button class="ghost small" onclick='copyBox("pkT",this)'>${th("common.copy")}</button></div>
+    ${titles.length?`<div class="small muted" style="margin-top:6px">${th("scripts.kit.other_titles",{titles:titles.join(" · ")})}</div>`:""}
+    ${thumb?`<div class="small muted" style="margin-top:6px">${th("scripts.kit.thumb",{thumb})}</div>`:""}
+    ${desc?`<div class="small muted" style="margin-top:10px">${th("scripts.kit.desc")}</div><textarea id="pkD" readonly style="min-height:140px">${esc(desc)}</textarea><button class="ghost small" onclick='copyBox("pkD",this)'>${th("scripts.kit.copy_desc")}</button>`:""}
+    ${tags?`<div class="small muted" style="margin-top:10px">${th("scripts.kit.tags")} <span>${th("scripts.kit.chars",{n:tags.length})}</span></div><textarea id="pkG" readonly style="min-height:60px">${esc(tags)}</textarea><button class="ghost small" onclick='copyBox("pkG",this)'>${th("scripts.kit.copy_tags")}</button>`:""}
+    ${desc&&tags?"":`<div class="row" style="margin-top:8px"><span class="muted small">${th("scripts.kit.missing")}</span><button class="primary small" onclick='closeM();req("publish",{script:${js(sid)}})'>${th("scripts.kit.write")}</button></div>`}
+  </div>`}
+async function openScr(sid){const d=await api("/api/scripts/script/"+sid);const m=d.meta;
+  if(!STYLES.length){try{STYLES=(await api("/api/styles")).styles||[]}catch(e){}}
+  $("sheet").innerHTML=`<h2 style="margin-top:0">${esc(m.title)}</h2><p class="muted small">${th("scripts.words",{n:m.words||0})} · ${esc(sKind(m.kind))}${m.voice?" · "+th("scripts.scr.voice",{voice:m.voice}):""}${m.ab?" · "+th("scripts.scr.ab",{ab:m.ab}):""}</p>${m.recommended?`<p class="small" style="color:var(--acc)">${m.why?th("scripts.scr.pick_why",{why:m.why}):th("scripts.scr.pick")}</p>`:""}
+   ${pubKit(sid,d.text)}
+   <textarea id="stext">${esc(d.text)}</textarea>
+   <div class="actions"><button class="ghost" onclick='saveScr(${js(sid)})'>${th("scripts.scr.save")}</button>
+    <button class="ghost" onclick='askLine(t("scripts.scr.tweak"),t("scripts.scr.tweak_ph"),t("scripts.scr.tweak_ok"),n=>{closeM();req("tweak",{script:${js(sid)},notes:n})})'>${th("scripts.scr.tweak")}</button>
+    <button class="ghost" onclick='askLine(t("scripts.scr.similar_title"),t("scripts.scr.similar_ph"),t("scripts.scr.similar_ok"),n=>{closeM();req("similar",{script:${js(sid)},notes:n})},true)'>${th("scripts.scr.similar")}</button>
+    <button class="ghost" onclick='askLine(t("scripts.scr.translate_title"),t("scripts.ph.language"),t("scripts.translate"),l=>{closeM();req("translate",{script:${js(sid)},lang:l})})'>${th("scripts.translate")}</button></div>
+   <h3 style="margin-top:18px">${th("scripts.scr.voice_over")} ${m.has_voice?`<span class="tag" style="color:var(--ok,#2ee59d)">${th("scripts.scr.ready")}${m.voice==="uploaded"?" · "+th("scripts.scr.your_voice"):m.voice_label?" · "+esc(m.voice_label):""}</span>`:""}</h3>
+   ${m.voice_status?`<div class="small" style="color:var(--run)">${th("scripts.scr.voice_making",{status:m.voice_status})}</div>`:""}${m.voice_error?`<div class="small" style="color:var(--err)">${th("scripts.scr.voice_failed",{error:m.voice_error})}</div>`:""}
+   <div class="row"><b class="small">${th("scripts.scr.upload_title")}</b> <span class="muted small">${th("scripts.scr.upload_hint")}</span></div>
+   <div class="row"><input type="file" id="vfile" accept="audio/*,video/*"><button class="primary" onclick='uploadScr(${js(sid)})'>${th("scripts.scr.upload")}</button></div>
+   <div class="row" style="margin-top:8px"><b class="small">${th("scripts.scr.generate_title")}</b></div>
+   <div class="row"><select id="vname" style="width:360px;max-width:100%"></select>
+    <button class="ghost" onclick='voiceScr(${js(sid)})'>${th("scripts.scr.generate")}</button><button class="ghost small" onclick='MyVoices.open(id=>MyVoices.fill($("vname"),{skip:["auto","own"],none:VDEF,select:"clone:"+id}))'>${th("voices.add")}</button></div>
+   <div class="small muted">${th("scripts.scr.my_voices_hint")}</div>
+   ${m.has_voice?`<audio controls src="/api/scripts/script/${esc(sid)}/voice.mp3?${Date.now()}" style="margin-top:8px;width:100%"></audio>`:""}
+   <h3 style="margin-top:18px">${th("scripts.scr.make_video")}</h3>
+   <div class="sfxbox" style="margin-bottom:12px" data-k="scripts" data-kind="${m.short?"short":"long"}"></div>
+   <div class="row" style="flex-wrap:wrap"><select id="vstyle" style="max-width:100%;min-width:0;flex:1 1 220px">${styleOptions()}</select><button class="ghost small" onclick='addStyle(${js(sid)})'>${th("scripts.style.add")}</button>
+    <button class="primary" id="vSend" onclick='videoScr(${js(sid)})'>${th("scripts.send")}</button><span class="muted small">${th("scripts.scr.then_say",{cmd:t("scripts.cmd.make_video")})}</span></div>
+   <div id="vDone" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px"></div>
+   <div class="actions"><button class="ghost" onclick="closeM()">${th("common.close")}</button></div>`;$("modal").hidden=false;
+  MyVoices.fill($("vname"),{skip:["auto","own"],none:VDEF,preferMine:true});
+  SfxPick.init();SfxPick.set("scripts",{kind:m.short?"short":"long",seconds:m.voice_seconds||(m.short?(+m.seconds||null):(m.words?m.words/150*60:null))})}
+const VDEF=t("scripts.voice_default");
+async function saveScr(sid){const r=await api(`/api/scripts/script/${sid}/save`,{text:$("stext").value});toast(t("scripts.toast.saved_words",{n:r.words||0}));load()}
+function styleOptions(){const o=s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.niche?" - "+esc(s.niche):""}</option>`;
+  const mine=STYLES.filter(s=>s.mine),rest=STYLES.filter(s=>!s.mine),MY=esc(t("scripts.style.mine"));
+  return (mine.length?`<optgroup label="${MY}">${mine.map(o).join("")}</optgroup>`:`<optgroup label="${MY}"><option disabled>${th("scripts.style.none")}</option></optgroup>`)
+    +`<optgroup label="${esc(t("scripts.style.catalog"))}">${rest.map(o).join("")}</optgroup>`}
+function addStyle(sid){dlgAsk(th("scripts.style.add_title"),`<p class="small muted">${th("scripts.style.add_lead")}</p>
+   <label class="opt"><b>${th("scripts.style.train")}</b> ${th("scripts.style.train_hint")}<br>
+    <input id="tUrl" placeholder="https://youtu.be/..." style="width:100%;margin-top:6px"><input id="tName" placeholder="${esc(t("scripts.style.name_ph"))}" style="width:100%;margin-top:6px">
+    <input id="tNiche" placeholder="${esc(t("scripts.ph.niche"))}" style="width:100%;margin-top:6px"></label>
+   <label class="opt"><b>${th("scripts.style.install")}</b> (.zip)<br><input type="file" id="tZip" accept=".zip" style="margin-top:6px"></label>`,
+  th("scripts.style.add_ok"),()=>{const z=$("tZip").files[0];if(!z&&(!$("tUrl").value.trim()||!$("tName").value.trim())){toast(t("scripts.toast.style_need"));return false}
+    (async()=>{
+    if(z){const fd=new FormData();fd.append("zip",z);const r=await fetch("/api/styles/install",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
+      if(!r.ok||j.error){toast(j.error||t("scripts.toast.install_failed"));return}toast(t("scripts.toast.installed",{name:j.name??""}))}
+    else{const u=$("tUrl").value.trim(),n=$("tName").value.trim();
+      await api("/api/styles/train",{url:u,name:n,niche:$("tNiche").value});toast(t("scripts.toast.training"))}
+    STYLES=(await api("/api/styles")).styles||[];if(sid)openScr(sid)})()})}
+async function uploadScr(sid){const f=$("vfile").files[0];if(!f)return toast(t("scripts.toast.choose_file"));const fd=new FormData();fd.append("audio",f);
+  toast(t("scripts.toast.uploading"));const r=await fetch(`/api/scripts/script/${sid}/upload`,{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error)return toast(j.error||t("scripts.toast.upload_failed"));toast(t("scripts.toast.uploaded"));openScr(sid)}
+async function voiceScr(sid){const v=$("vname").value;await api(`/api/scripts/script/${sid}/voice`,{voice:v});toast(v.startsWith("clone:")?t("scripts.toast.voice_clone"):t("scripts.toast.voice_free"))}
+async function videoScr(sid){const b=$("vSend"),box=$("vDone"),st=$("vstyle");b.disabled=true;b.textContent=t("scripts.sending");
+  const show=(ok,html)=>{box.hidden=false;box.style.border=`1px solid ${ok?"#2ee59d":"#ff5a52"}`;box.style.background=ok?"rgba(46,229,157,.08)":"rgba(255,90,82,.08)";box.innerHTML=html};
+  try{const r=await fetch(`/api/scripts/script/${sid}/video`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({style:st.value,sfx:SfxPick.value("scripts")})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||t("voices.err.status",{status:String(r.status)}));
+    show(true,`<b style="color:var(--ok,#2ee59d)">${th("scripts.sent.ok")}</b> ${th("scripts.sent.in_style",{style:st.options[st.selectedIndex].text})}${SfxPick.value("scripts")?"":" "+th("scripts.sent.no_sfx")}<br><span class="small">${th("scripts.sent.next",{cmd:t("scripts.cmd.make_video")})}</span>`);
+    b.textContent=t("scripts.sent.btn");toast(t("scripts.sent.toast"))}
+  catch(e){show(false,`<b style="color:#ff5a52">${th("scripts.sent.not")}</b> ${esc(e.message)}`);b.disabled=false;b.textContent=t("scripts.send")}}
+if(EMBED)document.querySelectorAll("a.totop").forEach(a=>a.target="_parent");
+load();setInterval(()=>{if($("modal").hidden)load()},5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title>My feeds · Auto B-Roll Studio</title>
+<script src="/static/ask.js"></script>
+<script>
+/* embed mode (?embed=1, or shown inside the Ideation tab): no page header - the Ideation tab shows the studio header */
+const EMBED=(()=>{try{if(new URLSearchParams(location.search).get("embed")==="1")return true;
+  return window.parent!==window&&window.parent.location.pathname==="/ideation";}catch(e){return false;}})();
+if(EMBED)document.documentElement.classList.add("embed");
+</script>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+  a{color:var(--cyan)}
+  button,select,input{font:inherit}
+  button{cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .primary{background:var(--acc);color:#1b1400}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .ghost:hover:not(:disabled){border-color:var(--mut)}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header .by{font-size:12px;color:var(--mut);white-space:nowrap}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px}
+  .embed body>header{display:none}
+  main{max-width:1500px;margin:0 auto;padding:26px 28px 80px}
+  .embed main{padding-top:18px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--lime)}
+  .lead{margin:0 0 16px;color:var(--nl3,#c4cbda);max-width:880px}
+  .add{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .add input{flex:1 1 320px;min-width:0;background:var(--nd0,#05070b);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .add select{background:var(--nd0,#05070b);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .err{color:var(--err);font-size:13.5px;margin:6px 2px 0}
+  /* one section = the reference panel */
+  .sec{margin-top:22px;background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+  .sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .sh h3{margin:0;font-size:17px} .sh .meta{color:var(--mut);font:12px Consolas,monospace;margin-inline-start:auto}
+  .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--nd0,#090b10)}
+  .st{padding:10px 14px;border-inline-start:1px solid var(--nd2,#151925)} .st:first-child{border-inline-start:0}
+  .st .k{font:11px Consolas,monospace;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+  .st .v{font:600 18px Consolas,monospace} .st .v small{font-size:12px;color:var(--mut)}
+  .st .dl{font:11.5px Consolas,monospace} .up{color:var(--ok)} .dn{color:var(--err)}
+  .trend{margin-top:10px;border:1px solid var(--line);border-inline-start:3px solid var(--ok);border-radius:8px;padding:9px 12px;font-size:14px;background:#0c1210}
+  .trend b{font:11px Consolas,monospace;letter-spacing:.08em;color:var(--mut);margin-inline-end:10px}
+  .trend .p{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:999px;background:#13241b;color:#a6f3c9}
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+  .tab{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 12px;font-weight:600}
+  .tab.on{border-color:var(--ok);color:var(--ok);background:#0f1f17}
+  .bar .sp{flex:1}
+  .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .row::-webkit-scrollbar{height:6px} .row::-webkit-scrollbar-thumb{background:var(--nd3,#1f2533);border-radius:6px}
+  .card{flex:0 0 270px;scroll-snap-align:start;min-width:0}
+  .th{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#111}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .bx{position:absolute;top:6px;inset-inline-start:6px;background:rgba(0,0,0,.78);color:#b6ffcf;font:600 11.5px Consolas,monospace;padding:2px 6px;border-radius:5px;border:1px solid #2a5a3c}
+  .px{position:absolute;top:6px;inset-inline-end:6px;font:700 10px Consolas,monospace;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.78)}
+  .px.close{color:var(--ok);border:1px solid #2a5a3c} .px.near{color:var(--acc);border:1px solid #5a4d1e} .px.far{color:var(--mut);border:1px solid var(--nd4,#333a4a)}
+  .du{position:absolute;bottom:6px;inset-inline-end:6px;background:rgba(0,0,0,.82);font:600 12px Consolas,monospace;padding:1px 6px;border-radius:5px}
+  .nw{position:absolute;bottom:6px;inset-inline-start:6px;background:var(--pink);color:#fff;font:700 10px Consolas,monospace;padding:2px 6px;border-radius:5px}
+  .tt{margin:7px 0 2px;font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+  .tt a{color:var(--tx);text-decoration:none} .tt a:hover{text-decoration:underline}
+  .ch{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acts{display:flex;gap:6px;margin:7px 0 4px}
+  .ib{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:5px 9px;font-weight:600;font-size:12.5px}
+  .ib:hover{border-color:var(--mut)} .ib.on{border-color:var(--acc);color:var(--acc)}
+  .nums{font:12px Consolas,monospace;color:var(--mut)} .nums b{color:var(--ok);font-weight:600}
+  .foot{display:flex;gap:14px;justify-content:flex-end;align-items:center;font:12px Consolas,monospace;color:var(--mut);margin-top:4px} .foot .tab{padding:2px 10px;font-size:12px}
+  .foot .c{color:var(--ok)} .foot .n{color:var(--acc)}
+  .run{margin-top:10px;font-size:13px;color:var(--run)}
+  .ibar{height:5px;border-radius:5px;background:var(--nd0,#05070b);overflow:hidden;margin-top:6px;max-width:420px}
+  .ibar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .4s}
+  .empty{border:1px dashed var(--line);border-radius:14px;padding:22px;margin-top:22px;color:var(--mut);text-align:center}
+  .savedgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
+  @media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)} .st{border-inline-start:0;border-top:1px solid var(--nd2,#151925)} main{padding:18px 16px 60px}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><h1>Reaper V6</h1><span class="by"><span data-i18n="common.made_by">made by</span> Papa Tahibou TALL Daly</span></header>
+<main>
+  <h2 data-i18n-html="feeds.heading">My <span>feeds</span></h2>
+  <p class="lead" data-i18n="feeds.lead">Your own YouTube algorithm, one per niche. Paste a channel (yours or one in the niche you want): Claude's viewer watches only that
+    niche - no account, through your proxy when you have one - and keeps what YouTube recommends next, ranked by views per hour. Up to 5 niches,
+    refreshed every day. Save the videos you like so the next refresh doesn't bury them.</p>
+  <div class="add"><input id="link" data-focus="feed-add" placeholder="https://youtube.com/@channel  ·  or a video of that channel" aria-label="Channel or video link" data-i18n-placeholder="feeds.add.link_ph" data-i18n-aria-label="feeds.add.link_aria" />
+    <select id="kind" aria-label="Which videos" data-i18n-aria-label="feeds.add.kind_aria"><option value="both" data-i18n="feeds.add.kind_both">Long + Shorts</option><option value="long" data-i18n="feeds.add.kind_long">Long videos only</option><option value="shorts" data-i18n="feeds.add.kind_shorts">Shorts only</option></select>
+    <button class="primary" id="addb" data-i18n="feeds.add.button">Add niche</button><span class="muted small" id="cnt"></span></div>
+  <div class="err" id="err" hidden></div>
+  <div id="secs"></div>
+  <div id="savedw" hidden><h3 style="margin:30px 0 0"><span data-i18n="feeds.saved.title">Saved videos</span> <span class="muted small" id="scnt"></span></h3><div class="savedgrid" id="saved"></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let V=null,SORT={},poll=null,FAR={};
+/* numbers, lengths and ages in the member's language (I18N, app/static/i18n.js): 12K / 1.2M, 1:02:05, "3 h ago" */
+const fmt=n=>n==null?"–":n<1e3?I18N.num(Math.round(n)):I18N.num(n<1e6?+(n/1e3).toFixed(n>=1e4?0:1)*1e3:+(n/1e6).toFixed(1)*1e6,{notation:"compact",maximumFractionDigits:1});
+const dur=s=>s?I18N.clock(s):"";
+const ago=ts=>{if(!ts)return t("fmt.never");const h=(Date.now()/1e3-ts)/3600;return h<1?t("fmt.just_now"):h<48?tn("feeds.ago.hours",Math.round(h)):tn("feeds.ago.days",Math.round(h/24));};
+const days=d=>d==null?"":d<1?tn("feeds.age.hours",Math.max(1,Math.round(d*24))):tn("feeds.age.days",Math.round(d));
+async function api(u,o){const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||t("feeds.err.http",{status:r.status}));return j;}
+async function load(auto){try{V=await api("/api/feeds"+(auto?"":"?auto=0"));draw();}catch(e){err(e.message);}}
+function err(m){const e=$("#err");e.textContent=m||"";e.hidden=!m;}
+function delta(k,s,p,lowGood){if(!p||p[k]==null||s[k]==null||!p[k])return"";const d=Math.round((s[k]-p[k])/p[k]*100);if(!d)return`<div class="dl muted">= 0 %</div>`;
+  const good=lowGood?d<0:d>0;return`<div class="dl ${good?"up":"dn"}">${d>0?"▲":"▼"} ${Math.abs(d)} %</div>`;}
+function stats(sec){const s=sec.stats||{},p=sec.prev_stats;return`<div class="stats">
+  <div class="st"><div class="k">${th("feeds.stats.vph")}</div><div class="v">${fmt(s.vph)}</div>${delta("vph",s,p)}</div>
+  <div class="st"><div class="k">${th("feeds.stats.views")}</div><div class="v">${fmt(s.views)}</div>${delta("views",s,p)}</div>
+  <div class="st"><div class="k">${th("feeds.stats.outliers")}</div><div class="v">${s.outliers==null?"–":I18N.num(s.outliers)}<small> %</small></div>${delta("outliers",s,p)}</div>
+  <div class="st"><div class="k">${th("feeds.stats.length")}</div><div class="v">${dur(s.secs)||"–"}</div>${delta("secs",s,p)}</div>
+  <div class="st"><div class="k">${th("feeds.stats.cadence")}</div><div class="v">${s.cadence==null?"–":I18N.num(s.cadence)}<small> ${th("feeds.stats.per_week")}</small></div>${delta("cadence",s,p)}</div></div>`;}
+function sorted(sec){const it=sec.items.filter(x=>FAR[sec.id]||x.prox!=="far"),k=SORT[sec.id]||"vph";
+  if(k==="vph")it.sort((a,b)=>(b.vph||0)-(a.vph||0));else if(k==="x")it.sort((a,b)=>(b.xn||0)-(a.xn||0));else if(k==="new")it.sort((a,b)=>(a.age_days??999)-(b.age_days??999));
+  return it;}
+const SAVED=()=>new Set((V.saved||[]).map(x=>x.id));
+function card(x,sid,saved){const L={close:t("feeds.card.close"),near:t("feeds.card.near"),far:t("feeds.card.far")}[x.prox]||"";return`<div class="card">
+  <div class="th"><a href="https://youtu.be/${esc(x.id)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt=""></a>
+    ${x.xn?`<span class="bx">×${I18N.num(x.xn)}</span>`:""}${L?`<span class="px ${x.prox}">${esc(L)}</span>`:""}${x.secs?`<span class="du">${dur(x.secs)}</span>`:""}${x.new?`<span class="nw">${th("feeds.card.new")}</span>`:""}</div>
+  <div class="tt"><a href="https://youtu.be/${esc(x.id)}" target="_blank" rel="noopener" title="${esc(x.title)}">${esc(x.title)}</a></div>
+  <div class="ch">${esc(x.channel)}</div>
+  <div class="acts">${sid?`<button class="ib${saved.has(x.id)?" on":""}" data-a="save" data-s="${sid}" data-v="${esc(x.id)}" title="${esc(t("feeds.card.save_title"))}">${saved.has(x.id)?th("feeds.card.saved"):th("feeds.card.save")}</button>
+    <button class="ib" data-a="script" data-v="${esc(x.id)}" title="${esc(t("feeds.card.script_title"))}">${th("feeds.card.script")}</button>
+    <button class="ib" data-a="hide" data-s="${sid}" data-v="${esc(x.id)}" title="${esc(t("feeds.card.hide_title"))}">⊘</button>`
+    :`<button class="ib" data-a="unsave" data-v="${esc(x.id)}">${th("feeds.remove")}</button><button class="ib" data-a="script" data-v="${esc(x.id)}">${th("feeds.card.script")}</button>`}</div>
+  <div class="nums">${th("feeds.card.nums",{vph:fmt(x.vph),views:fmt(x.views),age:days(x.age_days)})}</div></div>`;}
+function draw(){const ss=V.sections||[],saved=SAVED();$("#cnt").textContent=tn("feeds.count",V.max,{used:ss.length});$("#addb").disabled=ss.length>=V.max;
+  let h="";if(!ss.length)h=`<div class="empty">${th("feeds.empty")}</div>`;
+  for(const s of ss){const k=SORT[s.id]||"vph",P=(s.stats||{}).prox||{},r=s.run,n=sorted(s).length;
+    h+=`<section class="sec"><div class="sh"><h3>${esc(s.name)}</h3><span class="muted small">${esc(s.channel||"")}${s.kind!=="both"?" · "+(s.kind==="long"?th("feeds.sec.kind_long"):th("feeds.sec.kind_shorts")):""}</span>
+      <span class="meta">${th("feeds.sec.meta",{n:s.items.length,ago:ago(s.refreshed)})}</span></div>
+      ${s.stats?stats(s):""}
+      ${(s.trends||[]).length?`<div class="trend"><b>${th("feeds.sec.trending")}</b>${s.trends.map(w=>`<span class="p">${esc(w)}</span>`).join("")}<span class="muted small">${th("feeds.sec.trending_note")}</span></div>`:""}
+      ${r&&!r.error?`<div class="run">${esc(r.detail||t("feeds.sec.working"))}…<div class="ibar"><i style="width:${r.pct||3}%"></i></div></div>`:r&&r.error?`<div class="err">${esc(r.error)}</div>`:""}
+      <div class="bar">${[["vph",th("feeds.sort.vph",{n})],["x",th("feeds.sort.outliers",{n})],["new",th("feeds.sort.latest",{n})]].map(([v,l])=>`<button class="tab${k===v?" on":""}" data-sort="${v}" data-s="${s.id}">${l}</button>`).join("")}
+        <span class="sp"></span><button class="ghost" data-a="refresh" data-s="${s.id}"${r&&!r.error?" disabled":""}>${th("feeds.sec.refresh")}</button><button class="ghost" data-a="remove" data-s="${s.id}">${th("feeds.remove")}</button></div>
+      <div class="row">${sorted(s).map(x=>card(x,s.id,saved)).join("")||`<div class="muted small" style="padding:20px">${r?th("feeds.sec.first_watch"):th("feeds.sec.nothing_yet")}</div>`}</div>
+      <div class="foot"><span class="c">${th("feeds.foot.close",{n:P.close||0})}</span><span class="n">${th("feeds.foot.near",{n:P.near||0})}</span><button class="tab${FAR[s.id]?" on":""}" data-far="${s.id}" title="${esc(t("feeds.foot.far_title"))}">${FAR[s.id]?th("feeds.foot.hide_far",{n:P.far||0}):th("feeds.foot.show_far",{n:P.far||0})}</button></div></section>`;}
+  $("#secs").innerHTML=h;
+  const sv=V.saved||[];$("#savedw").hidden=!sv.length;$("#scnt").textContent=sv.length?`(${sv.length})`:"";$("#saved").innerHTML=sv.map(x=>card(x,null,saved)).join("");
+  clearTimeout(poll);if(ss.some(s=>s.run&&!s.run.error))poll=setTimeout(()=>load(false),3000);}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sort){SORT[b.dataset.s]=b.dataset.sort;draw();return;}
+  if(b.dataset.far){FAR[b.dataset.far]=!FAR[b.dataset.far];draw();return;}
+  const a=b.dataset.a,s=b.dataset.s,v=b.dataset.v;if(!a)return;err("");
+  try{if(a==="refresh")V=await api(`/api/feeds/${s}/refresh`,{method:"POST"});
+    else if(a==="remove"){if(!await ask(t("feeds.ask.remove"),{ok:t("feeds.remove"),cancel:t("feeds.ask.keep"),danger:true}))return;V=await api(`/api/feeds/${s}`,{method:"DELETE"});}
+    else if(a==="save"){if(SAVED().has(v))V=await api(`/api/feeds/saved/${v}`,{method:"DELETE"});else V=await api(`/api/feeds/${s}/save`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vid:v})});}
+    else if(a==="unsave")V=await api(`/api/feeds/saved/${v}`,{method:"DELETE"});
+    else if(a==="hide")V=await api(`/api/feeds/${s}/hide`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({vid:v,channel:e.shiftKey})});
+    else if(a==="script"){b.disabled=true;await api("/api/scripts/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"catalog",url:"https://youtu.be/"+v})});
+      b.textContent=t("feeds.card.sent");const go=EMBED?"#scripts":"/ideation#scripts";err("");setTimeout(async()=>{if(await ask(t("feeds.ask.sent"),{ok:t("feeds.ask.open_it"),cancel:t("feeds.ask.later")})){if(EMBED)window.parent.location.hash="scripts";else location.href="/ideation#scripts";}},50);return;}
+    draw();}catch(x){err(x.message);}});
+$("#addb").onclick=async()=>{const l=$("#link").value.trim();if(!l){err(t("feeds.err.no_link"));return;}$("#addb").disabled=true;$("#addb").textContent=t("feeds.add.reading");err("");
+  try{V=await api("/api/feeds",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({link:l,kind:$("#kind").value})});$("#link").value="";draw();}
+  catch(x){err(x.message);}finally{$("#addb").textContent=t("feeds.add.button");$("#addb").disabled=(V&&V.sections.length>=V.max);}};
+$("#link").addEventListener("keydown",e=>{if(e.key==="Enter")$("#addb").click();});
+load(true);
+</script>
+</body>
+</html>

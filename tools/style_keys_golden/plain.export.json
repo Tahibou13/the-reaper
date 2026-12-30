@@ -1,0 +1,598 @@
+{
+ "doctor": [
+  {
+   "clip": "shot_1.mp4",
+   "end": 3.5,
+   "id": 1.0,
+   "start": 0.0,
+   "stop": 3.5,
+   "video": true
+  },
+  {
+   "clip": "shot_2.mp4",
+   "end": 7.0,
+   "id": 2.0,
+   "start": 3.5,
+   "stop": 7.0,
+   "video": true
+  },
+  {
+   "clip": null,
+   "end": 10.5,
+   "id": 3.0,
+   "start": 7.0,
+   "stop": 10.5,
+   "video": false
+  },
+  {
+   "clip": "shot_4.mp4",
+   "end": 14.0,
+   "id": 4.0,
+   "start": 10.5,
+   "stop": 14.0,
+   "video": true
+  },
+  {
+   "clip": null,
+   "end": 17.5,
+   "id": 5.0,
+   "start": 14.0,
+   "stop": 17.5,
+   "video": false
+  },
+  {
+   "clip": "shot_6.mp4",
+   "end": 21.0,
+   "id": 6.0,
+   "start": 17.5,
+   "stop": 21.0,
+   "video": true
+  },
+  {
+   "clip": "shot_7.mp4",
+   "end": 24.5,
+   "id": 7.0,
+   "start": 21.0,
+   "stop": 24.5,
+   "video": true
+  },
+  {
+   "clip": "shot_8.mp4",
+   "end": 28.0,
+   "id": 8.0,
+   "start": 24.5,
+   "stop": 28.0,
+   "video": true
+  },
+  {
+   "clip": "shot_9.mp4",
+   "end": 34.0,
+   "id": 9.0,
+   "start": 28.0,
+   "stop": 34.0,
+   "video": true
+  },
+  {
+   "clip": "shot_10.mp4",
+   "end": 36.5,
+   "id": 10.0,
+   "start": 34.0,
+   "stop": 36.5,
+   "video": true
+  },
+  {
+   "clip": "shot_11.mp4",
+   "end": 1000000000.0,
+   "id": 11.0,
+   "start": 36.5,
+   "stop": 39.6,
+   "video": true
+  }
+ ],
+ "engine": "long-form",
+ "fast_share": 0.345152,
+ "info": [],
+ "items": [
+  [
+   0.0,
+   "start",
+   "shot 1 [video] shows: x"
+  ],
+  [
+   0.8,
+   "text",
+   "overlay lower_third 'Grasberg'"
+  ],
+  [
+   3.5,
+   "cut",
+   "shot 2 [video] shows: x"
+  ],
+  [
+   7.0,
+   "cut",
+   "shot 3 [image] shows: x"
+  ],
+  [
+   10.5,
+   "cut",
+   "shot 4 [video] shows: x"
+  ],
+  [
+   11.1,
+   "number",
+   "overlay stat 'revenue'"
+  ],
+  [
+   14.0,
+   "cut",
+   "shot 5 [video] shows: x"
+  ],
+  [
+   17.5,
+   "cut",
+   "shot 6 [video] shows: x | transition: push"
+  ],
+  [
+   21.0,
+   "cut",
+   "shot 7 [video] shows: x"
+  ],
+  [
+   24.5,
+   "cut",
+   "shot 8 [video] shows: x"
+  ],
+  [
+   25.0,
+   "text",
+   "overlay list 'Copper / Gold'"
+  ],
+  [
+   28.0,
+   "cut",
+   "shot 9 [video] shows: x"
+  ],
+  [
+   34.0,
+   "cut",
+   "shot 10 [video] shows: x"
+  ],
+  [
+   36.5,
+   "cut",
+   "shot 11 [video] shows: x"
+  ]
+ ],
+ "lf_motion": {
+  "1": [
+   "video",
+   0.0,
+   3.5
+  ],
+  "10": [
+   "video",
+   33.58,
+   2.92
+  ],
+  "11": [
+   "video",
+   36.08,
+   3.52
+  ],
+  "2": [
+   "video",
+   3.08,
+   3.92
+  ],
+  "4": [
+   "video",
+   10.08,
+   3.92
+  ],
+  "6": [
+   "video",
+   17.08,
+   3.92
+  ],
+  "7": [
+   "video",
+   20.58,
+   3.92
+  ],
+  "8": [
+   "video",
+   24.08,
+   3.92
+  ],
+  "9": [
+   "video",
+   27.58,
+   6.42
+  ]
+ },
+ "notes": [
+  "11 shots: 9 as the real clip, 2 cut from the finished video (the source is not on this computer any more) - the renderer's zooms and pans are on the clips as Scale / Center keyframes"
+ ],
+ "v1": [
+  {
+   "a": 0.3,
+   "cam": [
+    [
+     1.04,
+     960.0,
+     546.48
+    ],
+    [
+     1.09,
+     960.0,
+     554.58
+    ],
+    [
+     1.13971,
+     960.0,
+     562.63371
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 1 Test channel",
+   "src": "s1.mp4",
+   "steps": [],
+   "t0": 0.0,
+   "t1": 3.5
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05071,
+     960.0,
+     548.21571
+    ],
+    [
+     1.09536,
+     960.0,
+     555.44786
+    ],
+    [
+     1.13974,
+     960.0,
+     562.63867
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 2 Test channel",
+   "src": "s2.mp4",
+   "steps": [],
+   "t0": 3.5,
+   "t1": 7.0
+  },
+  {
+   "a": 7.0,
+   "name": "shot 3",
+   "rendered": true,
+   "src": "final.mp4",
+   "t0": 7.0,
+   "t1": 10.5
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05071,
+     960.0,
+     548.21571
+    ],
+    [
+     1.09536,
+     960.0,
+     555.44786
+    ],
+    [
+     1.13974,
+     960.0,
+     562.63867
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 4 Test channel",
+   "src": "s4.mp4",
+   "steps": [],
+   "t0": 10.5,
+   "t1": 14.0
+  },
+  {
+   "a": 14.0,
+   "name": "shot 5",
+   "rendered": true,
+   "src": "final.mp4",
+   "t0": 14.0,
+   "t1": 17.5
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05071,
+     960.0,
+     548.21571
+    ],
+    [
+     1.09536,
+     960.0,
+     555.44786
+    ],
+    [
+     1.13974,
+     960.0,
+     562.63867
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 6 Test channel",
+   "src": "s6.mp4",
+   "steps": [],
+   "t0": 17.5,
+   "t1": 21.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05071,
+     960.0,
+     548.21571
+    ],
+    [
+     1.09536,
+     960.0,
+     555.44786
+    ],
+    [
+     1.13974,
+     960.0,
+     562.63867
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 7 Test channel",
+   "src": "s7.mp4",
+   "steps": [],
+   "t0": 21.0,
+   "t1": 24.5
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05071,
+     960.0,
+     548.21571
+    ],
+    [
+     1.09536,
+     960.0,
+     555.44786
+    ],
+    [
+     1.13974,
+     960.0,
+     562.63867
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 8 Test channel",
+   "src": "s8.mp4",
+   "steps": [],
+   "t0": 24.5,
+   "t1": 28.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05308,
+     960.0,
+     548.59963
+    ],
+    [
+     1.28785,
+     960.0,
+     586.63178
+    ],
+    [
+     1.39963,
+     960.0,
+     604.73944
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 9 Test channel",
+   "src": "s9.mp4",
+   "steps": [
+    30.79
+   ],
+   "t0": 28.0,
+   "t1": 34.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05438,
+     960.0,
+     548.81014
+    ],
+    [
+     1.09719,
+     960.0,
+     555.74507
+    ],
+    [
+     1.13966,
+     960.0,
+     562.62452
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 10 Test channel",
+   "src": "s10.mp4",
+   "steps": [],
+   "t0": 34.0,
+   "t1": 36.5
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05193,
+     960.0,
+     548.41295
+    ],
+    [
+     1.09597,
+     960.0,
+     555.54648
+    ],
+    [
+     1.13972,
+     960.0,
+     562.63398
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 11 Test channel",
+   "src": "s11.mp4",
+   "steps": [],
+   "t0": 36.5,
+   "t1": 39.6
+  }
+ ],
+ "v2": [
+  [
+   0.8,
+   3.45,
+   "lower_third Grasberg"
+  ],
+  [
+   6.58,
+   10.55,
+   "web card"
+  ],
+  [
+   11.1,
+   13.95,
+   "stat revenue"
+  ],
+  [
+   11.1,
+   13.9,
+   "stat revenue"
+  ],
+  [
+   13.58,
+   17.55,
+   "card"
+  ],
+  [
+   25.0,
+   27.95,
+   "list Copper / Gold"
+  ],
+  [
+   3.1,
+   3.5,
+   "transition"
+  ],
+  [
+   10.1,
+   10.5,
+   "transition"
+  ],
+  [
+   17.1,
+   17.5,
+   "transition"
+  ],
+  [
+   20.6,
+   21.0,
+   "transition"
+  ],
+  [
+   24.1,
+   24.5,
+   "transition"
+  ],
+  [
+   27.6,
+   28.0,
+   "transition"
+  ],
+  [
+   33.6,
+   34.0,
+   "transition"
+  ],
+  [
+   36.1,
+   36.5,
+   "transition"
+  ],
+  [
+   6.58,
+   10.5,
+   "s"
+  ],
+  [
+   6.58,
+   10.5,
+   "s3w"
+  ],
+  [
+   13.58,
+   17.5,
+   "s"
+  ],
+  [
+   13.53,
+   14.55,
+   "wp"
+  ],
+  [
+   10.13,
+   10.45,
+   "bn"
+  ],
+  [
+   20.63,
+   20.95,
+   "bn"
+  ],
+  [
+   33.63,
+   33.95,
+   "bn"
+  ],
+  [
+   0.8,
+   3.45,
+   "ov"
+  ],
+  [
+   11.1,
+   13.9,
+   "rain"
+  ],
+  [
+   11.1,
+   13.95,
+   "ov"
+  ],
+  [
+   25.0,
+   27.95,
+   "ov"
+  ]
+ ]
+}

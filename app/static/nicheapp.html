@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language + the look: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, as on every page of the studio -->
+<script src="/static/appwin.js" defer></script>   <!-- this window says it is open (Claude's start opens no second one) + the pin tip, once -->
+<title data-i18n="na.bar.title">Niche · The Reaper</title>
+<link rel="manifest" href="/static/nicheapp_manifest.json" />
+<link rel="icon" type="image/png" href="/static/px/reaper.png" />
+<meta name="theme-color" content="#0d0618" />
+<!-- The Niche window (2026-12-01, the owner: "all the features related to niche, search and the algorithm feeds in a different app,
+     like the Editor app"): everything before the video in ONE window beside the Editor - a slim top bar (the niche picker, 5 steps,
+     a small status pill, the gear, ONE coloured button for the next step) and under it ONE page at a time: a page of the studio in
+     the frame (?embed=1, its own header hidden - the Ideation tab's way) or a panel of the research board (/static/nicheboard.js:
+     #vBoard #vSaved #chCard #txPanel - hidden while that file is missing). No tab bar of the main studio. The window reads files
+     only: it starts no YouTube read of its own - the pages in its frame keep their own buttons. Its logic: /static/nicheapp.js.
+     Colours are the studio's tokens (the Night look by default: theme.css), the layout uses logical properties (Arabic mirrors). -->
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  /* the window never scrolls: the bar and the step's row stay, the page shown fills the rest (it scrolls inside its frame / panel) */
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;height:100vh;height:100dvh}
+  a{color:var(--cyan)}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  button:disabled{cursor:default}
+  :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .primary{display:inline-flex;align-items:center;background:var(--acc);color:#1b1400;border-radius:10px;padding:9px 18px;font-weight:800;white-space:nowrap;text-decoration:none}
+  .primary:disabled{opacity:.5}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .sm{padding:5px 11px;font-size:12.5px;border-radius:9px}
+  .x{background:transparent;border:1px solid var(--line);border-radius:9px;padding:1px 10px;font-size:17px;line-height:1.35;color:var(--tx)}
+  select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font:inherit}
+
+  /* ---- the top bar: brand, the niche picker, the 5 steps, the pill, the gear, ONE coloured button ---- */
+  .bar{flex:none;position:relative;z-index:20;display:flex;align-items:center;gap:8px 12px;min-height:54px;padding:8px 14px;background:rgba(var(--bg-rgb,7,8,12),.86);border-bottom:1px solid var(--line2,var(--line))}
+  .brand{flex:none;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;white-space:nowrap}
+  .brand i{width:26px;height:28px;background:url(/static/px/reaper.png) center/contain no-repeat;image-rendering:pixelated}
+  .pick{position:relative;min-width:0;flex:0 1 auto}
+  .pickb{display:flex;align-items:center;gap:8px;max-width:min(24vw,280px);background:var(--panel2);border:1px solid var(--line);padding:7px 12px;font-weight:600}
+  .pickb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pickb::after{content:"";flex:none;border:5px solid transparent;border-top-color:var(--mut);margin-top:5px}
+  .plist{position:absolute;inset-inline-start:0;top:calc(100% + 6px);width:min(380px,92vw);max-height:min(62vh,480px);overflow:auto;background:var(--panel);border:1px solid var(--line2,var(--line));border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .prow{display:block;width:100%;text-align:start;background:transparent;border:1px solid transparent;padding:8px 10px;font-weight:400}
+  .prow:hover,.prow.on{background:var(--panel2);border-color:var(--line)}
+  .prow b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow.new{font-weight:700;color:var(--acc)}
+  .steps{display:flex;align-items:center;gap:4px;margin-inline:auto;min-width:0}
+  .step{display:flex;align-items:center;gap:7px;padding-block:4px;padding-inline:5px 11px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap}
+  .step b{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:11.5px}
+  .step:hover{color:var(--tx)}
+  .step.on{color:var(--tx);border-color:var(--pink);background:rgba(255,79,154,.14);background:color-mix(in srgb,var(--pink) 16%,transparent)}
+  .step.on b{background:var(--pink);border-color:var(--pink);color:#fff}
+  .pill{flex:0 1 auto;min-width:0;max-width:30vw;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill:empty{display:none}
+  .pill.run{color:var(--run);border-color:var(--run)} .pill.err{color:var(--err);border-color:var(--err)} .pill.go{color:var(--acc);border-color:var(--acc)}
+  .gear{flex:none;font-size:16px;padding:4px 9px}
+  #go{flex:none;display:inline-block;max-width:min(30vw,260px);overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:1180px){.step span{display:none}.step{padding:4px}.step.on span{display:inline}.step.on{padding-inline-end:11px}}
+  @media(max-width:860px){.pill{display:none}.brand span{display:none}}
+  @media(max-width:640px){
+    /* phone: two rows - the picker, the gear and the button on top, the 5 steps under them across the whole width */
+    .bar{flex-wrap:wrap;padding:8px 16px}
+    .pick{flex:1 1 0}.pickb{max-width:100%}
+    .steps{order:9;width:100%;justify-content:space-between;margin-inline:0}
+    #go{max-width:46vw;padding-inline:12px}
+  }
+
+  /* ---- a sentence for Claude: requests waiting for the member's Claude, a Short script, a page the browser kept from opening ---- */
+  .say{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+  .sayr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+  .sayt{flex:1 1 260px;min-width:0;color:var(--nl3,#c4cbda)}
+  .sayr code{max-width:100%;padding:3px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--acc);font:12.5px/1.4 Consolas,ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;user-select:all;overflow-wrap:anywhere}
+  .sayr a{font-weight:700}
+
+  /* ---- the step's own row: its pages (when it has more than one) and one plain line about it ---- */
+  .sub{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;border-bottom:1px solid var(--line)}
+  .views{display:inline-flex;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .views::-webkit-scrollbar{display:none}
+  .vw{flex:none;background:transparent;color:var(--mut);padding:6px 12px;border-radius:9px;font-weight:600;font-size:13px;white-space:nowrap}
+  .vw:hover{color:var(--tx)}
+  .vw.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2,var(--line))}
+  .hint{flex:1 1 320px;min-width:0;margin:0;font-size:13px;line-height:1.45;color:var(--mut)}
+  @media(max-width:640px){.sub{padding:6px 16px}.hint{display:none}.sub:has(>.views[hidden]){display:none}}
+
+  /* ---- the page shown: ONE at a time - the frame, or one panel of the research board ---- */
+  .stage{position:relative;flex:1 1 auto;min-height:240px}
+  .stage iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:var(--bg)}
+  .stage iframe.wait{visibility:hidden}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;padding:0 16px;text-align:center;color:var(--mut);font-size:14px}
+  .panel{position:absolute;inset:0;overflow:auto;padding:14px 14px 32px}   /* (the board's own gutter: its heading, tabs and cards
+     sat at 0 px from the window's edge, 2026-12-01) */
+  @media(max-width:640px){.panel{padding:12px 16px 28px}}
+
+  /* ---- the gear: the language, and the studio's other settings one click away (each in a new tab) ---- */
+  .drawer{position:fixed;top:52px;inset-inline-end:0;z-index:40;width:min(400px,94vw);max-height:calc(100dvh - 60px);overflow:auto;padding:14px;background:var(--panel);border:1px solid var(--line2,var(--line));border-inline-end:0;border-start-start-radius:14px;border-end-start-radius:14px;box-shadow:0 0 50px rgba(0,0,0,.5)}
+  .sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .drawer h2{margin:0;font-size:15px}
+  .lbl{display:block;margin:14px 0 5px;font-size:12.5px;color:var(--mut)}
+  .setl{list-style:none;margin:8px 0 0;padding:0} .setl li{margin:7px 0}
+</style>
+</head>
+<body>
+<div class="bar" role="banner">
+  <div class="brand"><i aria-hidden="true"></i><span data-i18n="na.bar.brand">Niche</span></div>
+  <div class="pick">
+    <button type="button" class="pickb" id="pickB" aria-haspopup="true" aria-expanded="false" aria-controls="pickList" data-i18n-title="na.bar.pick_title" title="Your niches - from My feeds"><span id="pickT"></span></button>
+    <div class="plist" id="pickList" hidden></div>
+  </div>
+  <div class="steps" id="steps" role="tablist" data-focus="niche-steps" data-i18n-aria-label="na.bar.steps_aria" aria-label="The 5 steps">
+    <button type="button" class="step" role="tab" id="st-find" data-step="find" aria-controls="stage" aria-selected="false" tabindex="-1"><b aria-hidden="true">1</b><span data-i18n="na.step.find">Find a niche</span></button>
+    <button type="button" class="step" role="tab" id="st-watch" data-step="watch" aria-controls="stage" aria-selected="false" tabindex="-1"><b aria-hidden="true">2</b><span data-i18n="na.step.watch">Watch it</span></button>
+    <button type="button" class="step" role="tab" id="st-study" data-step="study" aria-controls="stage" aria-selected="false" tabindex="-1"><b aria-hidden="true">3</b><span data-i18n="na.step.study">Study it</span></button>
+    <button type="button" class="step" role="tab" id="st-topic" data-step="topic" aria-controls="stage" aria-selected="false" tabindex="-1"><b aria-hidden="true">4</b><span data-i18n="na.step.topic">Pick a topic</span></button>
+    <button type="button" class="step" role="tab" id="st-make" data-step="make" aria-controls="stage" aria-selected="false" tabindex="-1"><b aria-hidden="true">5</b><span data-i18n="na.step.make">Script and video</span></button>
+  </div>
+  <span class="pill" id="pill" role="status" aria-live="polite"></span>
+  <button type="button" class="ghost sm gear" id="setB" aria-expanded="false" aria-controls="setDr" data-i18n-title="na.set.title" title="Settings" data-i18n-aria-label="na.set.title" aria-label="Settings">&#9881;</button>
+  <button type="button" class="primary" id="go" disabled></button>
+</div>
+<div class="say" id="say" aria-live="polite" hidden></div>
+<div class="sub" id="sub">
+  <div class="views" id="views" role="group" data-i18n-aria-label="na.bar.views_aria" aria-label="The pages of this step" hidden></div>
+  <p class="hint" id="hint"></p>
+</div>
+
+<main class="stage" id="stage" role="tabpanel" aria-labelledby="st-find">
+  <div class="loading" id="loading" aria-hidden="true" data-i18n="common.loading">Loading&hellip;</div>
+  <iframe id="frame" class="wait" allow="clipboard-write"></iframe>
+  <!-- the research board's panels (/static/nicheboard.js mounts them; without it they stay hidden) -->
+  <section class="panel" id="vBoard" hidden></section>
+  <section class="panel" id="vSaved" hidden></section>
+  <section class="panel" id="chCard" hidden></section>
+  <section class="panel" id="txPanel" hidden></section>
+</main>
+
+<div class="drawer" id="setDr" hidden role="dialog" data-i18n-aria-label="na.set.title" aria-label="Settings">
+  <div class="sh"><h2 data-i18n="na.set.title">Settings</h2><button type="button" class="x" id="setX" data-i18n-title="common.close" title="Close" data-i18n-aria-label="common.close" aria-label="Close">&times;</button></div>
+  <label class="lbl" for="setLang" data-i18n="na.set.lang">Language</label>
+  <select id="setLang"></select>
+  <span class="lbl" data-i18n="na.set.more">More settings - each one opens in the studio, in a new tab</span>
+  <ul class="setl">
+    <li><a href="/#proxies&focus=proxy-add" target="_blank" rel="noopener" data-i18n="na.set.proxies">Download proxies - more lanes for your feeds and searches</a></li>
+    <li><a href="/#gemini&focus=gemini-key" target="_blank" rel="noopener" data-i18n="na.set.gemini">Gemini key - your videos are planned in minutes</a></li>
+    <li><a href="/" target="_blank" rel="noopener" data-i18n="na.set.studio">Open the full studio</a></li>
+  </ul>
+</div>
+<script src="/static/ask.js"></script>          <!-- say(): the studio's own message box - never the browser's confirm / alert / prompt -->
+<script src="/static/copytext.js"></script>     <!-- copyText(): a sentence for Claude, also inside an app window and the Browser pane -->
+<script src="/static/nicheboard.js"></script>   <!-- the research board (All videos, Saved, the channel card, the transcript): a missing file = its panels stay hidden -->
+<script src="/static/nicheapp.js"></script>
+<script src="/static/restart.js"></script>
+</body>
+</html>

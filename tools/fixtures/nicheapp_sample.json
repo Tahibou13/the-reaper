@@ -1,0 +1,1008 @@
+{
+ "_about": "Made-up answers of the Niche window's API, written by tools/nicheapp_selftest.py --write-sample from its fixtures (every id, title and number is invented). The shapes are checked by that test on every run; the rules behind each number: python -m app.nicheapp. Times are epoch seconds; *_late = days the numbers may be older than *_at.",
+ "GET /api/nicheapp/videos": {
+  "rows": [
+   {
+    "id": "zzFl0000005",
+    "title": "Made-up long upload number 5",
+    "channel": "Made-up Full Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": false,
+    "secs": 600,
+    "views": 61000,
+    "views_at": 1796065200,
+    "views_late": 0,
+    "views_src": "search",
+    "age_days": 18.62,
+    "age_lo": 16.0,
+    "age_hi": 21.25,
+    "age_exact": false,
+    "vph": 145.1,
+    "xn": null,
+    "xc": 6.0,
+    "xc_n": 30,
+    "xc_how": "long",
+    "xc_at": 1795910400,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": 1.22,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": null,
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "search",
+      "at": 1796065200,
+      "label": "made up words",
+      "key": "aaaa000000000001"
+     },
+     {
+      "kind": "search",
+      "at": 1795910400,
+      "label": "other made-up words",
+      "key": "bbbb000000000002"
+     },
+     {
+      "kind": "run",
+      "at": 1795996800,
+      "label": "made-up seed words",
+      "rid": "20261130-000000",
+      "late": 3
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzFeedHot01",
+    "title": "Made-up hot niche video",
+    "channel": "Made-up Feed Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": false,
+    "secs": 900,
+    "views": 480000,
+    "views_at": 1796072400,
+    "views_late": 0,
+    "views_src": "feed",
+    "age_days": 2.62,
+    "age_lo": 2.12,
+    "age_hi": 3.12,
+    "age_exact": false,
+    "vph": 8000.0,
+    "xn": 119.9,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_listed",
+    "xc_at": null,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": 9.6,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": "close",
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "feed",
+      "at": 1796072400,
+      "label": "Made-up Niche",
+      "sid": "sec00001"
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": true
+   },
+   {
+    "id": "zzFs0000003",
+    "title": "Made-up short number 3",
+    "channel": "Made-up Full Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": true,
+    "secs": null,
+    "views": 9000,
+    "views_at": 1795910400,
+    "views_late": 0,
+    "views_src": "channel",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null,
+    "age_exact": null,
+    "vph": null,
+    "xn": null,
+    "xc": 9.0,
+    "xc_n": 12,
+    "xc_how": "shorts",
+    "xc_at": 1795910400,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": null,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": null,
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "run",
+      "at": 1795996800,
+      "label": "made-up seed words",
+      "rid": "20261130-000000",
+      "late": 3
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzStart0001",
+    "title": "Made-up breakout of the week",
+    "channel": "Made-up Light Channel",
+    "cid": "UCzzNicheAppLightChn0003",
+    "short": null,
+    "secs": null,
+    "views": 20000,
+    "views_at": 1796061600,
+    "views_late": 1,
+    "views_src": "start",
+    "age_days": 4.25,
+    "age_lo": 0.25,
+    "age_hi": 8.25,
+    "age_exact": false,
+    "vph": null,
+    "xn": null,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "light",
+    "xc_at": null,
+    "subs": 1250,
+    "subs_at": 1796061600,
+    "subs_late": 1,
+    "vps": null,
+    "ch_age_m": null,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": null,
+    "niches": [],
+    "src": [
+     {
+      "kind": "start",
+      "at": 1796061600,
+      "label": "History",
+      "rid": "20261130-180000",
+      "niche": "history",
+      "late": 1
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzFs0000007",
+    "title": "Made-up top short",
+    "channel": "Made-up Full Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": true,
+    "secs": 30,
+    "views": 2500,
+    "views_at": 1795910400,
+    "views_late": 0,
+    "views_src": "channel",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null,
+    "age_exact": null,
+    "vph": null,
+    "xn": null,
+    "xc": null,
+    "xc_n": 12,
+    "xc_how": "fallback",
+    "xc_at": 1795910400,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": null,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": null,
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "shorts",
+      "at": 1796040000,
+      "label": "Made-up Full Channel",
+      "late": 3,
+      "fallback": true
+     }
+    ],
+    "fallback": true,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzVidCach01",
+    "title": "Made-up watched video",
+    "channel": "Made-up Other Channel",
+    "cid": "UCzzNicheAppNoCacheC0004",
+    "short": false,
+    "secs": 640,
+    "views": 12345,
+    "views_at": 1795824000,
+    "views_late": 0,
+    "views_src": "video",
+    "age_days": 10.0,
+    "age_lo": 10.0,
+    "age_hi": 10.0,
+    "age_exact": true,
+    "vph": 73.5,
+    "xn": null,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_read",
+    "xc_at": null,
+    "subs": 777,
+    "subs_at": 1795824000,
+    "subs_late": 0,
+    "vps": 15.888,
+    "ch_age_m": null,
+    "faceless": null,
+    "face": null,
+    "ch_face": null,
+    "lang": null,
+    "prox": null,
+    "niches": [],
+    "src": [
+     {
+      "kind": "video",
+      "at": 1795824000
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzScript001",
+    "title": "Made-up scripted video",
+    "channel": "Made-up Full Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": false,
+    "secs": 900,
+    "views": 33000,
+    "views_at": 1795996800,
+    "views_late": 0,
+    "views_src": "script",
+    "age_days": 10.5,
+    "age_lo": 10.0,
+    "age_hi": 11.0,
+    "age_exact": true,
+    "vph": 144.7,
+    "xn": null,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_listed",
+    "xc_at": null,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": 0.66,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": null,
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "script",
+      "at": 1795996800
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": true,
+    "sim": false
+   },
+   {
+    "id": "zzSrchMid01",
+    "title": "Made-up two minute result",
+    "channel": "Made-up Other Channel",
+    "cid": "UCzzNicheAppNoCacheC0004",
+    "short": null,
+    "secs": 120,
+    "views": 7000,
+    "views_at": 1796065200,
+    "views_late": 0,
+    "views_src": "search",
+    "age_days": 3.73,
+    "age_lo": 3.21,
+    "age_hi": 4.25,
+    "age_exact": false,
+    "vph": 82.8,
+    "xn": null,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_read",
+    "xc_at": null,
+    "subs": null,
+    "subs_at": null,
+    "subs_late": 0,
+    "vps": null,
+    "ch_age_m": null,
+    "faceless": null,
+    "face": null,
+    "ch_face": null,
+    "lang": null,
+    "prox": null,
+    "niches": [],
+    "src": [
+     {
+      "kind": "search",
+      "at": 1796065200,
+      "label": "made up words",
+      "key": "aaaa000000000001"
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzFeedNoA01",
+    "title": "Made-up video with no age",
+    "channel": "Made-up Feed Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": false,
+    "secs": 600,
+    "views": 1200,
+    "views_at": 1796072400,
+    "views_late": 0,
+    "views_src": "feed",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null,
+    "age_exact": null,
+    "vph": null,
+    "xn": null,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_listed",
+    "xc_at": null,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": null,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": "near",
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "feed",
+      "at": 1796072400,
+      "label": "Made-up Niche",
+      "sid": "sec00001"
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   },
+   {
+    "id": "zzFeedCar01",
+    "title": "Made-up video kept from before",
+    "channel": "Made-up Feed Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": false,
+    "secs": 600,
+    "views": 2400,
+    "views_at": 1796079600,
+    "views_late": 7,
+    "views_src": "feed",
+    "age_days": 7.04,
+    "age_lo": 3.04,
+    "age_hi": 11.04,
+    "age_exact": false,
+    "vph": 28.6,
+    "xn": null,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_listed",
+    "xc_at": null,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": 0.048,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": "near",
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "feed",
+      "at": 1796079600,
+      "label": "Made-up Niche",
+      "sid": "sec00001",
+      "late": 7
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": false
+   }
+  ],
+  "strip": [
+   {
+    "id": "zzFeedHot01",
+    "title": "Made-up hot niche video",
+    "channel": "Made-up Feed Channel",
+    "cid": "UCzzNicheAppFullChan0001",
+    "short": false,
+    "secs": 900,
+    "views": 480000,
+    "views_at": 1796072400,
+    "views_late": 0,
+    "views_src": "feed",
+    "age_days": 2.62,
+    "age_lo": 2.12,
+    "age_hi": 3.12,
+    "age_exact": false,
+    "vph": 8000.0,
+    "xn": 119.9,
+    "xc": null,
+    "xc_n": null,
+    "xc_how": "not_listed",
+    "xc_at": null,
+    "subs": 50000,
+    "subs_at": 1795910400,
+    "subs_late": 0,
+    "vps": 9.6,
+    "ch_age_m": 13.3,
+    "faceless": null,
+    "face": null,
+    "ch_face": "unclear",
+    "lang": "other",
+    "prox": "close",
+    "niches": [
+     "sec00001"
+    ],
+    "src": [
+     {
+      "kind": "feed",
+      "at": 1796072400,
+      "label": "Made-up Niche",
+      "sid": "sec00001"
+     }
+    ],
+    "fallback": false,
+    "saved": false,
+    "hidden": false,
+    "tx": false,
+    "sim": true
+   }
+  ],
+  "counts": {
+   "all": 31,
+   "in_type": 31,
+   "shown": 31,
+   "cap": 1500,
+   "type": "all",
+   "long": 24,
+   "shorts": 5,
+   "type_unknown": 2,
+   "views": 31,
+   "age": 25,
+   "age_exact": 2,
+   "vph": 24,
+   "xc": 2,
+   "xn": 13,
+   "subs": 24,
+   "vps": 17,
+   "ch_age": 22,
+   "secs": 28,
+   "faceless": 2,
+   "lang": 23,
+   "tx": 1,
+   "sim": 1,
+   "src": {
+    "feed": 17,
+    "run": 4,
+    "search": 6,
+    "start": 1,
+    "shorts": 2,
+    "video": 1,
+    "script": 1
+   }
+  },
+  "read_at": 1796083200
+ },
+ "GET /api/nicheapp/channel/<cid> (full read)": {
+  "id": "UCzzNicheAppFullChan0001",
+  "read": "full",
+  "at": 1795910400,
+  "name": "Made-up Full Channel",
+  "handle": "@madeupfull",
+  "url": "https://www.youtube.com/channel/UCzzNicheAppFullChan0001",
+  "country": "United States",
+  "subs": 50000,
+  "subs_at": 1795910400,
+  "age_months": 13.3,
+  "age_read": true,
+  "kind": "long",
+  "per_week": 2.41,
+  "uploads_90d": 31,
+  "per_week_floor": false,
+  "last_upload_days": 0,
+  "last_upload_at": 1795910400,
+  "avg_minutes": 10.0,
+  "median_views": 10000,
+  "median_short_views": 1000,
+  "n": 30,
+  "n_shorts": 12,
+  "thin": false,
+  "views_per_sub": 0.2,
+  "short_views_per_sub": 0.02,
+  "hit_rate": 0.03,
+  "best_x": 6.0,
+  "best_short_x": 9.0,
+  "face": "unclear",
+  "lang": "other",
+  "flags": [],
+  "checks": {
+   "one_hit": null,
+   "left_hit": null,
+   "stopped": null,
+   "slow_cadence": null,
+   "long30": {
+    "n": 0,
+    "med": 0
+   },
+   "ceiling": {
+    "revenue": [
+     123,
+     592
+    ],
+    "under_10k": true
+   },
+   "active_since": null
+  },
+  "estimate": {
+   "monthly_views": [
+    125962,
+    203643
+   ],
+   "revenue": [
+    123,
+    592
+   ],
+   "rpm": {
+    "key": "general",
+    "label": "General / mixed",
+    "low": 2,
+    "high": 6
+   },
+   "rpm_mult": 0.5,
+   "ypp": "meets_bar",
+   "basis": {
+    "long": "uploads_90d",
+    "shorts": "lifetime"
+   }
+  },
+  "opportunity": {
+   "score": 30,
+   "why": [
+    "2 video(s) at 5x+ median"
+   ]
+  },
+  "uploads": [
+   {
+    "id": "zzFl0000000",
+    "title": "Made-up long upload number 0",
+    "views": 50000,
+    "secs": 600,
+    "short": false,
+    "xc": 5.0,
+    "xc_how": "growing",
+    "age_days": 2.06,
+    "age_lo": 2.02,
+    "age_hi": 2.1
+   },
+   {
+    "id": "zzFl0000001",
+    "title": "Made-up long upload number 1",
+    "views": 30000,
+    "secs": 600,
+    "short": false,
+    "xc": 3.0,
+    "xc_how": "growing",
+    "age_days": 5.52,
+    "age_lo": 5.0,
+    "age_hi": 6.04
+   },
+   {
+    "id": "zzFl0000002",
+    "title": "Made-up long upload number 2",
+    "views": 10000,
+    "secs": 600,
+    "short": false,
+    "xc": 1.0,
+    "xc_how": "long",
+    "age_days": 8.52,
+    "age_lo": 8.0,
+    "age_hi": 9.04
+   }
+  ],
+  "shorts": [
+   {
+    "id": "zzFs0000000",
+    "title": "Made-up short number 0",
+    "views": 1000,
+    "secs": null,
+    "short": true,
+    "xc": 1.0,
+    "xc_how": "shorts",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null
+   },
+   {
+    "id": "zzFs0000001",
+    "title": "Made-up short number 1",
+    "views": 1000,
+    "secs": null,
+    "short": true,
+    "xc": 1.0,
+    "xc_how": "shorts",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null
+   },
+   {
+    "id": "zzFs0000002",
+    "title": "Made-up short number 2",
+    "views": 1000,
+    "secs": null,
+    "short": true,
+    "xc": 1.0,
+    "xc_how": "shorts",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null
+   }
+  ],
+  "outliers": [
+   {
+    "id": "zzFl0000005",
+    "title": "Made-up long upload number 5",
+    "views": 60000,
+    "secs": 600,
+    "short": false,
+    "xc": 6.0,
+    "xc_how": "long",
+    "age_days": 19.52,
+    "age_lo": 16.0,
+    "age_hi": 23.04
+   },
+   {
+    "id": "zzFl0000000",
+    "title": "Made-up long upload number 0",
+    "views": 50000,
+    "secs": 600,
+    "short": false,
+    "xc": 5.0,
+    "xc_how": "growing",
+    "age_days": 2.06,
+    "age_lo": 2.02,
+    "age_hi": 2.1
+   },
+   {
+    "id": "zzFl0000001",
+    "title": "Made-up long upload number 1",
+    "views": 30000,
+    "secs": 600,
+    "short": false,
+    "xc": 3.0,
+    "xc_how": "growing",
+    "age_days": 5.52,
+    "age_lo": 5.0,
+    "age_hi": 6.04
+   }
+  ],
+  "short_outliers": [
+   {
+    "id": "zzFs0000003",
+    "title": "Made-up short number 3",
+    "views": 9000,
+    "secs": null,
+    "short": true,
+    "xc": 9.0,
+    "xc_how": "shorts",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null
+   },
+   {
+    "id": "zzFs0000007",
+    "title": "Made-up short number 7",
+    "views": 2500,
+    "secs": null,
+    "short": true,
+    "xc": 2.5,
+    "xc_how": "shorts",
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null
+   }
+  ]
+ },
+ "GET /api/nicheapp/channel/<cid> (light read)": {
+  "id": "UCzzNicheAppLightChn0003",
+  "read": "light",
+  "at": 1795219200,
+  "name": "Made-up Light Channel",
+  "url": "https://www.youtube.com/channel/UCzzNicheAppLightChn0003",
+  "subs": 1200,
+  "subs_at": 1795219200,
+  "age_months": null,
+  "age_read": false,
+  "face": "unclear",
+  "lang": "other",
+  "median_views": 545,
+  "n": 30,
+  "median_short_views": null,
+  "n_shorts": 0,
+  "per_week": 2.33,
+  "per_week_floor": false,
+  "uploads_90d": 30,
+  "last_upload_days": 5,
+  "last_upload_at": 1795219200,
+  "uploads": [
+   {
+    "id": "zzLi0000000",
+    "title": "Made-up light upload 0",
+    "views": 400,
+    "secs": 500,
+    "short": false,
+    "xc": null,
+    "xc_how": "light",
+    "age_days": 15.52,
+    "age_lo": 15.0,
+    "age_hi": 16.04
+   },
+   {
+    "id": "zzLi0000001",
+    "title": "Made-up light upload 1",
+    "views": 410,
+    "secs": 500,
+    "short": false,
+    "xc": null,
+    "xc_how": "light",
+    "age_days": 17.52,
+    "age_lo": 17.0,
+    "age_hi": 18.04
+   },
+   {
+    "id": "zzLi0000002",
+    "title": "Made-up light upload 2",
+    "views": 420,
+    "secs": 500,
+    "short": false,
+    "xc": null,
+    "xc_how": "light",
+    "age_days": 19.52,
+    "age_lo": 19.0,
+    "age_hi": 20.04
+   }
+  ],
+  "shorts": []
+ },
+ "GET /api/nicheapp/channel/<cid> (never read)": {
+  "id": "UCzzNicheAppNoCacheC0004",
+  "read": false
+ },
+ "GET /api/nicheapp/transcript/<vid>": {
+  "id": "zzScript001",
+  "read": true,
+  "at": 1795996800,
+  "title": "Made-up scripted video",
+  "channel": "Made-up Full Channel",
+  "secs": 900,
+  "lang": "en",
+  "lines": [
+   {
+    "t": 0.0,
+    "text": "made up words of the intro and a second made up line then a third"
+   },
+   {
+    "t": 9.0,
+    "text": "a fourth line after a pause"
+   }
+  ],
+  "text": null,
+  "cut": false,
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Intro"
+   },
+   {
+    "t": 120.5,
+    "title": "Part one"
+   }
+  ],
+  "heat": {
+   "step": 9.0,
+   "v": [
+    0.2,
+    0.3,
+    0.9,
+    0.4,
+    0.3,
+    0.2,
+    0.1,
+    0.1,
+    0.5,
+    0.2
+   ]
+  },
+  "peaks": [
+   {
+    "t": 22.5,
+    "v": 0.9
+   },
+   {
+    "t": 76.5,
+    "v": 0.5
+   }
+  ]
+ },
+ "GET /api/nicheapp/transcript/<vid> (no captions kept)": {
+  "id": "zzScript002",
+  "read": true,
+  "at": 1795996800,
+  "title": null,
+  "channel": null,
+  "secs": null,
+  "lang": null,
+  "lines": [],
+  "text": "a made-up transcript kept with no caption timings",
+  "cut": false,
+  "chapters": [],
+  "heat": null,
+  "peaks": []
+ },
+ "GET /api/nicheapp/transcript/<vid> (never read)": {
+  "id": "zzNotRead01",
+  "read": false
+ },
+ "GET /api/nicheapp/similar/<vid>": {
+  "id": "zzFeedHot01",
+  "kept": true,
+  "at": 1796065200,
+  "items": [
+   {
+    "id": "zzSimilar01",
+    "title": "Made-up next video",
+    "channel": "Made-up Other Channel",
+    "cid": "UCzzNicheAppNoCacheC0004",
+    "views": 12000,
+    "secs": 720,
+    "short": false,
+    "live": false,
+    "age_days": 24.71,
+    "age_lo": 21.21,
+    "age_hi": 28.21,
+    "vph": 20.4
+   },
+   {
+    "id": "zzSimilar02",
+    "title": "Made-up next short #shorts",
+    "channel": "Made-up Other Channel",
+    "cid": "UCzzNicheAppNoCacheC0004",
+    "views": 1100000,
+    "secs": 30,
+    "short": true,
+    "live": false,
+    "age_days": 4.71,
+    "age_lo": 4.21,
+    "age_hi": 5.21,
+    "vph": 10185.2
+   },
+   {
+    "id": "zzSimilar03",
+    "title": "Made-up undated video",
+    "channel": "Made-up Other Channel",
+    "cid": null,
+    "views": 800,
+    "secs": 480,
+    "short": false,
+    "live": false,
+    "age_days": null,
+    "age_lo": null,
+    "age_hi": null,
+    "vph": null
+   }
+  ]
+ },
+ "GET /api/nicheapp/similar/<vid> (none kept)": {
+  "id": "zzNotKept01",
+  "kept": false
+ },
+ "POST /api/nicheapp/open": {
+  "window": true
+ },
+ "errors": {
+  "404 a bad id": {
+   "error": "id"
+  },
+  "400 POST /api/nicheapp/open": {
+   "error": "step"
+  },
+  "400 GET /api/nicheapp/videos?type=": {
+   "error": "type"
+  },
+  "500 a file the reader cannot handle": {
+   "error": "read"
+  }
+ }
+}

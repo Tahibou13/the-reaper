@@ -1,0 +1,438 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language + the look: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, as on every page of the studio -->
+<script src="/static/appwin.js" defer></script>   <!-- this window says it is open (Claude's start opens no second one) + the pin tip, once -->
+<title data-i18n="ed.page.title">Editor · The Reaper</title>
+<link rel="manifest" href="/static/editor_manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="/static/px/editor_192.png" />
+<meta name="theme-color" content="#0d0618" />
+<!-- The Editor window (2026-11-30): ONE video in its own window - a slim top bar, a preview, a timeline that fills in while Claude
+     works. No tab bar of the main studio. Three steps: 1 Your video (a small request form: the SAME POST /api/upload as HOME's Send)
+     - 2 Timeline (look, leave a note on a shot for Claude) - 3 Render (Approve, then the finished video). The window never edits by
+     itself. Under the preview, a box of its own (#fxBox): the timeline in CapCut / Premiere Pro - HOME's own exports, started by
+     the member's click. Its logic: /static/editor.js; its data: app/editor_api.py (GET /api/editor/...). Colours are the studio's tokens (Night
+     look by default: theme.css), layout uses logical properties; the timeline itself always runs left to right (dir="ltr"), like
+     a player's bar. -->
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  button:disabled{cursor:default}
+  :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .primary{display:inline-flex;align-items:center;background:var(--acc);color:#1b1400;border-radius:10px;padding:9px 18px;font-weight:800;white-space:nowrap;text-decoration:none}
+  .primary:disabled{opacity:.38}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .sm{padding:5px 11px;font-size:12.5px;border-radius:9px}
+  .muted{color:var(--mut)}
+  .grow{flex:1 1 auto}
+  textarea,input[type=text],select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font:inherit}
+  textarea{resize:vertical;min-height:56px;display:block}
+  .lbl{display:block;margin:12px 0 5px;font-size:12.5px;color:var(--mut)}
+  .row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .x{background:transparent;border:1px solid var(--line);border-radius:9px;padding:1px 10px;font-size:17px;line-height:1.35;color:var(--tx)}
+
+  /* ---- the top bar: brand, the video picker, the 3 steps, the small pill, ONE coloured button ---- */
+  .bar{flex:none;position:relative;z-index:20;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;background:rgba(var(--bg-rgb,7,8,12),.86);border-bottom:1px solid var(--line2,var(--line))}
+  .brand{flex:none;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;white-space:nowrap}
+  .brand i{width:26px;height:28px;background:url(/static/px/reaper.png) center/contain no-repeat;image-rendering:pixelated}
+  .pick{position:relative;min-width:0;flex:0 1 auto}
+  .pickb{display:flex;align-items:center;gap:8px;max-width:min(32vw,340px);background:var(--panel2);border:1px solid var(--line);padding:7px 12px;font-weight:600}
+  .pickb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pickb::after{content:"";flex:none;border:5px solid transparent;border-top-color:var(--mut);margin-top:5px}
+  .plist{position:absolute;inset-inline-start:0;top:calc(100% + 6px);width:min(440px,92vw);max-height:min(62vh,520px);overflow:auto;background:var(--panel);border:1px solid var(--line2,var(--line));border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;width:100%;text-align:start;background:transparent;border:1px solid transparent;padding:8px 10px;font-weight:400}
+  .prow:hover,.prow.on{background:var(--panel2);border-color:var(--line)}
+  .prow.new{display:block;font-weight:700;color:var(--acc)}
+  .prow b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow span{grid-column:1;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow i{grid-column:2;grid-row:1;justify-self:end;font-style:normal;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .prow i.running{color:var(--run);border-color:var(--run)} .prow i.done{color:var(--ok);border-color:var(--ok)} .prow i.error,.prow i.interrupted{color:var(--err);border-color:var(--err)}
+  .prow em{grid-column:2;grid-row:2;justify-self:end;font-style:normal;font-size:11.5px;color:var(--acc)}
+  .pempty{padding:10px;color:var(--mut);font-size:13px}
+  .steps{display:flex;align-items:center;gap:6px;list-style:none;margin:0 auto;padding:0;font-size:13px;color:var(--mut)}
+  .steps li{display:flex;align-items:center;gap:7px;padding-block:4px;padding-inline:5px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .steps li b{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:11.5px}
+  .steps li.on{color:var(--tx);border-color:var(--pink);background:rgba(255,79,154,.14);background:color-mix(in srgb,var(--pink) 16%,transparent)}
+  .steps li.on b{background:var(--pink);border-color:var(--pink);color:#fff}
+  .steps li.done b{background:var(--ok);border-color:var(--ok);color:#04121f}
+  .pill{flex:0 1 auto;min-width:0;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill:empty{display:none}
+  .pill.ok{color:var(--ok);border-color:var(--ok)} .pill.run{color:var(--run);border-color:var(--run)} .pill.err{color:var(--err);border-color:var(--err)} .pill.go{color:var(--acc);border-color:var(--acc)}
+  @media(max-width:1020px){.steps li span{display:none}.steps li{padding:4px}.brand span{display:none}}
+  @media(max-width:700px){.pill{display:none}}
+
+  /* ---- step 1: Your video (a deliberately small form) ---- */
+  .new{flex:1 1 auto;min-height:0;overflow:auto;padding:22px 16px 60px}
+  .col{max-width:840px;margin:0 auto}
+  .new h1{margin:0;font-size:26px;line-height:1.2}
+  .new h2{margin:22px 0 2px;font-size:17px}
+  .lead{margin:6px 0 6px;color:var(--nl3,#c4cbda);font-size:15px}
+  .seg{display:inline-flex;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .seg button{background:transparent;color:var(--mut);padding:7px 14px;border-radius:9px}
+  .seg button.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2,var(--line))}
+  .drop{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--panel)}
+  .drop.hover,.drop:hover{border-color:var(--pink)}
+  .drop b{display:block;font-size:15.5px} .drop span{color:var(--mut);font-size:12.5px}
+  .drop em{display:block;margin-top:8px;font-style:normal;color:var(--ok);font-weight:700;overflow-wrap:anywhere}
+  .drop em:empty{display:none}
+  #boxScript textarea{margin-top:10px;min-height:150px}
+  .styles{display:flex;gap:10px;overflow-x:auto;padding:8px 3px 12px;scroll-snap-type:x proximity}
+  .sc{flex:none;width:178px;text-align:start;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;font-weight:400;scroll-snap-align:start}
+  .sc:hover{border-color:var(--mut)}
+  .sc .ph{display:block;position:relative;aspect-ratio:16/9;background:var(--nd0,#05070b)}
+  .sc .ph img,.sc .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .sc .ph i{position:absolute;top:6px;inset-inline-start:6px;z-index:1;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.05em;background:var(--acc);color:#1b1400;border-radius:999px;padding:1px 7px}
+  .sc b{display:block;padding:8px 10px 0;font-size:13.5px}
+  .sc .ni{display:block;padding:2px 10px 10px;font-size:11.5px;color:var(--mut);line-height:1.35}
+  .sc.on{border-color:var(--pink);box-shadow:var(--glow,0 0 0 3px rgba(255,79,154,.25))}
+  .why{min-height:22px;margin:14px 0 0;color:var(--acc);font-weight:600}
+  .more{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
+  .more summary{cursor:pointer;font-weight:700;font-size:14px}
+  .more[open] summary{margin-bottom:6px}
+  .more p{margin:14px 0 2px;font-size:12.5px} .more a{color:var(--cyan)}
+  .own{margin:12px 0 6px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px} .own .lbl{margin-top:0;color:var(--tx);font-weight:600}
+  .own .drop.sm{padding:12px 10px;margin-top:6px} .own .drop.sm b{font-size:13px} .own .drop.busy{opacity:.55;pointer-events:none}
+  .ownon{font-size:13px;margin:4px 0 6px;color:var(--lime)} .own #ownMsg{margin:6px 0 0;font-size:12.5px;min-height:1em}
+  .ownst{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--mut)}
+  .ownst input{width:84px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font:inherit}
+  .b.fb.own .bdg{color:var(--lime)}
+  .msg .ways{margin:10px 0 0;font-size:12.5px} .msg .ways a{color:var(--cyan)}
+  .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0 12px}
+  .way{display:block;text-align:start;background:var(--panel2);border:2px solid var(--line);color:var(--tx);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;line-height:1.3}
+  .way:hover{border-color:var(--mut)} .way.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb,255,210,63),.18)}
+  .way b{display:block;font-size:14px} .way span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px} .way b span{display:inline;font-size:inherit;color:inherit;margin:0}
+  .waybox{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)} .waybox .lbl:first-child{margin-top:0}
+  .waybox p{margin:8px 0 0;font-size:12.5px} .waybox a{color:var(--cyan)} .waybox .cmd{margin-top:10px}
+  .gear{font-size:16px;padding:4px 9px}
+  .setdr{position:fixed;top:52px;z-index:40} .setl{list-style:none;margin:8px 0 0;padding:0} .setl li{margin:7px 0} .setl a{color:var(--cyan)} .setdr .lbl{margin-top:14px} .setp{margin:6px 0 8px;font-size:13px;color:var(--mut)} .setp.err{border:0;color:var(--err)} .setp[hidden]{display:none}
+  .setck{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-size:13px;cursor:pointer} .setck input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--pink)}
+  .hear{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px;font-size:12.5px}
+  .more .lbl{margin-top:14px;font-size:13.5px;font-weight:600;color:var(--tx)} .more .lbl .muted{font-weight:400;font-size:12.5px;margin-inline-start:6px}
+  .ron{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--nd0,#1b1400);background:var(--acc);border-radius:999px;padding:1px 7px;margin-inline-start:8px;vertical-align:1px}
+
+  /* ---- steps 2 + 3: the preview with its side panel, then the timeline ---- */
+  .work{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+  .stage{flex:1 1 auto;min-height:150px;display:flex}
+  .pv{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px}
+  .pvbox{flex:1 1 auto;min-height:0;position:relative;display:grid;place-items:center;background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .pvbox video,.pvbox>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .msg{max-width:580px;padding:18px;text-align:center}
+  .msg b{display:block;font-size:19px;line-height:1.3}
+  .msg p{margin:8px 0 0;color:var(--nl3,#c4cbda)}
+  .cmd{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:14px;background:var(--panel2);border:1px solid var(--acc);border-radius:12px;padding-block:6px;padding-inline:14px 6px}
+  .cmd code{font:13.5px/1.4 Consolas,ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;user-select:all;overflow-wrap:anywhere}
+  .link{display:block;margin:12px auto 0;background:none;border:0;padding:0;color:var(--cyan);font-weight:600;text-decoration:underline}
+  .pvcap{flex:none;min-height:20px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--mut)}
+  .pvcap b{color:var(--tx)} .pvcap .warn{color:var(--acc)}
+  /* ---- CapCut / Premiere Pro (HOME's own exports): a box of its own under the preview - never part of the preview's redraw ---- */
+  .fx{flex:none;max-height:46%;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .fx .fxt{display:block;font-size:14px;line-height:1.35}
+  .fx p{margin:6px 0 0;font-size:12.5px;color:var(--nl3,#c4cbda)}
+  .fx ul{margin:6px 0 0;padding-inline-start:18px;font-size:12.5px;color:var(--acc)}
+  .fx .cmd{margin-block-start:8px}
+  .fx .fxa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+  .fx .fxa a{display:inline-flex;align-items:center;font-weight:700;text-decoration:none;color:var(--tx)}
+  .fx .fxe{color:var(--err)} .fx .fxp{color:var(--acc)}
+  .fx .lnk{background:none;border:0;padding:0;border-radius:0;color:var(--cyan);font-weight:600;font-size:inherit;text-decoration:underline}
+  .fxbar{height:6px;margin-top:8px;border-radius:999px;background:var(--panel2);overflow:hidden}
+  .fxbar i{display:block;height:100%;border-radius:999px;background:var(--pink)}
+  .dl{display:inline-flex;align-items:center;border-radius:10px;padding:9px 16px;font-weight:700;white-space:nowrap;text-decoration:none}
+  .side{flex:none;width:clamp(250px,28vw,360px);overflow:auto;padding:14px;background:var(--panel);border-inline-start:1px solid var(--line)}
+  .side h2,.drawer h2{margin:0;font-size:15px}
+  .big{display:flex;align-items:baseline;gap:10px;margin:8px 0 10px} .big b{font-size:34px;font-weight:900;line-height:1}
+  .pl{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+  .pl li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:1px 8px;color:var(--mut);font-size:13px}
+  .pl li i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);justify-self:center}
+  .pl li.done{color:var(--tx)} .pl li.done i{background:var(--ok);border-color:var(--ok)}
+  .pl li.now{color:var(--tx);font-weight:700;font-size:14.5px} .pl li.now i{background:var(--pink);border-color:var(--pink);animation:edpulse 1.4s ease-in-out infinite}
+  .pl li b{font-weight:700;font-size:12px}
+  .pl li em{grid-column:2 / -1;font-style:normal;font-weight:400;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+  @keyframes edpulse{50%{opacity:.35}}
+  .closeok{margin:12px 0 6px;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
+  .sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .kv{margin:9px 0 0} .kv>span{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+  .kv p{margin:1px 0 0;overflow-wrap:anywhere} .kv a{color:var(--cyan)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600}
+  .chip:hover:not(:disabled){border-color:var(--pink)}
+  .note{position:relative;margin-top:8px;padding:8px 10px;padding-inline-end:34px;border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:10px;background:var(--panel2);font-size:13px;overflow-wrap:anywhere}
+  .note.done{border-inline-start-color:var(--ok)}
+  .note .who{display:block;font-size:11.5px;color:var(--mut)}
+  .note .tags{font-weight:700}
+  .note .re{display:block;margin-top:3px;color:var(--ok);font-size:12.5px}
+  .note .del{position:absolute;top:6px;inset-inline-end:6px;background:transparent;border:0;padding:0 6px;font-size:16px;line-height:1.3;color:var(--mut)}
+  .note .del:hover{color:var(--err)}
+  .note[data-shot]{cursor:pointer}
+
+  .tl{flex:none;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line2,var(--line));
+      --h-ruler:20px;--h-words:38px;--h-foot:62px;--h-gfx:26px;--h-voice:38px;--h-sound:24px}
+  .tlbar{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 12px}
+  .tlbar .n{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;border-radius:999px;background:var(--acc);color:#1b1400;font-size:11px;font-weight:900}
+  .zoom{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)} .zoom input{width:130px;accent-color:var(--pink)}
+  .tlgrid{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);border-top:1px solid var(--line)}
+  .heads{border-inline-end:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+  .heads div{display:flex;align-items:center;padding-inline:10px;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
+  .scroll{position:relative;overflow-x:auto;overflow-y:hidden}
+  .track{position:relative;width:calc(var(--dur,1) * var(--pps,10) * 1px);min-width:100%}
+  .lane{position:relative;border-bottom:1px solid var(--line)}
+  .hr{height:var(--h-ruler)} .hw{height:var(--h-words)} .hf{height:var(--h-foot)} .hg{height:var(--h-gfx)} .hv{height:var(--h-voice)} .hs{height:var(--h-sound)}
+  .b{position:absolute;top:3px;bottom:3px;inset-inline-start:calc(var(--s) * var(--pps) * 1px);width:max(2px,calc(var(--d) * var(--pps) * 1px - 2px));border-radius:6px;overflow:hidden;cursor:pointer}
+  .b.sel{border-color:var(--pink);box-shadow:var(--glow,0 0 0 2px rgba(255,79,154,.35));z-index:2}
+  .wc{padding:2px 5px;background:var(--panel2);border:1px solid var(--line);font-size:10.5px;line-height:1.25;color:var(--nl3,#c4cbda)}
+  .wc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fb{container-type:inline-size;background:var(--nd1,#0b0d13);border:1px solid var(--line)}
+  .fb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+  .fb[data-loaded="1"] img{opacity:1}
+  .fb.k-none{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(var(--mut-rgb,143,153,173),.12) 6px 7px)}
+  .fb.k-graphic{background:rgba(255,210,63,.12);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 24%,transparent),transparent)}
+  .fb .bdg{position:absolute;top:3px;inset-inline-start:3px;padding:1px 5px;border-radius:999px;background:rgba(var(--bg-rgb,7,8,12),.8);font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  .fb.k-video .bdg{color:var(--cyan)} .fb.k-photo .bdg{color:var(--lime)} .fb.k-graphic .bdg{color:var(--acc)} .fb.k-none .bdg{color:var(--mut)}
+  .fb .sec{position:absolute;bottom:3px;inset-inline-end:3px;padding:0 4px;border-radius:5px;background:rgba(var(--bg-rgb,7,8,12),.8);font-size:10px;font-weight:700}
+  .fb .nt{position:absolute;top:3px;inset-inline-end:3px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--acc);color:#1b1400;font-size:10px;font-weight:900}
+  .fb .nt.ok{background:var(--ok)}
+  @container (max-width:74px){.fb .bdg{display:none}}
+  @container (max-width:34px){.fb .sec{display:none}}
+  .fb.fresh{animation:edfresh 1.8s ease-out}
+  @keyframes edfresh{0%{box-shadow:0 0 0 3px var(--ok)}100%{box-shadow:0 0 0 0 transparent}}
+  .gc{display:flex;align-items:center;gap:5px;padding:0 6px;background:var(--panel2);background:color-mix(in srgb,var(--acc) 14%,var(--panel2));border:1px solid var(--line);border-color:color-mix(in srgb,var(--acc) 45%,transparent);font-size:10.5px;white-space:nowrap}
+  .gc b{flex:none;font-weight:800;color:var(--acc)} .gc span{overflow:hidden;text-overflow:ellipsis} .gc i{flex:none;font-style:normal;color:var(--mut)}
+  .hr span{position:absolute;top:0;bottom:0;inset-inline-start:calc(var(--s) * var(--pps) * 1px);padding-inline-start:4px;border-inline-start:1px solid var(--line);font-size:10px;line-height:var(--h-ruler);color:var(--mut);white-space:nowrap}
+  .lmsg{position:sticky;inset-inline-start:8px;z-index:1;display:inline-block;padding-inline:6px;font-size:11px;color:var(--mut);white-space:nowrap;pointer-events:none}
+  .hv .lmsg{line-height:var(--h-voice)} .hs .lmsg{line-height:var(--h-sound)}
+  .hs .lmsg.music{color:var(--lime);background:rgba(var(--panel-rgb,16,19,27),.85);border-radius:6px}
+  .wv{position:absolute;inset:3px 0;background:var(--pink);opacity:.9;-webkit-mask-image:var(--wave);mask-image:var(--wave);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  .cue{position:absolute;top:5px;bottom:5px;width:2px;border-radius:2px;background:var(--cyan);inset-inline-start:calc(var(--s) * var(--pps) * 1px)}
+  .mbar{position:absolute;bottom:2px;height:3px;border-radius:3px;background:var(--lime);opacity:.55;inset-inline-start:calc(var(--s) * var(--pps) * 1px);width:calc(var(--d) * var(--pps) * 1px)}
+  .selcol{position:absolute;top:0;bottom:0;z-index:1;pointer-events:none;inset-inline-start:calc(var(--s) * var(--pps) * 1px);width:calc(var(--d) * var(--pps) * 1px);background:rgba(255,79,154,.1);background:color-mix(in srgb,var(--pink) 10%,transparent);border-inline:1px solid var(--pink)}
+  /* ---- Play the edit: a rough cut in the preview (the voice-over is the clock), a playhead over the lanes ---- */
+  .playb{gap:7px} .playb i{font-style:normal;font-size:11px;line-height:1} .playb.on{background:var(--pink);color:#fff}
+  .ptime{min-width:86px;font:12.5px/1 Consolas,ui-monospace,monospace;color:var(--mut);white-space:nowrap}
+  .phead{position:absolute;top:0;bottom:0;z-index:4;width:2px;margin-inline-start:-1px;pointer-events:none;background:var(--acc);box-shadow:0 0 8px rgba(255,210,63,.6);inset-inline-start:calc(var(--s) * var(--pps) * 1px)}
+  .phead::before{content:"";position:absolute;top:0;inset-inline-start:-5px;border:6px solid transparent;border-top-color:var(--acc)}
+  .b.now{border-color:var(--acc);z-index:2}
+  .plyr{position:absolute;inset:0;background:var(--nd0,#05070b)}
+  .plyr video,.plyr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .plyr .hid{visibility:hidden}
+  .plyr img.kb{animation:edkb var(--kb,6s) linear both}
+  @keyframes edkb{from{transform:scale(1)}to{transform:scale(1.07)}}
+  @media(prefers-reduced-motion:reduce){.plyr img.kb{animation:none}}
+  .plyr .pmsg{position:absolute;inset:0;display:grid;place-items:center;background:var(--nd0,#05070b)}
+  .plyr .rough{position:absolute;top:10px;inset-inline-end:10px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+  .plyr .gch{position:absolute;inset-inline-start:12px;bottom:12px;max-width:70%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+  .plyr .gch span{max-width:100%;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,.66);border:1px solid var(--acc);font-size:12px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plyr .gch b{color:var(--acc);margin-inline-end:6px}
+  .tlempty{position:absolute;inset:0;inset-inline-start:84px;z-index:3;display:grid;place-items:center;padding:10px;text-align:center;color:var(--mut);pointer-events:none}
+  .tlempty span{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--panel-rgb,16,19,27),.92)}
+
+  /* ---- the "For Claude" drawer: every note, open ones first ---- */
+  .drawer{position:absolute;top:0;bottom:0;inset-inline-end:0;z-index:15;width:min(400px,94vw);overflow:auto;padding:14px;background:var(--panel);border-inline-start:1px solid var(--line2,var(--line));box-shadow:0 0 50px rgba(0,0,0,.5)}
+  .tell{margin-top:14px;padding:10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+  .tell .cmd{margin-top:8px}
+  @media(max-width:760px){.stage{flex-direction:column}.side{width:auto;max-height:44%;border-inline-start:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="bar" role="banner">
+  <div class="brand"><i aria-hidden="true"></i><span data-i18n="ed.brand">Editor</span></div>
+  <div class="pick">
+    <button type="button" class="pickb" id="pickB" aria-haspopup="true" aria-expanded="false" data-i18n-title="ed.pick.title" title="Your videos"><span id="pickT"></span></button>
+    <div class="plist" id="pickList" hidden></div>
+  </div>
+  <ol class="steps" id="steps" data-i18n-aria-label="ed.steps.aria" aria-label="Where this video stands">
+    <li><b>1</b><span data-i18n="ed.steps.s1">Your video</span></li>
+    <li><b>2</b><span data-i18n="ed.steps.s2">Timeline</span></li>
+    <li><b>3</b><span data-i18n="ed.steps.s3">Render</span></li>
+  </ol>
+  <span class="pill" id="pill" role="status" aria-live="polite"></span>
+  <button type="button" class="ghost sm gear" id="setB" aria-expanded="false" data-i18n-title="ed.set.title" title="Settings" data-i18n-aria-label="ed.set.title" aria-label="Settings">&#9881;</button>
+  <button type="button" class="primary" id="go" disabled></button>
+  <a class="ghost dl" id="dl" hidden data-i18n="ed.go.download">Download</a>
+  <a class="primary" id="post" target="_blank" rel="noopener" hidden data-i18n="ed.go.post">Post on YouTube</a>
+</div>
+
+<main class="new" id="vNew" hidden>
+  <div class="col">
+    <h1 data-i18n="ed.new.title">Your video</h1>
+    <p class="lead" data-i18n="ed.new.lead">Give Claude your voice-over and pick a style. Claude makes the edit - you watch the timeline fill in, play it, then render it.</p>
+    <label class="lbl" for="nTitle" data-i18n="ed.new.title_label">Title</label>
+    <input type="text" id="nTitle" maxlength="120" data-i18n-placeholder="ed.new.title_ph" placeholder="The title of your video" />
+    <div class="seg" role="group" data-i18n-aria-label="ed.new.voice_aria" aria-label="Your voice-over">
+      <button type="button" id="mAudio" class="on" aria-pressed="true" data-i18n="ed.new.have_audio">I have my voice-over</button>
+      <button type="button" id="mScript" aria-pressed="false" data-i18n="ed.new.have_script">I have a script</button>
+    </div>
+    <div id="boxAudio">
+      <div class="drop" id="drop" tabindex="0" role="button"><b data-i18n="ed.new.drop">Drop your voice-over here, or click to choose it</b><span data-i18n="ed.new.drop_sub">an audio file: mp3, wav or m4a</span><em id="picked"></em></div>
+      <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a" hidden />
+    </div>
+    <div id="boxScript" hidden>
+      <textarea id="nScript" data-i18n-placeholder="ed.new.script_ph" placeholder="Paste your full script here."></textarea>
+      <div class="muted" id="wc"></div>
+      <label class="lbl" for="nVoice" data-i18n="ed.new.voice_label">The voice that reads it</label>
+      <select id="nVoice"></select>
+      <div class="hear"><button type="button" class="ghost sm" id="nHear" data-i18n="ed.new.hear">&#9654; Hear this voice</button><span class="muted" id="nHearMsg" role="status"></span></div>
+    </div>
+    <h2 data-i18n="ed.new.style">Style</h2>
+    <div class="ways" id="ways" role="group" data-i18n-aria-label="ed.new.style" aria-label="Style">
+      <button type="button" class="way" id="wReaper" data-way="reaper" aria-pressed="false" hidden><b><span data-i18n="idx.cat.reaper_opt_title">Let the Reaper build my style</span><em class="ron">BETA</em></b><span data-i18n="ed.new.reaper_sub">No style to pick: the Reaper studies how your niche edits its videos and builds your style from your script.</span></button>
+      <button type="button" class="way on" id="wPick" data-way="pick" aria-pressed="true"><b data-i18n="ed.new.way_pick">Pick a style</b><span data-i18n="ed.new.way_pick_sub">Your own styles first, then the catalog.</span></button>
+      <button type="button" class="way" id="wClone" data-way="clone" aria-pressed="false"><b data-i18n="ed.new.way_clone">Clone a style from a channel</b><span data-i18n="ed.new.way_clone_sub">Paste a channel or a video you like - Claude rebuilds its editing style as your own.</span></button>
+    </div>
+    <div class="waybox" id="boxReaper" hidden>
+      <label class="lbl" for="rChan" data-i18n="idx.cat.my_chan_label">Or your channel link</label>
+      <input type="text" id="rChan" maxlength="300" autocomplete="off" spellcheck="false" dir="auto" data-i18n-placeholder="idx.cat.my_chan_ph" placeholder="youtube.com/@yourchannel" />
+      <label class="lbl" for="rRefs" data-i18n="idx.cat.reap_refs_label">Channels to learn from (optional, up to 3)</label>
+      <textarea id="rRefs" rows="2" spellcheck="false" dir="auto" data-i18n-placeholder="idx.cat.reap_refs_ph" placeholder="Paste up to 3 channel links - your competitors, for example"></textarea>
+      <p class="muted" data-i18n="idx.cat.reap_note">Nothing typed? Your script is enough: the Reaper reads your niche from it, finds your competitors, maps how they edit and builds your style. Your channel link makes it sharper - it never copies your own videos. You are also free to add channels you already analyzed with the Channel Analyzer - they are one click away on the Reaper Intelligence tab.</p>
+    </div>
+    <div class="waybox" id="boxClone" hidden>
+      <label class="lbl" for="cLink" data-i18n="ed.new.clone_label">The channel or video link</label>
+      <input type="text" id="cLink" maxlength="300" autocomplete="off" spellcheck="false" dir="ltr" data-i18n-placeholder="ed.new.clone_ph" placeholder="youtube.com/@channel or a video link" />
+      <div class="cmd" id="cSay" hidden></div>
+      <p class="muted" data-i18n="ed.new.clone_note">This makes a style, not a video. Copy the sentence and paste it in the Claude chat - when Claude is done, your new style comes first under Pick a style.</p>
+      <p class="muted"><a href="/#reap&focus=reap-link" target="_blank" rel="noopener" data-i18n="ed.new.clone_full">More options: the full Video Reaper form</a></p>
+    </div>
+    <div class="muted" id="styleSub" data-i18n="ed.new.style_sub">Your own styles come first. Use a catalog style only when your niche is on it.</div>
+    <div class="styles" id="styles"></div>
+    <details class="more" id="nMore">
+      <summary><span data-i18n="ed.new.more">More choices for this video: your rules, sound effects, effort, footage, AI images</span><em class="ron" id="nMoreOn" hidden data-i18n="ed.new.rules_on">your rules are on</em></summary>
+      <div class="muted" data-i18n="ed.new.defaults">Each one has a good default - change only what you want different for this video.</div>
+      <label class="lbl" for="nRules"><span data-i18n="idx.rules.title_opt">Your rules (optional)</span><em class="ron" id="nRulesOn" hidden data-i18n="idx.rules.on">ON</em> <span class="muted" data-i18n="idx.rules.sub">Claude follows these over the style's defaults</span></label>
+      <textarea id="nRules" maxlength="3000" data-i18n-placeholder="idx.rules.ph_long" data-i18n-aria-label="idx.rules.aria" aria-label="Your rules for Claude" placeholder="Optional. Leave empty and Claude follows the style, its graphics included. E.g. No captions / Max 1 animation every 8 s"></textarea>
+      <label class="lbl" for="nChannel" data-i18n="idx.cat.channel_label">Channel name (small badge in the corner, optional)</label>
+      <input type="text" id="nChannel" maxlength="40" autocomplete="off" data-i18n-placeholder="idx.cat.channel_ph" placeholder="e.g. Deep Earth" />
+      <div class="sfbox" data-k="cat"></div>
+      <div class="sfxbox" data-k="cat" data-kind="long"></div>
+      <div class="effbox" data-k="cat" data-kind="video"></div>
+      <div class="ftgbox"></div>
+      <div class="aibox" data-k="cat"></div>
+      <p class="muted"><a href="/#cat" target="_blank" rel="noopener" data-i18n="ed.new.full">Match the style to your niche, or let the Reaper build your style: that part is on HOME</a></p>
+    </details>
+    <p class="why" id="nWhy" role="status"></p>
+  </div>
+</main>
+
+<main class="work" id="vWork" hidden>
+  <section class="stage">
+    <div class="pv">
+      <div class="pvbox" id="pvBox"></div>
+      <div class="pvcap" id="pvCap"></div>
+      <div class="fx" id="fxBox" hidden></div>
+    </div>
+    <aside class="side" id="side">
+      <div id="sideProg">
+        <h2 data-i18n="ed.prog.title">Where your video stands</h2>
+        <div class="big"><b id="progPct"></b><span class="muted" id="progLeft"></span></div>
+        <ol class="pl" id="progList"></ol>
+        <p class="closeok" data-i18n="ed.prog.close">You can close this window - nothing is lost.</p>
+        <p class="muted" id="progWhy"></p>
+        <p class="muted" data-i18n="ed.prog.hint">Click a shot in the timeline to look at it and leave a note for Claude.</p>
+      </div>
+      <div id="sideShot" hidden>
+        <div class="sh"><h2 id="ssTitle"></h2><button type="button" class="x" id="ssClose" data-i18n-title="ed.shot.close" title="Back to the progress (Esc)" data-i18n-aria-label="ed.shot.close" aria-label="Back to the progress (Esc)">&times;</button></div>
+        <div id="ssInfo"></div>
+        <div class="own" id="ownBox" hidden>
+          <span class="lbl" data-i18n="ed.own.title">Your own footage on this shot</span>
+          <div class="ownon" id="ownOn" hidden><button type="button" class="link" id="ownOut" data-i18n="ed.own.remove">Take it out</button></div>
+          <div class="drop sm" id="ownDrop" tabindex="0" role="button"><b data-i18n="ed.own.drop">Drop your own picture or clip here, or click to choose it</b><span data-i18n="ed.own.drop_sub">A JPG, PNG or WEBP picture, or a video clip - one you made or may use. It replaces what is on this shot.</span></div>
+          <input type="file" id="ownFile" accept="image/jpeg,image/png,image/webp,video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden />
+          <label class="ownst"><span data-i18n="ed.own.start">A clip starts at second</span> <input type="number" id="ownStart" min="0" step="0.5" value="0" inputmode="decimal" /></label>
+          <p class="muted" id="ownMsg" role="status"></p>
+        </div>
+        <label class="lbl" for="noteText" data-i18n="ed.note.label">A note for Claude</label>
+        <textarea id="noteText" maxlength="600" rows="2" data-i18n-placeholder="ed.note.ph" placeholder="What should change in this shot?"></textarea>
+        <div class="chips" id="noteChips"></div>
+        <div class="row"><button type="button" class="ghost sm" id="noteSave" data-i18n="ed.note.save">Save the note</button></div>
+        <div id="ssNotes"></div>
+      </div>
+    </aside>
+  </section>
+  <section class="tl" id="tl">
+    <div class="tlbar">
+      <button type="button" class="primary sm playb" id="playB" disabled aria-pressed="false" data-i18n-title="ed.play.title" title="Play the whole edit on your voice-over, from the shot you picked (Space)"><i id="playI" aria-hidden="true">&#9654;</i><span id="playT" data-i18n="ed.play.play">Play the edit</span></button>
+      <span class="ptime" id="playTime" dir="ltr"></span>
+      <button type="button" class="ghost sm" id="notesBtn" aria-expanded="false"><span data-i18n="ed.notes.btn">For Claude</span><b class="n" id="notesN" hidden></b></button>
+      <span class="muted" id="tlInfo"></span>
+      <span class="grow"></span>
+      <label class="zoom"><span data-i18n="ed.tl.zoom">Zoom</span><input type="range" id="zoom" min="0" max="100" step="1" value="50" /></label>
+      <button type="button" class="ghost sm" id="fit" data-i18n="ed.tl.fit">Whole video</button>
+    </div>
+    <div class="tlgrid">
+      <div class="heads">
+        <div class="hr"></div>
+        <div class="hw" data-i18n="ed.lane.words">Words</div>
+        <div class="hf" data-i18n="ed.lane.footage">Footage</div>
+        <div class="hg" data-i18n="ed.lane.graphics">Graphics</div>
+        <div class="hv" data-i18n="ed.lane.voice">Voice</div>
+        <div class="hs" data-i18n="ed.lane.sound">Sound</div>
+      </div>
+      <div class="scroll" id="scroll" dir="ltr">
+        <div class="track" id="track" tabindex="0" role="group" data-i18n-aria-label="ed.tl.aria" aria-label="The timeline: one block per shot. Arrow keys move from shot to shot.">
+          <div class="lane hr" id="lRuler"></div>
+          <div class="lane hw" id="lWords"></div>
+          <div class="lane hf" id="lFoot"></div>
+          <div class="lane hg" id="lGfx"></div>
+          <div class="lane hv" id="lVoice"></div>
+          <div class="lane hs" id="lSound"></div>
+          <div class="selcol" id="selCol" hidden></div>
+          <div class="phead" id="pHead" hidden></div>
+        </div>
+      </div>
+      <div class="tlempty" id="tlEmpty" hidden><span data-i18n="ed.tl.empty">The timeline fills in here, shot by shot, once Claude has planned your video.</span></div>
+    </div>
+  </section>
+  <div class="drawer" id="drawer" hidden role="dialog" data-i18n-aria-label="ed.notes.title" aria-label="Notes for Claude">
+    <div class="sh"><h2 data-i18n="ed.notes.title">Notes for Claude</h2><button type="button" class="x" id="drawerX" data-i18n-title="common.close" title="Close" data-i18n-aria-label="common.close" aria-label="Close">&times;</button></div>
+    <p class="muted" data-i18n="ed.notes.sub">Claude does each open note, then ticks it here.</p>
+    <div id="drawerList"></div>
+    <label class="lbl" for="allText" data-i18n="ed.notes.all_label">A note on the whole video</label>
+    <textarea id="allText" maxlength="600" rows="2" data-i18n-placeholder="ed.notes.all_ph" placeholder="Something that goes for the whole video"></textarea>
+    <div class="row"><button type="button" class="ghost sm" id="allSave" data-i18n="ed.note.save">Save the note</button></div>
+    <div class="tell" id="drawerTell" hidden></div>
+  </div>
+</main>
+
+<div class="drawer setdr" id="setDr" hidden role="dialog" data-i18n-aria-label="ed.set.title" aria-label="Settings">
+  <div class="sh"><h2 data-i18n="ed.set.title">Settings</h2><button type="button" class="x" id="setX" data-i18n-title="common.close" title="Close" data-i18n-aria-label="common.close" aria-label="Close">&times;</button></div>
+  <label class="lbl" for="setLang" data-i18n="ed.set.lang">Language</label>
+  <select id="setLang"></select>
+  <div class="ftgbox"></div>
+  <span class="lbl" data-i18n="ed.set.more">More settings - each one opens in the studio, at its own box</span>
+  <ul class="setl">
+    <li><a href="/#gemini&focus=gemini-key" target="_blank" rel="noopener" data-i18n="ed.set.gemini">Gemini key - your videos are planned in minutes</a></li>
+    <li><a href="/#proxies&focus=proxy-add" target="_blank" rel="noopener" data-i18n="ed.set.proxies">Download proxies - your footage on several lanes</a></li>
+    <li><a href="/ideation#voices&focus=voice-add" target="_blank" rel="noopener" data-i18n="ed.set.voices">My voices - clone your own voice</a></li>
+    <li><a href="/#cloudkeys&focus=cloud-key" target="_blank" rel="noopener" data-i18n="ed.set.cloud">Cloud render keys - render on a rented GPU</a></li>
+    <li><a href="/#ri" target="_blank" rel="noopener" data-i18n="ed.set.memory">What the Reaper remembers about your edits</a></li>
+    <li><a href="/" target="_blank" rel="noopener" data-i18n="ed.set.studio">Open the full studio</a></li>
+  </ul>
+  <div id="setSc" hidden>
+    <span class="lbl" data-i18n="ed.set.sc_title">On your desktop</span>
+    <p class="setp" id="scSay" data-i18n="ed.set.sc_off">One icon on your desktop: a double click starts the studio and opens this window.</p>
+    <button type="button" class="ghost sm" id="scB" data-i18n="ed.set.sc_add">Put the Editor on my desktop</button>
+    <p class="setp err" id="scErr" role="status" hidden></p>
+  </div>
+  <div id="setAuto" hidden>
+    <span class="lbl" data-i18n="ed.set.auto_title">When Claude starts</span>
+    <label class="setck"><input type="checkbox" id="autoCk" /> <span data-i18n="ed.set.auto_label">Open this window and the Niche window</span></label>
+    <p class="setp err" id="autoErr" role="status" hidden></p>
+  </div>
+</div>
+<script src="/static/ask.js"></script>
+<script src="/static/copytext.js"></script>
+<script src="/static/myvoices.js"></script>
+<script src="/static/sfxpick.js"></script>     <!-- HOME's own choice boxes, in "More choices": the window's request is no lesser one -->
+<script src="/static/effortpick.js"></script>
+<script src="/static/footagepick.js"></script>
+<script src="/static/smartfinder.js"></script>
+<script src="/static/aibroll.js"></script>
+<script src="/static/editor.js"></script>
+<script src="/static/restart.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+ "name": "The Reaper - Niche",
+ "short_name": "Niche",
+ "description": "The Reaper's Niche window: find a niche, watch it, study it, pick a topic, then the script and the video. It needs the studio running on this PC.",
+ "id": "/nicheapp",
+ "start_url": "/nicheapp",
+ "scope": "/nicheapp",
+ "display": "standalone",
+ "background_color": "#0d0618",
+ "theme_color": "#0d0618",
+ "icons": [
+  {"src": "/static/px/reaper.png", "sizes": "352x384", "type": "image/png", "purpose": "any"}
+ ]
+}

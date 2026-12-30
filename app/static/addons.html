@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title>Add-ons · Auto B-Roll Studio</title>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:9px 15px;font-weight:700}
+  .primary{background:var(--acc);color:#1b1400}.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .logo{width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px} header nav{margin-inline-start:auto;display:flex;gap:8px}
+  main{max-width:1240px;margin:0 auto;padding:26px 28px 80px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--acc)} h3{margin:24px 0 10px}
+  .tabs{display:flex;gap:8px;margin:16px 0} .tabs button{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px}
+  .tabs button.on{color:var(--tx);background:var(--panel)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card video,.card .ph{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--nd1,#0b0d13);display:block}
+  .card .ph{display:flex;align-items:center;justify-content:center;font-size:40px}
+  .card .in{padding:14px;display:flex;flex-direction:column;gap:6px}
+  .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+  .card h4{margin:0;font-size:18px} .stars{color:var(--acc)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input,select,textarea{font:inherit;color:var(--tx);background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+  .rep{font:13px/1.5 Consolas,monospace;background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap}
+  .ok{color:var(--ok)} .bad{color:var(--err)}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+  .steps div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px} .steps b{display:block;color:var(--acc);font-size:20px}
+  @media(max-width:800px){.steps{grid-template-columns:1fr 1fr}}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;z-index:60}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><div><h1>Add-ons</h1><div class="sub" data-i18n="addons.sub">Styles, script formats and presets made by Griovo members</div></div>
+  <nav><button class="ghost" onclick="location.href='/scripts'">Script Reaper</button><button class="ghost" onclick="location.href='/'" data-i18n="nav.back_home">← HOME</button></nav></header>
+<main>
+  <h2 data-i18n-html="addons.title_html">The <span>add-ons</span> market</h2>
+  <p class="muted">Export and safety-scan packages on this computer, then share the files directly with other licence holders.</p>
+  <div class="tabs"><button id="tM" class="on" onclick="tab('m')" data-i18n="addons.tab.market">Market</button><button id="tS" onclick="tab('s')" data-i18n="addons.tab.share">Share yours</button></div>
+
+  <section id="secM"><div class="grid" id="market" data-focus="addons-market"><span class="muted" data-i18n="addons.empty">No add-ons yet - be the first to share one.</span></div></section>
+
+  <section id="secS" hidden>
+    <p class="muted">Exported packages stay in <code>addons_out/</code>. Share a package file directly; there is no online marketplace submission.</p>
+    <div class="panel"><h3 style="margin-top:0" data-i18n="addons.export.title">Export</h3>
+      <div class="row"><select id="what" onchange="kindUI()"><option value="style" data-i18n="addons.export.what.style">A style I built with the Video Reaper</option>
+        <option value="format" data-i18n="addons.export.what.format">A script format from the Script Reaper</option><option value="preset" data-i18n="addons.export.what.preset">A preset (style + settings + niche)</option><option value="guide" data-i18n="addons.export.what.guide">A guide / breakthrough (API, cloud GPU…)</option></select>
+        <select id="pick"></select><input id="sname" placeholder="Name in the market (optional - your own words)" data-i18n-placeholder="addons.ph.style_name" style="flex:1;min-width:220px"/></div>
+      <div class="row" id="presetRow" hidden style="margin-top:10px"><input id="pname" placeholder="Preset name" data-i18n-placeholder="addons.ph.preset_name"/><select id="pstyle"></select>
+        <input id="pniche" placeholder="Niche (e.g. luxury real estate)" data-i18n-placeholder="addons.ph.niche"/><input id="pproj" placeholder="Copy settings from project (optional slug)" data-i18n-placeholder="addons.ph.project"/>
+        <input id="pnotes" placeholder="Niche instructions for Claude (what to show, pacing, tone)" data-i18n-placeholder="addons.ph.notes" style="flex:1;min-width:260px"/></div>
+      <div id="guideRow" hidden style="margin-top:10px"><input id="gname" placeholder="Guide name (e.g. Render on a cloud GPU for $0.40/video)" data-i18n-placeholder="addons.ph.guide_name" style="width:100%"/>
+        <textarea id="gtext" placeholder="What it does, step by step how to set it up, what it costs, what to watch out for. Never paste your own keys or passwords." data-i18n-placeholder="addons.ph.guide_text" style="width:100%;min-height:180px;margin-top:8px"></textarea></div>
+      <div class="row" style="margin-top:10px"><input id="desc" placeholder="Short description (what it's for)" data-i18n-placeholder="addons.ph.desc" style="flex:1"/><input id="ver" placeholder="Version" data-i18n-placeholder="addons.ph.version" value="1.0" style="width:90px"/>
+        <button class="primary" onclick="exportIt()" data-i18n="addons.export.go">Export + scan</button></div>
+      <div id="report" class="rep" hidden style="margin-top:12px"></div>
+</div>
+    <div class="panel"><h3 style="margin-top:0" data-i18n="addons.exported.title">Your exported files</h3><div id="exported" class="muted small"><span data-i18n="addons.exported.none">None yet.</span></div></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script src="/static/ask.js"></script>
+<script src="/static/restart.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), js=v=>esc(JSON.stringify(v??""));   // (security report 1, H-04: ' too; js() for handler values)
+let D={market:[],mine:{styles:[],formats:[],exported:[]}}, STY=[];
+function toast(msg){const e=$("toast");e.textContent=msg;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,4000)}
+async function api(u,o){const r=await fetch(u,o?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}:{});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error){toast(j.error||t("addons.toast.wrong"));throw j}return j}
+function tab(w){$("tM").className=w==="m"?"on":"";$("tS").className=w==="s"?"on":"";$("secM").hidden=w!=="m";$("secS").hidden=w!=="s"}
+const ICON={style:"🎬",format:"✍️",preset:"🎛️",guide:"🧠"};
+const kindName=k=>I18N.has(`addons.kind.${k}`)?t(`addons.kind.${k}`):String(k||"");   // style / format / preset / guide (the server's codes)
+function stars(r){if(!r||!r.avg)return `<span class="muted small">${th("addons.no_reviews")}</span>`;const n=Math.round(r.avg);return `<span class="stars">${"★".repeat(n)}${"☆".repeat(5-n)}</span> <span class="muted small">${esc(r.avg)} · ${th("addons.reviews",{n:r.count||0})}</span>`}
+function render(){
+  $("market").innerHTML=D.market.length?D.market.map(m=>`<div class="card">${m.preview?`<video src="${m.preview}" poster="${m.poster||""}" muted loop playsinline onmouseenter="this.play()" onmouseleave="this.pause()"></video>`:`<div class="ph">${ICON[m.kind]||"🧩"}</div>`}
+    <div class="in"><span class="tag">${esc(kindName(m.kind))} · ${esc(m.niche||"")}</span><h4>${esc(m.name)}</h4><span class="muted small">${th("addons.by",{author:m.author??"",version:m.version??""})}</span>
+    <p class="small" style="margin:0">${esc(m.description||"")}</p><div>${stars(m.rating)}</div>
+    <div class="row">${m.installed?`<button class="ghost" onclick='inst(${js(m.id)},false)'>${th("addons.installed")}</button>`
+      :`<button class="primary" onclick='inst(${js(m.id)},true)'>${th("addons.install")}</button>`}</div></div></div>`).join(""):`<span class="muted">${th("addons.empty")}</span>`;
+  $("exported").innerHTML=D.mine.exported.length?D.mine.exported.map(f=>`<div class="row" style="margin:4px 0"><code>${esc(f)}</code></div>`).join(""):th("addons.exported.none");
+  kindUI()}
+function kindUI(){const k=$("what").value;$("presetRow").hidden=k!=="preset";$("guideRow").hidden=k!=="guide";$("pick").hidden=k==="preset"||k==="guide";$("sname").hidden=k!=="style";
+  const L=k==="style"?D.mine.styles:D.mine.formats;$("pick").innerHTML=L.length?L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(""):`<option value="">${th("addons.none_yet")}</option>`;
+  $("pstyle").innerHTML=STY.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
+async function load(){D=await api("/api/addons");if(!STY.length){try{STY=(await api("/api/styles")).styles||[]}catch(e){}}render()}
+async function inst(id,on){await api("/api/addons/install",{id,on});toast(on?t("addons.toast.installed"):t("addons.toast.removed"));load()}
+async function exportIt(){const k=$("what").value;const o={kind:k,version:$("ver").value,description:$("desc").value};
+  if(k==="guide"){Object.assign(o,{name:$("gname").value,text:$("gtext").value})}else if(k==="preset"){Object.assign(o,{name:$("pname").value,style:$("pstyle").value,niche:$("pniche").value,notes:$("pnotes").value,project:$("pproj").value})}else{o.id=$("pick").value;if(k==="style"&&$("sname").value.trim())o.name=$("sname").value.trim()}
+  $("report").hidden=false;$("report").textContent=t("addons.exporting");
+  let r;try{r=await api("/api/addons/export",o)}catch(e){$("report").textContent="✗ "+((e&&e.error)||t("addons.toast.wrong"));return}
+  const R=r.report;
+  $("report").innerHTML=`<b class="${R.ok?"ok":"bad"}">${R.ok?th("addons.scan.pass"):th("addons.scan.blocked")}</b>  ${esc(r.file)}\n`+
+    (R.block||[]).map(b=>"✗ "+esc(b)).join("\n")+((R.block||[]).length?"\n":"")+(R.warn||[]).map(w=>"! "+esc(w)).join("\n")+"\n"+esc(R.antivirus||"");
+  load()}
+load();
+</script>
+</body>
+</html>

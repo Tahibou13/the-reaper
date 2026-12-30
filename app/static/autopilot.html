@@ -1,0 +1,587 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title>Autopilot · Auto B-Roll Studio</title>
+<script src="/static/ask.js"></script>
+<script src="/static/copytext.js"></script>
+<script src="/static/thumbs.js"></script>
+<script src="/static/videopost.js"></script>
+<script>
+/* embed mode (?embed=1, or shown inside the Ideation tab): no page header - the Ideation tab shows the studio header */
+const EMBED=(()=>{try{if(new URLSearchParams(location.search).get("embed")==="1")return true;
+  return window.parent!==window&&["/ideation","/assistant"].includes(window.parent.location.pathname);}catch(e){return false;}})();   // the Ideation or the AI assistant tab
+if(EMBED)document.documentElement.classList.add("embed");
+</script>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+  a{color:var(--cyan)}
+  button,select,input,textarea{font:inherit}
+  button{cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .primary{background:var(--ok);color:#04150d}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .ghost:hover:not(:disabled){border-color:var(--mut)}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header .by{font-size:12px;color:var(--mut);white-space:nowrap}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px}
+  .embed body>header{display:none}
+  main{max-width:1400px;margin:0 auto;padding:26px 28px 80px}
+  .embed main{padding-top:18px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--ok)}
+  h3{margin:28px 0 8px;font-size:18px}
+  .lead{margin:0 0 16px;color:var(--nl3,#c4cbda);max-width:900px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px;font-weight:600}
+  input,select,textarea{width:100%;background:var(--nd0,#05070b);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  textarea{min-height:110px;resize:vertical}
+  .opt{display:flex;gap:10px;flex-wrap:wrap}
+  .opt label{display:flex;align-items:center;gap:8px;background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--tx);margin:0;cursor:pointer}
+  .opt input{width:auto}
+  .why{font-size:13px;color:var(--mut);margin-top:5px}
+  .warn{border-inline-start:3px solid var(--acc);background:#16140a;border-radius:8px;padding:9px 12px;font-size:14px;margin-top:10px}
+  .bad{border-inline-start-color:var(--err);background:#1a0d0f}
+  .err{color:var(--err);font-size:13.5px;margin:8px 2px 0}
+  .strip{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;background:var(--panel2)}
+  .pill.on{border-color:var(--ok);color:var(--ok)} .pill.off{border-color:var(--err);color:var(--err)}
+  .sp{flex:1}
+  .stages{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+  .stg{font:600 12px Consolas,monospace;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+  .stg.done{color:var(--ok);border-color:#2a5a3c} .stg.now{color:var(--run);border-color:var(--run)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+  .card{background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h4{margin:0 0 6px;font-size:16px}
+  .kv{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+  .kv .k{flex:none;width:96px;font:11px Consolas,monospace;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;padding-top:4px}
+  .kv .v{flex:1;min-width:0;font-size:14px;white-space:pre-wrap;word-break:break-word;max-height:140px;overflow:auto}
+  .ib{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:4px 9px;font-weight:600;font-size:12.5px;flex:none}
+  .ib:hover{border-color:var(--mut)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{font:11px Consolas,monospace;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;text-align:start;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid var(--nd2,#151925);vertical-align:top}
+  td.n{font-family:Consolas,monospace;white-space:nowrap}
+  .th{width:120px;aspect-ratio:16/9;border-radius:6px;object-fit:cover;background:#111;display:block}
+  .vd{font:700 11px Consolas,monospace;letter-spacing:.05em;padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .vd.outlier,.vd.worked{color:var(--ok);border:1px solid #2a5a3c} .vd.flopped{color:var(--err);border:1px solid #5a2a2a}
+  .vd.normal{color:var(--acc);border:1px solid #5a4d1e} .vd.early{color:var(--mut);border:1px solid var(--nd4,#333a4a)}
+  .ap{font:700 10px Consolas,monospace;color:#04150d;background:var(--ok);border-radius:4px;padding:1px 5px;margin-inline-start:6px}
+  .shb{font:700 10px Consolas,monospace;color:#fff;background:var(--pink);border-radius:4px;padding:1px 5px;margin-inline-start:6px}
+  .reasons{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+  .reasons li{margin:2px 0} .reasons .g{color:var(--ok)} .reasons .b{color:var(--err)} .reasons .u{color:var(--mut)}
+  details summary{cursor:pointer;color:var(--cyan);font-size:13px}
+  .idea{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--nd2,#151925)}
+  .idea img{width:140px;aspect-ratio:16/9;border-radius:6px;object-fit:cover;flex:none}
+  .idea .cl{width:140px;aspect-ratio:16/9;border-radius:6px;flex:none;display:grid;place-items:center;background:var(--nd2,#151925);color:var(--ok);font-weight:700;font-size:13px}
+  .notes{white-space:pre-wrap;font:13px/1.5 Consolas,monospace;background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:380px;overflow:auto}
+  .spark{display:inline-block;vertical-align:middle}
+  .wins{display:flex;gap:10px;overflow-x:auto;margin:0 0 10px;padding-bottom:6px}
+  .wins a{flex:0 0 180px;color:var(--tx);text-decoration:none;font-size:12px;line-height:1.3}
+  .wins img{width:180px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px}
+  .wins .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .modes label{display:block;background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--tx);margin:0;cursor:pointer}
+  .modes label:has(input:checked){border-color:var(--ok)} .modes input{width:auto;margin-inline-end:8px}
+  .modes .why{margin-inline-start:26px}
+  .chart{display:block;width:100%;max-width:460px;height:auto;margin:8px 0 4px}
+  .chart text{font:10px Consolas,monospace;fill:var(--mut)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)} .legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--cyan);vertical-align:middle;margin-inline-end:5px}
+  .drop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px;border:2px dashed var(--line);border-radius:12px;background:var(--nd0,#05070b);color:var(--mut);cursor:pointer;text-align:center;padding:12px;margin:10px 0;font-weight:500}
+  .drop.over{border-color:var(--ok);color:var(--tx)} .drop u{color:var(--cyan)}
+  ol.steps{margin:6px 0 0;padding-inline-start:20px;font-size:13.5px;color:var(--nl3,#c4cbda)} ol.steps li{margin:2px 0}
+  .sn{font:12px Consolas,monospace;color:var(--mut);margin-top:3px}
+  .thw{position:relative;display:block;width:120px} .tsc{position:absolute;inset-inline-end:4px;bottom:4px;font:700 11px Consolas,monospace;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.78)}
+  .tsc.g{color:var(--ok)} .tsc.b{color:var(--err)} .tsc.u{color:var(--acc)}
+  .legend i.n{border-top:2px dashed var(--acc)} .legend i.b{border-top:8px solid rgba(255,210,63,.16)}
+  @media (max-width:860px){.grid,.modes{grid-template-columns:1fr} main{padding:18px 16px 60px} .cards{grid-template-columns:1fr} .hide-s{display:none}}
+
+  #dash h3.fold{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}
+  #dash h3.fold .fb{margin-inline-start:auto;font:700 12px system-ui,sans-serif;border-radius:999px;padding:4px 12px;cursor:pointer;
+    color:var(--cyan);border:1.5px solid var(--cyan);background:rgba(58,215,255,.08)}
+  #dash h3.fold .fb:hover{background:rgba(58,215,255,.18)}
+  #dash h3.fold .fb.closed{color:#04150d;background:var(--ok);border-color:var(--ok)}
+  #dash h3.fold .fb.closed:hover{filter:brightness(1.1)}
+  .pxbox{margin-top:10px;border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:10px 14px;font-size:13px}
+  .pxbox b{display:block;margin-bottom:4px}
+  .folded{display:none!important}
+  .mk{background:var(--ok);color:#04150d;border:0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;flex:none}
+  .mk:hover{filter:brightness(1.1)} .mk:disabled{opacity:.6;cursor:default}
+  .mkq{color:var(--ok);border:1.5px solid var(--ok);border-radius:999px;padding:4px 12px;font-weight:700;font-size:12.5px;background:none;cursor:pointer}
+  .idea .act{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .nextpick{border:1px solid var(--acc,#ffd23f);border-radius:12px;padding:10px 14px;margin:2px 0 10px;background:rgba(255,210,63,.05)}
+  .nextpick>div+div{margin-top:4px}
+  /* the tracked channels (max 2) + their status dot: a shape AND a word next to every colour (colour-blind safe) */
+  .chstrip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;color:var(--tx);font-weight:600;font-size:13.5px}
+  .chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+  .chip.sel{border-color:var(--cyan);background:rgba(58,215,255,.08)} .chip:hover{border-color:var(--mut)}
+  .dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font:700 11px/1 system-ui,sans-serif;flex:none}
+  .dot.green{font-size:15px}
+  .dot.green{background:rgba(46,229,157,.18);color:var(--ok)} .dot.orange{background:rgba(255,159,26,.2);color:#ff9f1a}
+  .dot.red{background:rgba(255,107,107,.2);color:var(--err)} .dot.grey{background:var(--nd2,#1b2030);color:var(--mut)}
+  .cw{font:700 11px Consolas,monospace;letter-spacing:.05em;text-transform:uppercase}
+  .cw.green{color:var(--ok)} .cw.orange{color:#ff9f1a} .cw.red{color:var(--err)} .cw.grey{color:var(--mut)}
+  .apb{font:700 10px Consolas,monospace;color:#04150d;background:var(--ok);border-radius:4px;padding:1px 5px}
+  .chtip{font-size:13px;color:var(--nl3,#c4cbda);margin-top:6px} .chtip.orange{color:#ffc46b} .chtip.red{color:#ff9d9d}
+  .chadd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--nd1,#0b0d13)}
+  .chadd .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px} .chadd input{flex:1;min-width:200px}
+  @media (max-width:480px){.chip b{max-width:150px}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><h1>Reaper V6</h1><span class="by"><span data-i18n="common.made_by">made by</span> Papa Tahibou TALL Daly</span></header>
+<main>
+  <h2>Channel <span>Autopilot</span><em class="beta" style="font-style:normal;margin-inline-start:6px;font-size:12px;font-weight:900;letter-spacing:.06em;background:var(--run,#5ab8ff);color:#04121f;border-radius:999px;padding:1px 7px;vertical-align:middle">BETA</em></h2>
+  <div class="small muted" style="margin:-2px 0 8px" data-i18n="autopilot.beta_note">Beta: it works end to end, and we are still tuning it with members - tell Papa Tahibou TALL what feels off.</div>
+  <p class="lead" data-i18n="autopilot.lead">Your channel runs itself. Autopilot watches what wins in your niche (My feeds), picks the next idea your audience should
+    click, writes the script, speaks it in YOUR cloned voice and renders it in YOUR style - 1 or 2 videos a day. You download each video
+    with its titles, description, tags and thumbnail idea and post it yourself. It tracks every upload and changes the angle when views drop.</p>
+
+  <section id="setup" class="box" hidden>
+    <div class="modes" role="radiogroup" aria-label="What Autopilot does" data-i18n-aria-label="autopilot.setup.mode_aria">
+      <label><input type="radio" name="mode" value="tracker" /><b data-i18n="autopilot.setup.mode_tracker">Track my channel only</b>
+        <div class="why" data-i18n="autopilot.setup.mode_tracker_why">Views at +24 h and +7 days, why each upload worked or didn't, what works on your channel, the next ideas. Just your channel link: no style, no voice, nothing is made.</div></label>
+      <label><input type="radio" name="mode" value="autopilot" checked /><b data-i18n="autopilot.setup.mode_full">Full Autopilot</b>
+        <div class="why" data-i18n="autopilot.setup.mode_full_why">The tracker + 1 or 2 videos a day in your style and your cloned voice, ready to download with their publish kit.</div></label>
+    </div>
+    <div class="grid">
+      <div><label for="link" data-i18n="autopilot.setup.channel">1. Your channel</label><input id="link" placeholder="https://youtube.com/@yourchannel" />
+        <div class="why" data-i18n="autopilot.setup.channel_why">Your own channel: Autopilot reads its uploads to learn what your viewers click. It never logs in and never uploads.</div></div>
+      <div class="aponly"><label data-i18n="autopilot.setup.kind">Long-form or Shorts</label><div class="opt">
+        <label><input type="radio" name="kind" value="long" checked /> <span data-i18n="autopilot.setup.kind_long">Long-form (16:9)</span></label>
+        <label><input type="radio" name="kind" value="shorts" /> <span data-i18n="autopilot.setup.kind_shorts">Shorts (9:16)</span></label></div>
+        <div class="why" id="kindwhy" data-i18n="autopilot.setup.kind_why">Shorts are only compared with Shorts, long-form only with long-form.</div></div>
+      <div class="aponly shortonly" hidden><label for="sfmt" data-i18n="autopilot.setup.short_format">Shorts format</label><select id="sfmt"></select>
+        <div class="why" data-i18n="autopilot.setup.short_format_why">The length is measured from your niche's competitor Shorts (their outliers), never a fixed length. One story-tied call to action is allowed as the last line. "My short styles" = a competitor's format you saved in Shorts Studio: every Short follows it.</div></div>
+      <div class="aponly longonly"><label for="style" data-i18n="autopilot.setup.style">2. Your style</label><select id="style"></select><div class="why" id="stylewhy" data-i18n="autopilot.setup.style_why_short">The look every video gets (Style catalog).</div></div>
+      <div class="aponly"><label for="voice" data-i18n="autopilot.setup.voice">3. Your voice</label><select id="voice"></select><div class="why" id="voicewhy"></div></div>
+      <div class="aponly"><label data-i18n="autopilot.setup.per_day">4. How many videos a day</label><div class="opt">
+        <label><input type="radio" name="per" value="1" checked /> <span data-i18n="autopilot.setup.per_1">1 a day</span></label>
+        <label id="per2l"><input type="radio" name="per" value="2" id="per2" /> <span data-i18n="autopilot.setup.per_2">2 a day</span></label></div>
+        <div class="why" id="perwhy"></div><div class="pxbox" id="pxbox" data-i18n-html="autopilot.setup.proxy_box"><b>Proxy lanes (for 2 a day + hourly tracking)</b>Each proxy is a download lane: YouTube reads go through it, so your home IP is never flagged. <a href="/#proxies" target="_top"><b>Set up proxy lanes →</b></a> (at the top of the studio's HOME: paste your proxies, then Test all). Or just ask Claude in this chat: <i>"set up my proxy lanes"</i> - it walks you through it, step by step.</div></div>
+      <div class="aponly longonly"><label for="render" data-i18n="autopilot.setup.render">5. Who renders</label><select id="render">
+        <option value="page" data-i18n="autopilot.setup.render_page">The studio, by itself (no approval step)</option>
+        <option value="claude" data-i18n="autopilot.setup.render_claude">The Claude console ("make my autopilot videos": Claude reviews every sheet)</option></select>
+        <div class="why" data-i18n="autopilot.setup.render_why">The studio's own pipeline runs day and night with nothing to approve. The Claude console gives the best edit but needs a Claude tab.</div></div>
+      <div class="aponly"><label data-i18n="autopilot.setup.sfx">6. Sound effects</label><div class="sfxbox" data-k="ap" data-kind="long" data-bare="1"></div></div>
+    </div>
+    <div class="strip" style="margin-top:14px"><button class="primary" id="go" data-i18n="autopilot.setup.start">Start Autopilot</button><span class="muted small" id="gonote"></span><span class="sp"></span>
+      <button class="ghost" id="cancelset" hidden data-i18n="common.cancel">Cancel</button></div>
+    <div class="err" id="serr" hidden></div>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="box">
+      <div class="strip"><span class="pill" id="onpill"></span><b id="chname"></b><span class="muted small" id="chmeta"></span><span class="sp"></span>
+        <button class="ghost" id="toggle"></button><button class="ghost" id="tracknow" data-i18n="autopilot.dash.track_now">Check views now</button><button class="ghost" id="edit" data-i18n="autopilot.dash.edit">Change settings</button></div>
+      <div class="chstrip" id="chstrip" role="group" aria-label="Your tracked channels" data-i18n-aria-label="autopilot.ch.strip_aria"></div>
+      <div class="chtip" id="chtip" aria-live="polite"></div>
+      <div class="strip" style="margin-top:8px" id="chact" hidden></div>
+      <div class="chadd" id="chadd" hidden></div>
+      <div class="strip" style="margin-top:10px" id="facts"></div>
+      <div id="postsw" data-pbx-auto style="margin-top:10px" hidden></div>
+      <div class="strip" style="margin-top:10px" id="trackonly" hidden><span class="muted small" data-i18n="autopilot.dash.tracker_only">Tracker only: nothing is made. Want videos too?</span><button class="ghost" id="makevids" data-i18n="autopilot.dash.make_vids">Turn on Full Autopilot</button></div>
+      <div id="last" class="small muted" style="margin-top:8px"></div>
+      <div id="alerts"></div>
+      <div class="pxbox" id="pxdash" hidden data-i18n-html="autopilot.dash.proxy_box"><b>Faster tracking + 2 videos a day: add proxy lanes</b>Without a proxy your channel is read every 6 h (to keep your home IP safe); with one, every hour. <a href="/#proxies" target="_top"><b>Set up proxy lanes →</b></a> or ask Claude in this chat: <i>"set up my proxy lanes"</i>.</div>
+      <div class="err" id="derr" hidden></div>
+    </div>
+
+    <div id="mkwrap"><h3 data-fk="making"><span data-i18n="autopilot.making.title">In the making</span></h3><div id="making" class="muted small"><span data-i18n="autopilot.making.none">Nothing right now.</span></div>
+    <h3 data-fk="download"><span data-i18n="autopilot.ready.title">Ready to download</span> <span class="muted small" id="nready"></span></h3><div class="cards" id="ready"></div></div>
+
+    <h3 data-fk="uploads"><span data-i18n="autopilot.uploads.title">Your uploads</span> <span class="muted small" id="medline"></span></h3>
+    <div id="wins" class="wins" hidden></div>
+    <div class="strip small" id="thumbline" style="margin:0 0 8px"><span id="thumbtxt" class="muted"></span><span class="sp"></span><button class="ib" id="thumbsnow" data-i18n="autopilot.thumbs.check_now">Check thumbnails now</button></div>
+    <div class="box" style="padding:6px 10px;overflow-x:auto"><table><thead><tr><th class="hide-s"></th><th data-i18n="autopilot.uploads.col_video">Video</th><th data-i18n="autopilot.uploads.col_24h">+24 h</th><th data-i18n="autopilot.uploads.col_7d">+7 days</th><th data-i18n="autopilot.uploads.col_now">Now</th><th data-i18n="autopilot.uploads.col_x">x median</th><th data-i18n="autopilot.uploads.col_verdict">Verdict</th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+
+    <h3 data-fk="numbers"><span data-i18n="autopilot.studio.title">Your YouTube Studio numbers</span> <span class="muted small" data-i18n="autopilot.studio.optional">(optional - everything works on public views without them)</span></h3>
+    <div class="box" id="studiobox">
+      <div class="strip"><span id="studiostate" class="small"></span><span class="sp"></span><button class="ib" id="sforget" hidden data-i18n="autopilot.studio.forget">Remove my numbers</button></div>
+      <div id="claudeRead" style="margin:8px 0 4px"></div>
+      <details id="studioadd"><summary id="studiosum" data-i18n="autopilot.studio.add">Add your numbers: CTR (title / thumbnail) and retention (hook / script) for every upload</summary>
+        <ol class="steps"><li data-i18n-html="autopilot.studio.step1">Open YouTube Studio -> <b>Analytics</b> -> <b>Advanced mode</b> (top right).</li>
+          <li data-i18n-html="autopilot.studio.step2">Pick <b>Content</b> (one row per video) and the period <b>Lifetime</b>; keep the Impressions, CTR, Average view duration and Average percentage viewed columns (add them with the + if missing).</li>
+          <li data-i18n-html="autopilot.studio.step3"><b>Export current view</b> (the arrow, top right) -> <b>Comma-separated values (.csv)</b>. Drop the ZIP it downloads below - or copy the table on that page and paste it.</li></ol>
+        <label class="drop" id="drop" for="sfile"><input type="file" id="sfile" accept=".zip,.csv,.tsv,.txt" hidden /><span style="display:contents" data-i18n-html="autopilot.studio.drop">Drop the ZIP or CSV here, or <u>pick the file</u></span></label>
+        <label for="spaste" data-i18n="autopilot.studio.paste">... or paste the table from YouTube Studio</label><textarea id="spaste" placeholder="Select the table in Advanced mode, copy, paste here" data-i18n-placeholder="autopilot.studio.paste_ph"></textarea>
+        <div class="strip" style="margin-top:8px"><button class="ghost" id="sread" data-i18n="autopilot.studio.read">Read my numbers</button><span id="sres" class="small muted"></span></div>
+        <div class="why" data-i18n="autopilot.studio.local">Your numbers stay on this PC (library/autopilot). Nothing is uploaded.</div>
+      </details>
+    </div>
+
+    <h3 data-fk="ideas"><span data-i18n="autopilot.ideas.title">Next ideas</span> <span class="muted small" id="ideasnote"></span></h3><div class="box" id="ideas"></div>
+    <h3 data-fk="channel"><span data-i18n="autopilot.notes.title">What works on your channel</span></h3>
+    <div class="grid"><div><div class="notes" id="notesmd"></div></div>
+      <div><label for="mynotes" data-i18n="autopilot.notes.label">Your notes (every next idea and script reads them)</label><textarea id="mynotes" placeholder="e.g. my viewers love dates and real numbers; never cover politics" data-i18n-placeholder="autopilot.notes.ph"></textarea>
+        <div class="strip" style="margin-top:8px"><button class="ghost" id="savenotes" data-i18n="autopilot.notes.save">Save notes</button><span class="muted small" id="notesok"></span></div></div></div>
+  </section>
+</main>
+<script src="/static/sfxpick.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* numbers, durations and ages in the member's language (I18N, app/static/i18n.js): 12K / 1.2M, "5 min", "3 h ago" */
+const fmt=n=>n==null?"–":n<1e3?I18N.num(Math.round(n)):I18N.num(n<1e6?+(n/1e3).toFixed(n>=1e4?0:1)*1e3:+(n/1e6).toFixed(1)*1e6,{notation:"compact",maximumFractionDigits:1});
+const fx2=v=>I18N.num(+(+v).toFixed(2),{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});    /* = v.toFixed(2), with the member's decimal mark */
+const evw=s=>!s?"?":s<3600?tn("autopilot.every.min",Math.round(s/60)):tn("autopilot.every.hours",+(s/3600).toFixed(1));
+const ago=ts=>{if(!ts)return t("fmt.never");const h=(Date.now()/1e3-ts)/3600;return h<1?tn("autopilot.ago.min",Math.max(1,Math.round(h*60))):h<48?tn("autopilot.ago.hours",Math.round(h)):tn("autopilot.ago.days",Math.round(h/24));};
+const STAGES=[["script",t("autopilot.stage.script")],["voice",t("autopilot.stage.voice")],["render",t("autopilot.stage.render")],["sound",t("autopilot.stage.sound")],["ready",t("autopilot.stage.ready")]];
+/* a verdict code (outlier / worked / normal / flopped / too early) in the member's language; an unknown one as the server wrote it */
+const verdictName=v=>{const k=String(v).replace(/ /g,"_");return I18N.has("autopilot.verdict."+k)?t(`autopilot.verdict.${k}`):String(v).toUpperCase();};
+let V=null,EDIT=false,poll=null,PICK=null,KPICK=null,SOPENED=false;const OPEN=new Set();let NDIRTY=false;   /* PICK = the mode the member clicked in the open form */   /* the why-lists the member opened stay open across the 10 s refresh */
+let SEL=(()=>{try{return localStorage.getItem("ap_ch")||"";}catch(e){return"";}})();   /* the tracked channel shown ("" = the Autopilot channel) */
+const chu=u=>SEL&&u.startsWith("/api/autopilot")&&!u.startsWith("/api/autopilot/status")?u+(u.includes("?")?"&":"?")+"ch="+encodeURIComponent(SEL):u;
+async function api(u,o){const r=await fetch(chu(u),o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||t("autopilot.err.http",{status:r.status}));return j;}
+const post=(u,b)=>api(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});
+function err(id,m){const e=$(id);e.textContent=m||"";e.hidden=!m;}
+let LERR=false;   /* the last refresh failed (a studio restart, a moment offline): the page keeps trying every 10 s and clears that error itself */
+async function load(){try{V=await api("/api/autopilot");if(LERR){err("#derr","");LERR=false;}draw();}
+  catch(e){err("#derr",t("autopilot.err.refresh",{error:e.message}));LERR=true;clearTimeout(poll);if(!EDIT)poll=setTimeout(load,10000);}}
+
+const pickedMode=()=>(document.querySelector("input[name=mode]:checked")||{}).value||"autopilot";
+const pickedKind=()=>(document.querySelector("input[name=kind]:checked")||{}).value||"long";
+function modeWhy(){const tr=pickedMode()==="tracker",sh=pickedKind()==="shorts";document.querySelectorAll(".aponly").forEach(e=>e.hidden=tr);
+  if(!tr){document.querySelectorAll(".shortonly").forEach(e=>e.hidden=!sh);document.querySelectorAll(".longonly").forEach(e=>e.hidden=sh);}
+  $("#kindwhy").textContent=sh?(V.shorts_by_hand||""):t("autopilot.setup.kind_why");
+  $("#go").textContent=tr?t("autopilot.setup.start_tracking"):t("autopilot.setup.start");if($("#voice").options.length)voiceWhy();apSfx();}
+function apSfx(){const sh=pickedKind()==="shorts";   /* the "Sound effects" estimate: Shorts (Claude), a studio render (rules) or a Claude long video */
+  SfxPick.set("ap",{kind:sh?"short":$("#render").value==="page"?"page":"long",seconds:sh?null:V&&V.sound_minutes?V.sound_minutes*60:null});}
+$("#render").addEventListener("change",apSfx);
+document.querySelectorAll("input[name=mode]").forEach(e=>e.onchange=()=>{PICK=pickedMode();modeWhy();});
+document.querySelectorAll("input[name=kind]").forEach(e=>e.onchange=()=>{KPICK=pickedKind();modeWhy();});
+function voiceWhy(){const v=$("#voice").value;
+  if(v==="__clone"){$("#voicewhy").innerHTML=th("autopilot.voice.clone_why");}
+  else if(v==="own"){$("#voicewhy").innerHTML=th("autopilot.voice.own_why")+(pickedKind()==="shorts"?` <span class="err">${th("autopilot.voice.own_shorts")}</span>`:"");}
+  else $("#voicewhy").innerHTML=th("autopilot.voice.clone_ok");
+  $("#go").disabled=pickedMode()!=="tracker"&&(v==="__clone"||(v==="own"&&pickedKind()==="shorts"));}
+$("#voice").onchange=voiceWhy;
+function drawSetup(){const st=V.state||{},ch=st.channel||{};
+  $("#link").value=$("#link").value||ch.link||"";
+  const m=PICK||(st.channel?V.mode:"autopilot");document.querySelector(`input[name=mode][value="${m}"]`).checked=true;
+  const k=KPICK||V.kind||"long";document.querySelector(`input[name=kind][value="${k}"]`).checked=true;
+  const SF=V.short_formats||{},MS=V.short_styles||[],sfv=st.short_format||"auto";   // the member's saved short styles first (Shorts Studio -> My short styles)
+  $("#sfmt").innerHTML=(MS.length?`<optgroup label="${esc(t("autopilot.setup.my_short_styles"))}">`+MS.map(s=>`<option value="${esc(s.id)}"${s.id===sfv?" selected":""}>${esc(s.name)} · ${esc(s.engine_name||s.engine)}${s.seconds?" · "+th("autopilot.unit.seconds",{n:s.seconds}):""}</option>`).join("")+`</optgroup><optgroup label="${esc(t("autopilot.setup.short_formats"))}">`:"")
+    +Object.keys(SF).map(f=>`<option value="${esc(f)}"${f===sfv?" selected":""}>${esc(SF[f])}</option>`).join("")+(MS.length?"</optgroup>":"");
+  const opt=s=>`<option value="${esc(s.id)}"${s.id===st.style?" selected":""}>${s.mine?th("autopilot.setup.style_mine",{name:s.name}):esc(s.name)} · ${esc(s.niche||"")}</option>`,mine=V.styles.filter(s=>s.mine);
+  $("#style").innerHTML=mine.length?`<optgroup label="${esc(t("autopilot.setup.your_styles"))}">${mine.map(opt).join("")}</optgroup><optgroup label="${esc(t("autopilot.setup.style_catalog"))}">${V.styles.filter(s=>!s.mine).map(opt).join("")}</optgroup>`:V.styles.map(opt).join("");
+  const vs=V.voices||[];
+  $("#voice").innerHTML=(vs.length?`<optgroup label="My voices">`+vs.map(v=>`<option value="${esc(v.id)}"${v.id===st.voice?" selected":""}>${esc(v.name)}</option>`).join("")+`</optgroup>`:"")
+    +`<option value="own"${st.voice==="own"||!vs.length?" selected":""}>${th("autopilot.setup.voice_own")}</option>`
+    +`<option value="__clone">${th("autopilot.setup.voice_clone")}</option>`;
+  voiceWhy();
+  const p2=$("#per2");p2.disabled=V.proxies<1;$("#per2l").style.opacity=V.proxies<1?.45:1;
+  if(V.proxies<1){document.querySelector('input[name=per][value="1"]').checked=true;$("#perwhy").textContent=V.need_proxy;}
+  else{$("#perwhy").textContent=tn("autopilot.setup.proxies_ok",V.proxies);if(st.per_day===2)p2.checked=true;}
+  if(st.render)$("#render").value=st.render;
+  if(st.channel)SfxPick.pick("ap",st.sfx!==false);   /* the saved choice (an old setup: with sound effects) */
+  styleWhy();modeWhy();$("#cancelset").hidden=!st.channel;}
+function styleWhy(){const s=(V.styles||[]).find(x=>x.id===$("#style").value);
+  $("#stylewhy").textContent=s&&!s.page?t("autopilot.setup.style_why_claude"):t("autopilot.setup.style_why");
+  if(s&&!s.page)$("#render").value="claude";apSfx();}
+$("#style").onchange=styleWhy;
+
+function stagesHtml(r){const i=STAGES.findIndex(s=>s[0]===r.stage);return`<div class="stages">${STAGES.map(([k,l],n)=>`<span class="stg ${n<i||r.stage==="ready"?"done":n===i?"now":""}">${esc(l)}</span>`).join("")}</div>`;}
+/* (2026-11-28, the owner's decision) a long video in the making, before its render (no My videos card yet - from the render on,
+   that card says it): ONE plain line while the download proxies failed their last lane test (V.lanes - studio/lanecheck.py card,
+   live: it goes once they pass), or - no proxy at all - the time 2 download lanes would save on it (r.lanes_tip, kept when it
+   started). Never a stop: the video goes on */
+function lanesTime(m){return m<59.5?I18N.unit(Math.max(1,Math.round(m)),"minute"):I18N.unit(Math.round(m/6)/10,"hour");}
+function lanesLn(r){if(r.kind==="shorts"||String(r.style||"").startsWith("stickman:")||!["script","voice"].includes(r.stage))return "";
+  const L=V.lanes,go=lbl=>` <a href="/#proxies" target="_top">${lbl}</a>`;
+  if(L&&L.bad&&L.bad.length){const P={list:I18N.list(L.bad.map(n=>t("idx.pxy.row_proxy",{n}))),ago:I18N.ago(L.at)};   // (L.none: every proxy failed)
+    return `<div class="small" style="margin-top:6px;color:var(--acc,#ffd23f)">${!L.none?th("idx.vids.lanes_bad",P):L.home?th("idx.vids.lanes_none_home",P):th("idx.vids.lanes_none",P)}${go(th("idx.slow.manage"))}</div>`;}
+  const tp=!V.proxies&&r.lanes_tip;if(!tp)return "";const m=+tp.saves||0;
+  return `<div class="small muted" style="margin-top:6px">${m>0?th("idx.vids.lanes_tip",{time:lanesTime(m)}):th("idx.vids.lanes_tip_plain")}${go(th("idx.slow.setup"))}</div>`;}
+function kitRow(k,v,id){return v?`<div class="kv"><div class="k">${esc(k)}</div><div class="v" id="${id}">${esc(v)}</div><button class="ib" data-copy="${id}">${th("common.copy")}</button></div>`:"";}
+function readyCard(r){const k=r.kit||{},vs=k.variants||[],p=r.posted;
+  return`<div class="card"><h4>${esc(k.title||r.idea.subject)}${k.vertical?`<span class="shb">${th("autopilot.badge.short")}${k.seconds?" · "+th("autopilot.unit.seconds",{n:k.seconds}):""}</span>`:""}</h4>
+    <div class="small muted">${r.ready_at?th("autopilot.ready.ready_ago",{ago:ago(r.ready_at)}):th("autopilot.ready.ready")} · ${th("autopilot.ready.idea_from",{from:r.idea.ref_channel||t("autopilot.ready.your_niche")})}${r.angle?" · "+th("autopilot.ready.angle",{angle:r.angle}):""}</div>
+    <div class="strip" style="margin-top:10px"><a class="primary" style="text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;background:var(--ok);color:#04150d" href="/api/autopilot/run/${esc(r.id)}/video">${th("autopilot.ready.download")}</a>
+      <a class="small" href="/media/${esc(r.video)}" target="_blank" rel="noopener">${th("autopilot.ready.watch")}</a><span class="sp"></span>
+      <button class="ib" data-dismiss="${esc(r.id)}">${th("autopilot.ready.remove_card")}</button></div>
+    ${r.sound_error&&!/_sd\.mp4$/.test(r.video||"")?`<div class="why">${th("autopilot.ready.no_sound",{error:r.sound_error})}</div>`:""}
+    ${kitRow(t("autopilot.kit.title"),k.title,"t-"+r.id)}
+    ${vs.map((v,i)=>kitRow(t("autopilot.kit.ab_title",{n:i+1}),v,`v${i}-${r.id}`)).join("")}
+    ${k.vertical?kitRow(t("autopilot.kit.cover"),k.cover,"cv-"+r.id):kitRow(t("autopilot.kit.thumbnail"),k.thumbnail,"th-"+r.id)}
+    ${kitRow(t("autopilot.kit.description"),k.description,"d-"+r.id)}
+    ${k.vertical?kitRow(t("autopilot.kit.hashtags"),(k.hashtags||[]).join(" "),"h-"+r.id):""}
+    ${kitRow(t("autopilot.kit.tags"),(k.tags||[]).join(", "),"g-"+r.id)}
+    ${(k.notes||[]).length?`<div class="why">${k.notes.map(esc).join(" · ")}</div>`:""}
+    ${k.vertical||!r.video||!window.ThumbBox?"":ThumbBox.slot(r.video)}
+    ${!r.video||!window.PostBox?"":PostBox.slot(r.video,1)}
+    <div class="small" style="margin-top:10px">${p?(p.variant?th("autopilot.ready.posted_variant",{title:p.title||"",variant:p.variant}):th("autopilot.ready.posted",{title:p.title||""})):
+      `${th("autopilot.ready.post_hint")} <span class="strip" style="margin-top:6px"><input id="pl-${esc(r.id)}" placeholder="https://youtu.be/..." style="flex:1;padding:6px 10px"><button class="ib" data-posted="${esc(r.id)}">${th("autopilot.ready.link")}</button></span>`}</div></div>`;}
+function spark(vals){if(!vals||vals.length<2)return"";const w=60,h=18,mx=Math.max(...vals),mn=Math.min(...vals),d=mx-mn||1;
+  return`<svg class="spark" width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke="#3ad7ff" stroke-width="1.5" points="${vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-1-(v-mn)/d*(h-2)).toFixed(1)}`).join(" ")}"/></svg>`;}
+/* views over time (this upload) vs the channel's normal curve (median of its uploads at each age; the band = the middle half) */
+const HL=[[1,tn("autopilot.chart.hours",1)],[6,tn("autopilot.chart.hours",6)],[24,tn("autopilot.chart.days",1)],[72,tn("autopilot.chart.days",3)],[168,tn("autopilot.chart.days",7)],[720,tn("autopilot.chart.days",30)],[2160,tn("autopilot.chart.days",90)]];
+function chart(r){const P=r.pts||[],CV=(r.short?V.curve_short:V.curve)||[];if(P.length<2&&!CV.length)return"";
+  const W=460,H=150,L=44,R=8,T=8,B=22,age=Math.max(24,P.length?P[P.length-1][0]:0),hmax=age*1.15;
+  const cv=CV.filter(c=>c.h<=hmax*1.4),lx=h=>Math.log10(1+h),X=h=>L+(W-L-R)*lx(Math.min(h,hmax))/lx(hmax);
+  const ymax=Math.max(1,...P.map(p=>p[1]),...cv.map(c=>c.hi??c.med))*1.1,Y=v=>T+(H-T-B)*(1-v/ymax);
+  const pl=a=>a.map(([h,v])=>`${X(h).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const band=cv.filter(c=>c.lo!=null&&c.hi!=null),last=P[P.length-1];
+  const nm=r.vs_normal?r.views/r.vs_normal:null;
+  const sum=(r.age_d!=null?t("autopilot.chart.views_at",{views:fmt(r.views),age:r.age_d<1?tn("autopilot.age.hours",Math.round(r.age_d*24)):tn("autopilot.age.days",Math.round(r.age_d))})
+    :t("autopilot.chart.views",{views:fmt(r.views)}))+(nm?" · "+t("autopilot.chart.normal",{views:fmt(nm),x:fx2(r.vs_normal)}):"");
+  return`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sum)}">
+    <line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#252b3a"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#252b3a"/>
+    ${HL.filter(([h])=>h<=hmax).map(([h,lb])=>`<line x1="${X(h)}" y1="${H-B}" x2="${X(h)}" y2="${H-B+3}" stroke="#3a4256"/><text x="${X(h)}" y="${H-6}" text-anchor="middle">${esc(lb)}</text>`).join("")}
+    <text x="${L-4}" y="${T+8}" text-anchor="end">${fmt(ymax/1.1)}</text><text x="${L-4}" y="${H-B}" text-anchor="end">0</text>
+    ${band.length>1?`<polygon fill="rgba(255,210,63,.16)" points="${pl(band.map(c=>[c.h,c.hi]))} ${pl(band.slice().reverse().map(c=>[c.h,c.lo]))}"/>`:""}
+    ${cv.length>1?`<polyline fill="none" stroke="#ffd23f" stroke-width="1.6" stroke-dasharray="5 4" points="${pl(cv.map(c=>[c.h,c.med]))}"/>`:""}
+    ${P.length>1?`<polyline fill="none" stroke="#3ad7ff" stroke-width="2" points="${pl(P)}"/>`:""}${last?`<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="#3ad7ff"/>`:""}</svg>
+    <div class="legend"><span><i></i>${r.short?th("autopilot.chart.this_short"):th("autopilot.chart.this_video")}</span>${cv.length>1?`<span><i class="n"></i>${th("autopilot.chart.your_normal")}${band.length>1?`</span><span><i class="b"></i>${th("autopilot.chart.normal_range")}`:""}</span>`:""}</div>
+    <div class="small muted" style="margin:4px 0 6px">${esc(sum)}${cv.length>1?"":" · "+(r.short?th("autopilot.chart.curve_later_shorts"):th("autopilot.chart.curve_later_videos"))}</div>`;}
+function studioLine(x){if(!x)return"";const p=[];if(x.ctr!=null)p.push(th("autopilot.studio.ctr",{v:x.ctr}));if(x.impressions!=null)p.push(th("autopilot.studio.impressions",{v:fmt(x.impressions)}));
+  if(x.stayed!=null)p.push(th("autopilot.studio.stayed",{v:x.stayed}));else if(x.pct!=null)p.push(th("autopilot.studio.viewed",{v:x.pct}));if(x.avd!=null)p.push(th("autopilot.studio.avd",{v:`${Math.floor(x.avd/60)}:${String(Math.round(x.avd%60)).padStart(2,"0")}`}));
+  return p.length?`<div class="sn">${p.join(" · ")}</div>`:"";}
+function row(r){const vd=r.verdict==="too early"?"early":r.verdict,cls={true:"g",false:"b",null:"u"};
+  const ts=r.thumb_score;
+  return`<tr><td class="hide-s"><a class="thw" href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener"><img class="th" loading="lazy" src="https://i.ytimg.com/vi/${esc(r.id)}/mqdefault.jpg" alt="">${ts!=null?`<span class="tsc ${ts>=7?"g":ts<=4?"b":"u"}" title="${esc(t("autopilot.uploads.thumb_score_title"))}">${ts}/10</span>`:""}</a></td>
+    <td><a href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener" style="color:var(--tx);text-decoration:none">${esc(r.title)}</a>${r.autopilot?`<span class="ap">AUTOPILOT</span>`:""}${r.short?`<span class="shb">${th("autopilot.badge.short")}</span>`:""}
+      <div class="small muted">${r.age_d!=null?(r.age_d<1?th("autopilot.age.hours_old",{n:Math.round(r.age_d*24)}):th("autopilot.age.days_old",{n:Math.round(r.age_d)})):""} ${spark(r.spark)}</div>${studioLine(r.studio)}
+      ${(r.why||[]).length||(r.pts||[]).length>1?`<details data-vid="${esc(r.id)}"${OPEN.has(r.id)?" open":""}><summary>${r.verdict==="flopped"?th("autopilot.why.flopped"):r.verdict==="too early"?th("autopilot.why.too_early"):th("autopilot.why.worked")} · ${th("autopilot.why.over_time")}</summary>${OPEN.has(r.id)?chart(r):""}<ul class="reasons">${(r.why||[]).map(w=>`<li class="${cls[String(w.good)]}"><b>${esc(w.k)}</b>: ${esc(w.text)}</li>`).join("")}</ul></details>`:""}</td>
+    <td class="n">${fmt(r.v24)}${r.v24_about?"*":""}</td><td class="n">${fmt(r.v7)}${r.v7_about?"*":""}</td><td class="n">${fmt(r.views)}</td>
+    <td class="n">${r.perf!=null?fx2(r.perf)+"x":"–"}</td><td><span class="vd ${vd}">${esc(verdictName(r.verdict))}</span></td></tr>`;}
+/* the video Autopilot makes next + ONE reason in this channel's own numbers (studio/autopilot.py next_pick; handoff 2026-11-20) */
+/* (a queued pick of Claude's own is shown as Claude's, never as "your pick" - the queue holds both) */
+/* (Link your channel: no video can be made yet - the real reason, the card's own words; the re-review 2026-11-22) */
+/* (tracker only - the 2nd channel too: only a queued pick a step can make, a style + a voice saved; nothing else is made there -
+   an unqueued Claude pick showed - 2026-11-23 release blockers) */
+function nextCard(){const nx=V.next,lw=V.link_wait;if(!nx&&lw&&V.mode!=="tracker")return`<div class="nextpick"><div><b>${th("autopilot.next.title")}</b> ${th(`link.wait_${lw.why}`,{name:lw.name||""})}</div></div>`;
+  if(!nx||(V.mode==="tracker"&&!(nx.queued&&V.can_make)))return"";const w=nx.why;
+  const p=w?{n:w.n,family:w.family||"",x:I18N.num(w.x),channel:w.channel||""}:{};
+  const why=nx.claude?th("autopilot.ideas.from_claude"):!w?"":w.kind==="ret"?th("autopilot.next.why_ret",p):w.kind==="ctr"?th("autopilot.next.why_ctr",p):w.kind==="views"?th("autopilot.next.why_views",p):th("autopilot.next.why_niche",p);
+  return `<div class="nextpick"><div><b>${th("autopilot.next.title")}</b> ${esc(nx.subject)}${nx.picked?` <span class="pill">${th("autopilot.next.picked")}</span>`:nx.claude?` <span class="pill">Claude</span>`:""}</div>
+    ${nx.angle?`<div class="small">${th("autopilot.next.angle",{angle:nx.angle})}</div>`:""}${why?`<div class="small">${why}</div>`:""}
+    <div class="small muted">${th("autopilot.next.change")}</div></div>`;}
+function drawDash(){$("#pxdash").hidden=(V.proxies||0)>0;const st=V.state,ch=st.channel||{},n=V.notes||{},a=st.angle||{},sb=(n.scoreboard)||{},TR=V.mode==="tracker";
+  const on=TR?V.tracking:st.on;
+  /* Post on YouTube (BETA): Autopilot's ready videos go on the member's upload queue - only a channel Autopilot makes videos for */
+  /* never on the 2nd tracked channel (the switch is the Autopilot channel's: one answers file); tracker only: shown once posting is on
+     (to turn it off) - or, once Link your channel (BETA) is released (V.link_on), once the member's picks can be made (2026-11-22 review);
+     the ready cards' Post on YouTube boxes carry its tick only while it shows (data-pbx-auto: videopost.js autoHere) */
+  const other=V.selected&&V.autopilot_cid&&V.selected!==V.autopilot_cid;
+  const ps=$("#postsw");ps.hidden=other||(TR&&!(V.link_on&&V.can_make)&&!(V.post&&V.post.auto))||!V.post||!window.PostBox||!PostBox.apSwitch;if(!ps.hidden)PostBox.apSwitch(ps,V.post,load);
+  /* the video-making state in neutral words (the tracker's own state is the coloured chip below: green / orange / red / grey) */
+  $("#onpill").className="pill";$("#onpill").textContent=TR?t("autopilot.dash.pill_tracker"):on?t("autopilot.dash.pill_on"):t("autopilot.dash.pill_paused");
+  const cc=(V.channels||[]).find(x=>x.cid===(V.selected||V.autopilot_cid))||{};
+  $("#chname").textContent=ch.name||ch.link;$("#chmeta").textContent=TR?[t("autopilot.meta.subs",{subs:fmt(ch.subs)}),t("autopilot.meta.tracker_only"),cc.every?t("autopilot.meta.every",{every:evw(cc.every)}):""].filter(Boolean).join(" · ")
+    :[t("autopilot.meta.subs",{subs:fmt(ch.subs)}),V.kind==="shorts"?t("autopilot.meta.shorts"):t("autopilot.meta.long"),String(st.style_name),t("autopilot.meta.voice",{name:String(st.voice_name)}),t("autopilot.meta.per_day",{n:st.per_day}),
+      st.render==="claude"?t("autopilot.meta.render_claude"):t("autopilot.meta.render_page"),st.sfx===false?t("autopilot.meta.no_sfx"):null,!st.on&&V.tracking?t("autopilot.meta.paused_tracked"):null].filter(x=>x!=null).join(" · ");
+  $("#toggle").textContent=TR?(on?t("autopilot.dash.stop_tracking"):t("autopilot.setup.start_tracking")):on?t("autopilot.dash.pause"):t("autopilot.dash.turn_on");
+  $("#trackonly").hidden=!TR;$("#mkwrap").hidden=TR&&!V.runs.length;
+  const ap=sb.autopilot||{},own=sb.own||{},mx=v=>v!=null?fx2(v)+"x":"–";
+  $("#facts").innerHTML=[TR?"":`<span class="pill">${th("autopilot.facts.left_today",{n:V.left_today})}</span>`,TR?"":`<span class="pill">${th("autopilot.facts.angle",{angle:a.name||t("autopilot.facts.angle_default")})}${a.status?" · "+esc(a.status):""}</span>`,
+    TR?"":`<span class="pill">${th("autopilot.facts.heavy",{n:V.heavy,max:V.max_heavy})}</span>`,
+    ap.n?`<span class="pill">${th("autopilot.facts.score",{ap:mx(ap.median_x),apn:ap.n,own:mx(own.median_x),ownn:own.n})}</span>`:"",
+    `<span class="pill">${th("autopilot.facts.checked",{ago:ago(st.last_track)})}</span>`].join("");
+  $("#last").textContent=st.last?t("autopilot.last_step",{ago:ago(st.last.at),msg:st.last.msg}):"";
+  const al=[];if(st.paused_reason)al.push([st.paused_reason,1]);if(V.quota_note)al.push([V.quota_note,0]);if(st.track_error)al.push([t("autopilot.alert.track_error",{error:st.track_error}),0]);
+  if(!V.feeds)al.push([t("autopilot.alert.no_feeds"),1]);
+  if(!TR&&V.script_auto===false)al.push([t("autopilot.alert.script_manual"),0]);
+  if(a.why)al.push([a.why,0]);
+  if(!TR&&V.todo)al.push([tn("autopilot.alert.todo",V.todo)+(V.kind==="shorts"?" "+(V.shorts_by_hand||""):""),0]);
+  /* the night shift's Claude at work (never "say make my autopilot videos" for the same video) + the swap test's own count (C12 / C13) */
+  if(!TR&&V.night)al.push([t("autopilot.alert.night",{time:new Date((V.night.since||0)*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}),0]);
+  if(!TR&&V.swaps)al.push([tn("autopilot.alert.swap",V.swaps),0]);
+  $("#alerts").innerHTML=al.map(([t,b])=>`<div class="warn${b?" bad":""}">${esc(t)}</div>`).join("");
+  const mk=V.runs.filter(r=>["script","voice","render","sound"].includes(r.stage)),bad=V.runs.filter(r=>r.stage==="error").slice(0,3);
+  const qd=(V.state.queue||[]).map(k=>(V.ideas||[]).find(i=>i.key===k)).filter(Boolean);
+  $("#making").innerHTML=mk.concat(bad).map(r=>`<div class="card" style="margin-bottom:10px"><h4>${esc((r.kit||{}).title||r.idea.subject)}</h4>${r.stage==="error"?"":stagesHtml(r)}
+    <div class="small ${r.stage==="error"?"err":"muted"}">${esc(r.stage==="error"?r.error:r.detail||"")}</div>${lanesLn(r)}${r.stage==="voice"&&r.voice==="own"?`<div class="strip" style="margin-top:8px;align-items:center;flex-wrap:wrap">
+      <a class="ib" href="/api/autopilot/run/${esc(r.id)}/script">${th("autopilot.making.download_script")}</a>
+      <label class="ib" style="cursor:pointer">${th("autopilot.making.upload_vo")}<input type="file" accept="audio/*,video/*" data-vo="${esc(r.id)}" hidden></label>
+      <span class="small muted" id="vo_${esc(r.id)}">${th("autopilot.making.upload_hint")}</span></div>`:""}${r.stage==="error"?`<div class="strip" style="margin-top:8px"><button class="ib" data-retry="${esc(r.id)}">${th("common.try_again")}</button><button class="ib" data-dismiss="${esc(r.id)}">${th("common.remove")}</button></div>`:""}</div>`).join("")
+    +qd.map(i=>`<div class="card" style="margin-bottom:10px"><h4>${esc(i.subject)}</h4><div class="small muted">${mk.length?th("autopilot.making.queued_after"):th("autopilot.making.queued")}</div></div>`).join("")||th("autopilot.making.none");
+  const rd=V.runs.filter(r=>r.stage==="ready");$("#nready").textContent=rd.length?`(${rd.length})`:"";
+  {const back=window.ThumbBox?ThumbBox.hold($("#ready")):null;   /* the Thumbnail areas (and the prompt box being typed in) survive the minute's "ready ... ago" repaint */
+   const back2=window.PostBox?PostBox.hold($("#ready")):null;     /* so do the Post on YouTube areas (videopost.js) */
+   RDSIG=putHtml($("#ready"),rd.map(readyCard).join("")||`<div class="muted small">${th("autopilot.ready.empty")}</div>`,RDSIG);if(back)back();if(back2)back2();}
+  $("#medline").textContent=V.median||V.median_short?[V.median?t("autopilot.median.channel",{v:fmt(V.median)})+(V.median24?" · "+t("autopilot.median.at24",{v:fmt(V.median24)}):""):"",V.median_short?t("autopilot.median.shorts",{v:fmt(V.median_short)}):"",t("autopilot.median.about")].filter(Boolean).join(" · "):"";
+  const W=V.winners||[];$("#wins").hidden=!W.length;
+  $("#wins").innerHTML=W.length?`<div class="small muted" style="flex:0 0 120px;align-self:center">${th("autopilot.uploads.winners")}</div>`+W.map(w=>`<a href="https://youtu.be/${esc(w.id)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(w.id)}/mqdefault.jpg" alt=""><span class="t">${esc(w.title)}</span><span class="muted">${w.xn?I18N.num(w.xn)+"x · ":""}${esc(w.channel||"")}</span></a>`).join(""):"";
+  $("#rows").innerHTML=V.report.map(row).join("")||`<tr><td colspan="7" class="muted">${th("autopilot.uploads.none")}</td></tr>`;
+  $("#ideas").innerHTML=nextCard()+(V.ideas.map(i=>`<div class="idea">${i.kind==="claude"?`<span class="cl">Claude</span>`:`<img loading="lazy" src="https://i.ytimg.com/vi/${esc(i.key)}/mqdefault.jpg" alt="">`}<div><b>${esc(i.subject)}</b>
+    ${i.angle?`<span class="pill" style="margin-inline-start:6px">${th("autopilot.ideas.angle",{angle:i.angle})}</span>`:""}<div class="small muted">${i.why.map(esc).join(" · ")}</div>
+    <div class="small">${i.kind==="claude"?esc(t("autopilot.ideas.from_claude")):th("autopilot.ideas.from_winner",{ref:i.ref})}</div>
+    <div class="act">${(V.state.queue||[]).includes(i.key)?`<span class="small" style="color:var(--ok)">${th("autopilot.ideas.queued")}</span><button class="mkq" data-unmake="${esc(i.key)}">${th("common.cancel")}</button>`
+      :`<button class="mk" data-make="${esc(i.key)}">${th("autopilot.ideas.make")}</button><span class="small muted">${th("autopilot.ideas.make_steps")}</span>`}
+      <span class="small err" id="mkerr_${esc(i.key)}"></span></div></div></div>`).join("")
+    ||`<div class="muted small">${th("autopilot.ideas.none")}</div>`);
+  const T=V.thumbs||{},tp=T.pending;
+  $("#thumbtxt").textContent=T.running||(tp&&tp.status==="running")?t("autopilot.thumbs.running")
+    :tp?t("autopilot.thumbs.waiting")
+    :T.error?t("autopilot.thumbs.error",{error:T.error}):T.scored?(T.last?t("autopilot.thumbs.scored_ago",{n:T.scored,ago:ago(T.last)}):t("autopilot.thumbs.scored",{n:T.scored}))
+    :t("autopilot.thumbs.not_yet");
+  $("#thumbsnow").disabled=!!(T.running||tp);
+  const S=V.studio,src=S&&(S.source||t("autopilot.studio.your_export"));$("#sforget").hidden=!S;
+  $("#studiostate").innerHTML=S?(S.period?th("autopilot.studio.state_period",{n:S.n,source:src,period:S.period,ago:ago(S.imported)}):th("autopilot.studio.state",{n:S.n,source:src,ago:ago(S.imported)}))
+    +(S.columns.includes("ctr")?"":` · <span class="err">${th("autopilot.studio.no_ctr")}</span>`):`<span class="muted">${th("autopilot.studio.not_added")}</span>`;
+  $("#studiosum").textContent=S?t("autopilot.studio.update"):t("autopilot.studio.add");
+  /* "Let Claude read them for me" (BETA): the member's own switch - their Claude exports these numbers in their own browser, read-only */
+  /* Due (the weekly reminder): reading on and the numbers a week old, or never read yet (studio/autopilot.py studio_due) */
+  const CR=$("#claudeRead");if(CR){const h=V.post?`<label class="small" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="crd"${V.post.read?" checked":""}> ${th("autopilot.studio.claude_read")}</label>
+      <span class="small muted" style="font-weight:900;letter-spacing:.06em">BETA</span>${V.studio_due?`<div class="warn" role="status">${th("autopilot.studio.due")}</div>`:""}<div class="why">${th("autopilot.studio.claude_read_how")}</div>`:"";
+    if(CR.dataset.sig!==h){CR.dataset.sig=h;CR.innerHTML=h;}}
+  if(!S&&!SOPENED){$("#studioadd").open=true;SOPENED=true;}
+  $("#notesmd").textContent=V.notes_md||t("autopilot.notes.measured_later");
+  if(!NDIRTY&&document.activeElement!==$("#mynotes"))$("#mynotes").value=V.member_notes||"";}
+document.addEventListener("change",async e=>{const i=e.target.closest&&e.target.closest("input[data-vo]");if(!i||!i.files[0])return;
+  const rid=i.dataset.vo,lab=document.getElementById("vo_"+rid);if(lab)lab.textContent=t("autopilot.making.uploading");
+  const fd=new FormData();fd.append("audio",i.files[0]);
+  try{const r=await fetch(`/api/autopilot/run/${encodeURIComponent(rid)}/voice`,{method:"POST",body:fd});const j=await r.json();
+    if(!r.ok)throw new Error(j.error||t("autopilot.making.upload_failed"));V=j;draw();}
+  catch(x){if(lab){lab.textContent=x.message;lab.className="small err";}}});
+const FOLD_KEY="ap_fold",FOLD_DEFAULT={"numbers":1,"channel":1};
+function foldState(){try{return Object.assign({},FOLD_DEFAULT,JSON.parse(localStorage.getItem(FOLD_KEY)||"{}"));}catch(e){return Object.assign({},FOLD_DEFAULT);}}
+/* the fold state's key = the h3's fixed data-fk (its text changes with the interface language); the text is only a fallback */
+function foldKey(h){return h.dataset.fk||(h.dataset.fk=(h.firstChild&&h.firstChild.textContent||h.textContent).trim().toLowerCase().replace(/[^a-z]+/g," ").trim().split(" ").slice(-1)[0]);}
+function foldApply(h,closed){let n=h.nextElementSibling;while(n&&n.tagName!=="H3"){n.classList.toggle("folded",closed);n=n.nextElementSibling;}
+  const b=h.querySelector(".fb");if(b){b.textContent=closed?t("autopilot.fold.open"):t("autopilot.fold.close");b.classList.toggle("closed",closed);}}
+function foldInit(){const fs=foldState();document.querySelectorAll("#dash h3").forEach(h=>{if(h.classList.contains("fold"))return;
+  h.classList.add("fold");const b=document.createElement("button");b.type="button";b.className="fb";h.appendChild(b);
+  const k=foldKey(h);foldApply(h,!!fs[k]);
+  h.addEventListener("click",e=>{if(e.target.closest("a,input,select,textarea")&&!e.target.closest(".fb"))return;
+    const st=foldState(),c=!st[k];st[k]=c?1:0;try{localStorage.setItem(FOLD_KEY,JSON.stringify(st));}catch(x){}foldApply(h,c);});});}
+/* "Let Claude read them for me" = studio/videopost.py answers "read" (the same file as the posting switch: one place for what the
+   member lets their own Claude do in their browser) */
+document.addEventListener("change",async e=>{const c=e.target;if(!c||c.id!=="crd")return;const on=c.checked;c.disabled=true;
+  try{const r=await fetch("/api/videopost/answers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({read:on})});
+    if(!r.ok)throw new Error(String(r.status));}
+  catch(_){c.checked=!on;}
+  c.disabled=false;load();});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-make],[data-unmake]");if(!b)return;
+  const key=b.dataset.make||b.dataset.unmake,make=!!b.dataset.make,er=document.getElementById("mkerr_"+key);b.disabled=true;
+  try{const r=await fetch(chu(`/api/autopilot/idea/${encodeURIComponent(key)}/make`),{method:make?"POST":"DELETE"});const j=await r.json();
+    if(!r.ok){if(er)er.textContent=j.error||t("autopilot.ideas.could_not");b.disabled=false;
+      if(j.need_setup){EDIT=true;PICK="autopilot";draw();window.scrollTo({top:0,behavior:"smooth"});}return;}
+    V=j;draw();if(make){const m=document.getElementById("making");if(m)m.scrollIntoView({behavior:"smooth",block:"center"});}}
+  catch(x){if(er)er.textContent=x.message;b.disabled=false;}});
+function draw(){const set=!!(V.state&&V.state.channel);$("#setup").hidden=set&&!EDIT;$("#dash").hidden=!set||EDIT;
+  if(!set||EDIT)drawSetup();else{drawDash();drawChannels();foldInit();}
+  /* refresh every 10 s - but never while the settings form is open (it would undo the member's picks) */
+  clearTimeout(poll);if(set&&!EDIT)poll=setTimeout(()=>{if(!document.hidden)load();else poll=setTimeout(load,15000);},10000);}
+
+/* a setup / a channel switch: its note + "Post on YouTube stays with <the channel its sign-in belongs to>" (studio/videopost.py switch_words) */
+const noteOf=v=>[v.note||"",v.post_stays?t("post.ch.stays",v.post_stays):""].filter(Boolean).join(" ");
+$("#go").onclick=async()=>{err("#serr","");const b=$("#go");b.disabled=true;b.textContent=t("autopilot.setup.reading");
+  try{V=await post("/api/autopilot/setup",{mode:pickedMode(),kind:pickedKind(),short_format:$("#sfmt").value,link:$("#link").value.trim(),style:$("#style").value,voice:$("#voice").value,
+      per_day:document.querySelector("input[name=per]:checked").value,render:$("#render").value,sfx:SfxPick.value("ap")});EDIT=false;PICK=null;draw();const nt=noteOf(V);if(nt)say(nt);}
+  catch(e){err("#serr",e.message);}finally{b.disabled=false;KPICK=null;modeWhy();}};
+$("#cancelset").onclick=()=>{EDIT=false;PICK=null;KPICK=null;draw();};
+$("#edit").onclick=()=>{EDIT=true;PICK=null;KPICK=null;draw();};
+$("#makevids").onclick=()=>{EDIT=true;PICK="autopilot";draw();};
+$("#toggle").onclick=async()=>{if(V.mode==="tracker"){
+    try{V=await post("/api/autopilot/tracking",{on:!V.tracking});draw();}catch(e){err("#derr",e.message);}return;}
+  const on=!V.state.on;
+  if(!on&&!await ask(t("autopilot.ask.pause"),{ok:t("autopilot.dash.pause"),cancel:t("autopilot.ask.keep_running")}))return;
+  try{V=await post("/api/autopilot/on",{on});draw();}catch(e){err("#derr",e.message);}};
+$("#tracknow").onclick=async()=>{try{V=await post("/api/autopilot/track");draw();say(V.started?t("autopilot.dash.tracking_now"):V.why||t("autopilot.dash.busy"));}catch(e){err("#derr",e.message);}};
+$("#mynotes").addEventListener("input",()=>{NDIRTY=true;});
+/* the Studio export: a dropped / picked file (ZIP or CSV) or the pasted table -> POST /api/autopilot/studio */
+async function sendStudio(file){const fd=new FormData();const t=$("#spaste").value;
+  if(file)fd.append("file",file);else if(t.trim())fd.append("text",t);else{say(I18N.t("autopilot.studio.nothing"));return;}
+  const b=$("#sread");b.disabled=true;$("#sres").textContent=I18N.t("autopilot.studio.reading");
+  try{const r=await fetch(chu("/api/autopilot/studio"),{method:"POST",body:fd});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||I18N.t("autopilot.err.http",{status:r.status}));
+    V=j;$("#spaste").value="";$("#sres").textContent="";$("#studioadd").open=false;draw();say((j.studio_result||{}).note||I18N.t("autopilot.studio.done"));}
+  catch(e){$("#sres").textContent="";say(e.message);}finally{b.disabled=false;$("#sfile").value="";}}
+$("#thumbsnow").onclick=async()=>{try{V=await post("/api/autopilot/thumbs");draw();say(V.thumbs_msg||t("autopilot.thumbs.started"));}catch(e){err("#derr",e.message);}};
+$("#sread").onclick=()=>sendStudio(($("#sfile").files||[])[0]);
+$("#sfile").onchange=()=>{const f=$("#sfile").files[0];if(f)sendStudio(f);};
+const dz=$("#drop");["dragenter","dragover"].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.add("over");}));
+["dragleave","drop"].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.remove("over");}));
+dz.addEventListener("drop",e=>{const f=(e.dataTransfer&&e.dataTransfer.files||[])[0];if(f)sendStudio(f);});
+$("#sforget").onclick=async()=>{if(!await ask(t("autopilot.ask.forget_studio"),{ok:t("common.remove"),danger:true}))return;
+  try{V=await api("/api/autopilot/studio",{method:"DELETE"});draw();}catch(e){err("#derr",e.message);}};
+$("#savenotes").onclick=async()=>{try{V=await post("/api/autopilot/notes",{text:$("#mynotes").value});NDIRTY=false;$("#notesok").textContent=t("autopilot.notes.saved");setTimeout(()=>$("#notesok").textContent="",2000);draw();}catch(e){err("#derr",e.message);}};
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  try{if(b.dataset.copy){copyText($("#"+CSS.escape(b.dataset.copy)).textContent,{btn:b,where:"YouTube Studio"});return;}
+    if(b.dataset.dismiss){if(!await ask(t("autopilot.ask.dismiss"),{ok:t("common.remove"),danger:true}))return;V=await api("/api/autopilot/run/"+b.dataset.dismiss,{method:"DELETE"});draw();return;}
+    if(b.dataset.retry){V=await post(`/api/autopilot/run/${b.dataset.retry}/retry`);draw();return;}
+    if(b.dataset.posted){const l=$("#pl-"+CSS.escape(b.dataset.posted)).value.trim();if(!l){say(t("autopilot.ready.no_link"));return;}
+      V=await post(`/api/autopilot/run/${b.dataset.posted}/posted`,{link:l});draw();return;}}catch(x){err("#derr",x.message);}});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.tagName==="DETAILS"&&d.dataset.vid){
+  if(d.open){OPEN.add(d.dataset.vid);const r=(V.report||[]).find(x=>x.id===d.dataset.vid);
+    if(r&&!d.querySelector(".chart")&&chart(r))d.querySelector("summary").insertAdjacentHTML("afterend",chart(r));}
+  else OPEN.delete(d.dataset.vid);}},true);
+/* the tracked channels (studio/aptrack.py): a chip per channel with its status dot (shape + word), the 2nd channel, the switch.
+   The 10 s refresh rewrites the chips / buttons / the add form only when they changed (keyboard focus and a typed link stay). */
+const dotHtml=c=>`<span class="dot ${esc(c.color)}" aria-hidden="true">${esc(c.glyph||"○")}</span>`;
+let ADDOPEN=false,CHSIG="",ACTSIG="",ADDSIG="",RDSIG="";
+function setSel(cid){SEL=cid&&V&&cid!==V.autopilot_cid?cid:"";try{SEL?localStorage.setItem("ap_ch",SEL):localStorage.removeItem("ap_ch");}catch(e){}}
+function putHtml(el,html,sig){if(sig===html)return html;const f=document.activeElement,inEl=el.contains(f),fk=inEl&&(f.dataset.ch||f.id);
+  el.innerHTML=html;if(fk){const n=el.querySelector(f.dataset.ch?`[data-ch="${CSS.escape(fk)}"]`:"#"+CSS.escape(fk));if(n)n.focus();}return html;}
+function drawChannels(){const CH=V.channels||[],box=$("#chstrip");
+  if(!CH.length){box.innerHTML="";CHSIG="";$("#chtip").textContent="";$("#chact").hidden=true;$("#chadd").hidden=true;return;}
+  const sel=V.selected||V.autopilot_cid;if((SEL||V.autopilot_cid)!==sel)setSel(sel);   /* a removed / unknown channel: back to the Autopilot one */
+  const c=CH.find(x=>x.cid===sel)||CH[0],isAP=c.cid===V.autopilot_cid,full=V.ap_mode==="autopilot",apName=(CH.find(x=>x.autopilot)||{}).name||t("autopilot.ch.other_channel");
+  CHSIG=putHtml(box,CH.map(x=>`<button type="button" class="chip${x.cid===sel?" sel":""}" data-ch="${esc(x.cid)}" title="${esc(x.tip)}" aria-pressed="${x.cid===sel}"
+      aria-label="${esc(x.name+": "+x.word+". "+x.tip)}">${dotHtml(x)}<b>${esc(x.name)}</b><span class="cw ${esc(x.color)}">${esc(x.word)}</span>${x.autopilot&&full?`<span class="apb">AUTOPILOT</span>`:""}</button>`).join("")
+    +(V.can_add?`<button type="button" class="ib" id="chaddb" aria-expanded="${ADDOPEN}">${th("autopilot.ch.add")}</button>`:""),CHSIG);
+  const tipEl=$("#chtip");tipEl.textContent=(CH.length>1?c.name+": ":"")+c.tip;tipEl.className="chtip "+c.color;
+  const act=$("#chact");act.hidden=isAP;
+  ACTSIG=putHtml(act,isAP?"":(full?`<span class="small muted">${th("autopilot.ch.tracked_full",{name:apName})}</span><span class="sp"></span>`
+        +`<button type="button" class="ghost" id="chuse">${th("autopilot.ch.use")}</button>`
+      :`<span class="small muted">${th("autopilot.ch.tracked_like",{name:apName})}</span><span class="sp"></span>`)
+    +`<button type="button" class="ghost" id="chrm">${th("autopilot.ch.remove")}</button>`,ACTSIG);
+  /* the 2nd channel is tracked only: no settings, no idea -> video, thumbnails for the Autopilot channel; its own finished videos
+     (made while it was the Autopilot channel) still show under Ready to download */
+  $("#edit").hidden=!isAP;if(!isAP)$("#trackonly").hidden=true;
+  $("#thumbline").hidden=!isAP;document.querySelectorAll("#ideas .act").forEach(e=>e.hidden=!isAP);
+  $("#ideasnote").textContent=isAP?"":full?t("autopilot.ch.ideas_only_full",{name:apName}):t("autopilot.ch.ideas_only");
+  const add=$("#chadd");add.hidden=!(ADDOPEN&&V.can_add);
+  const asig=[add.hidden,V.proxy_count||0,V.proxy_problem||"",full].join("|");
+  if(!add.hidden&&asig!==ADDSIG){const keep=($("#chlink")||{}).value||"",had=document.activeElement&&document.activeElement.id==="chlink";
+    add.innerHTML=(V.proxy_count||0)<1&&V.proxy_problem?`<b>${th("autopilot.add.proxy_broken_title")}</b><div class="why" style="color:var(--nl3,#c4cbda)">${th("autopilot.add.proxy_broken",{problem:V.proxy_problem})}</div>
+        <div class="row"><a class="ib" href="/#proxies" target="_top">${th("autopilot.add.fix_proxy")}</a></div>`
+      :(V.proxy_count||0)<1?`<b>${th("autopilot.add.need_proxy_title")}</b><div class="why" style="color:var(--nl3,#c4cbda)">${esc(V.need_proxy_2nd)}</div>
+        <div class="row"><a class="ib" href="/#proxies" target="_top">${th("autopilot.add.setup_proxy")}</a></div>`
+      :`<form id="chform"><label for="chlink">${th("autopilot.add.label")}</label><div class="row"><input id="chlink" placeholder="https://youtube.com/@yourotherchannel" autocomplete="off" />
+        <button type="submit" class="primary" id="chgo">${th("autopilot.add.go")}</button></div></form>
+        <div class="why">${th("autopilot.add.why")}${full?" "+th("autopilot.add.why_full"):""}</div>
+        <div class="err" id="chaerr" hidden></div>`;
+    const i=$("#chlink");if(i){i.value=keep;if(had)i.focus();}}
+  ADDSIG=add.hidden?"":asig;}
+/* leaving the channel shown (another chip, Remove): "Your notes" typed and not saved belong to THAT channel - save them there or
+   drop them, never carry them into the next channel's box (every next script reads them) */
+async function leaveChannel(){
+  if(NDIRTY){const nm=((V.channels||[]).find(x=>x.cid===(V.selected||V.autopilot_cid))||{}).name||t("autopilot.ch.this_channel");
+    if(await ask(t("autopilot.ask.unsaved_notes",{name:nm}),{ok:t("autopilot.ask.save_them"),cancel:t("autopilot.ask.dont_save")})){
+      try{await post("/api/autopilot/notes",{text:$("#mynotes").value});}catch(x){err("#derr",x.message);return false;}}}
+  NDIRTY=false;$("#mynotes").value="";$("#spaste").value="";$("#notesok").textContent="";return true;}
+async function addChannel(){const b=$("#chgo"),l=($("#chlink")||{}).value||"";err("#chaerr","");
+  if(!l.trim()){err("#chaerr",t("autopilot.add.no_link"));return;}
+  b.disabled=true;b.textContent=t("autopilot.add.reading");
+  try{const nv=await post("/api/autopilot/channels",{link:l.trim()});await leaveChannel();V=nv;setSel(V.selected);ADDOPEN=false;ADDSIG="";draw();if(V.note)say(V.note);}
+  catch(x){err("#chaerr",x.message);b.disabled=false;b.textContent=t("autopilot.add.go");}}
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="chform"){e.preventDefault();addChannel();}});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#chstrip .chip,#chaddb,#chuse,#chrm");if(!b||!V)return;
+  try{if(b.dataset.ch){if(b.dataset.ch===(V.selected||V.autopilot_cid))return;
+      if(!await leaveChannel())return;setSel(b.dataset.ch);OPEN.clear();await load();return;}
+    if(b.id==="chaddb"){ADDOPEN=!ADDOPEN;ADDSIG="";CHSIG="";drawChannels();const i=$("#chlink");if(ADDOPEN&&i)i.focus();else if($("#chaddb"))$("#chaddb").focus();return;}
+    const CH=V.channels||[],c=CH.find(x=>x.cid===V.selected)||{};
+    if(b.id==="chuse"){const ap=(CH.find(x=>x.autopilot)||{}).name||t("autopilot.ch.other_channel");
+      if(!await ask(t("autopilot.ask.switch",{name:String(c.name),ap}),{ok:t("autopilot.ask.switch_ok")}))return;
+      V=await post(`/api/autopilot/channels/${encodeURIComponent(c.cid)}/autopilot`);setSel("");draw();const nt=noteOf(V);if(nt)say(nt);return;}
+    if(b.id==="chrm"){if(!await ask(t("autopilot.ask.remove_channel",{name:String(c.name)}),{ok:t("common.remove"),danger:true}))return;
+      if(!await leaveChannel())return;
+      V=await api(`/api/autopilot/channels/${encodeURIComponent(c.cid)}`,{method:"DELETE"});setSel("");draw();if(V.note)say(V.note);return;}}
+  catch(x){err("#derr",x.message);}});
+load();
+</script>
+</body>
+</html>

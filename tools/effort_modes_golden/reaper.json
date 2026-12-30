@@ -1,0 +1,79 @@
+{
+ "precision_flow": "PRECISION PROTOCOL - every Video Reaper style, whatever the member typed. A short request is no reason for a quick pass:\nthe member wants their competitor's style FRAME-EXACT: measured, proven and compared - however short their request was.\n 1. MORE THAN ONE VIDEO - a style is what REPEATS. A request from a YouTube link with the slider at 1: python -m studio.reapchannel\n    pick zz_reap --n 3 -> fetch zz_reap -> analyze zz_reap (the video sent stays #1; say it in one line: \"I'm also studying 2 more of their\n    best videos so I clone what they always do, not one video's accidents\"). An uploaded file: ask ONCE for 2 more videos (or the\n    channel) of the same style; without them go on with the one. ONE LOOK: BREAKDOWN.md's \"## Looks\" gives ONE line per studied\n    video, exactly \"vN: same look\", \"vN: other look - <what differs>\" or \"vN: kept - <why it stays although its look differs>\" - a\n    video CHANNEL_STYLE.md measured as different needs \"vN: same look - <why, 4+ words>\" (or other look / kept); a video in another\n    look (an older template, another format) is swapped: python -m studio.reapchannel swap zz_reap <N> \"<what differs>\" -> fetch ->\n    analyze -> study (never the member's own video: keep it, or mark the others).\n 2. EVERY SHOT - python -m app.reaper study zz_reap (every shot of the references: first / middle / last frame, its length, how it starts\n    - cut / dissolve / dip -, camera speed, light -> research/study/<ref>/sheet_NN.jpg + summary.md) and sheets zz_reap 2 (one frame\n    every 2 s of the whole video). LOOK at EVERY sheet, then fill research/SHOTLIST.md: every row = what is on screen, every layer /\n    device over it, the camera move, the words on screen (\"same as #12\" is fine) - every graphic by its device name in [brackets]\n    ([stat chip] \"WITNESSES 0\" top-left), words on screen in \"double quotes\". No \"?\" of doubt may stay, anywhere: a \"?\" right after\n    a letter, a digit, ) ] ! or the closing quote of \"words on screen\" is a question; any other \"?\" is doubt (\"?\", \"dur ?\", \"(?)\",\n    \"#?\", \"…?\", \"40%?\").\n    THE MEMBER'S OWN VIDEO, ALL OF IT - the video they uploaded or linked (a channel request made from a video:\n    python -m app.reaper own zz_reap downloads it whole first): sheets zz_reap 2 over the whole file, LOOK at every sheet, then\n    SHOTLIST.md's \"## INVENTORY\" lists every recurring graphic it shows with its times (\"- [map] 0:41, 4:04-4:08, 9:48\"). The\n    windowed study alone is not enough.\n 3. EVERY DEVICE, PROVEN - a STYLE device is seen at least twice (in 2+ videos when there are several): 2 DIFFERENT moments, and one\n    moment proves one device. A one-off is ONE appearance in ONE video, listed and never built - anything that comes back is a\n    device, a helper, or a catalog template reused with `borrow`. Before you call anything a one-off or build it from scratch,\n    search the studio's catalog: python -m app.reaper borrow zz_reap --find \"<what it does>\" (catalog styles, style packs - the GTA\n    packs too -, studio/motion*.py: best first, a frame of each; python -m studio.animbuilder list --all --search lists them all);\n    one that draws it: borrow zz_reap <key> --as zz_reap_<what> - in THIS style's colours + fonts, a device like the others (its\n    sightings, compare, MATCH + AUDIT lines). A logo / a person's photo / a map on a device: theme.py SLOTS (python -m app.reaper\n    slots zz_reap) - the member's own file, else the typeset fallback. For each device: seq zz_reap name:start:dur:10 (10 fps strips:\n    count the frames it takes to enter, hold, exit) and zoom zz_reap <t> (the font: closest free Google font in library/fonts + weight\n    + size in px of the 1080p frame + letter-spacing + case; colours as hex; position + size in % of the frame; stroke / shadow /\n    blur / glow; the easing). Fill research/BREAKDOWN.md (every \"?\") and write research/devices.json - {\"devices\": [{\"name\": \"...\",\n    \"template\": \"zz_reap_<what>\", \"ref\": \"<ref>@<s>\", \"seen\": [\"<ref>@<s>\", \"<ref>@<s>\"], \"ours\": <s in the demo>, \"dur\": <s its\n    entrance takes>}], \"one_offs\": [{\"name\": \"...\", \"seen\": [\"<ref>@<s>\"], \"why\": \"...\"}], \"helpers\": {\"<template>\": \"why it is\n    no device of its own\"}, \"never_copied\": [\"<the channel's own logo / name / watermark / intro / music>\"]}  (\"ref\" / \"ours\" =\n    the moment it is fully on screen, settled; <ref> = a name in research/study: ref, ref_open, v2_w1 ...). Every [name] of\n    SHOTLIST.md is one of them.\n 4. BUILD TO THE NUMBERS - one template per device, its timings in frames from the strips, the exact colours / fonts / sizes /\n    positions / easing; demo(hf) shows every device once at the \"ours\" times; STYLE shot_len = the measured median shot of the BODY\n    (the hook's faster pace goes in the planner text). Nothing the reference does not do.\n 5. COMPARE + FIX - preview zz_reap -> python -m app.reaper compare zz_reap (reference | ours for every device + its motion strips ->\n    research/compare_NN.jpg; a clip style: compare zz_reap --ours <a short rendered in it>). LOOK at every pair: font, size, weight,\n    colour, position, timing, easing, what is behind it. research/MATCH.md - one line per device: \"<name>: MATCH\" or \"<name>: CLOSE -\n    <what still differs and why it cannot be closer>\". Anything else is OFF: fix it, preview + compare again (max 3 rounds). Then a\n    SECOND LOOK: a sub-agent that did not write MATCH.md (or a fresh pass) opens every compare_NN.jpg and writes research/AUDIT.md,\n    one line per device \"<name>: MATCH|CLOSE|OFF - compare_NN: <what it shows>\"; MATCH.md never claims more than AUDIT.md.\n 6. python -m app.reaper done zz_reap refuses until steps 2-5 are on disk. Then tell the member, confident and plain (the video-reaper\n    skill, step 6): what their style has (its look, its pace, the graphics it repeats), ONE optional ask (more videos, favourite\n    graphics with timestamps, their name / logos / avatar, their own recordings) and a 60-second sample to judge - never \"N of M\n    match\", never a list of weak points, never a MATCH that AUDIT.md does not back.",
+ "study": {
+  "zz_channel": [
+   [
+    "v1_w1",
+    "refs/v1_w1.mp4",
+    0.0,
+    null
+   ],
+   [
+    "v1_w2",
+    "refs/v1_w2.mp4",
+    0.0,
+    null
+   ],
+   [
+    "v2_w1",
+    "refs/v2_w1.mp4",
+    0.0,
+    null
+   ],
+   [
+    "v2_w2",
+    "refs/v2_w2.mp4",
+    0.0,
+    null
+   ],
+   [
+    "v3_w1",
+    "refs/v3_w1.mp4",
+    0.0,
+    null
+   ],
+   [
+    "v3_w2",
+    "refs/v3_w2.mp4",
+    0.0,
+    null
+   ]
+  ],
+  "zz_one240": [
+   [
+    "ref",
+    "ref/ref.mp4",
+    0.0,
+    null
+   ]
+  ],
+  "zz_one400": [
+   [
+    "ref",
+    "ref/ref.mp4",
+    0.0,
+    null
+   ]
+  ],
+  "zz_one720": [
+   [
+    "ref_open",
+    "ref/ref.mp4",
+    0.0,
+    150.0
+   ],
+   [
+    "ref_mid",
+    "ref/ref.mp4",
+    324.0,
+    90.0
+   ],
+   [
+    "ref_end",
+    "ref/ref.mp4",
+    640.0,
+    75.0
+   ]
+  ]
+ }
+}

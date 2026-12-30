@@ -1,0 +1,23 @@
+# Voice cloning engine: Chatterbox by Resemble AI (MIT code + MIT weights, commercial use OK).
+# Installed ONLY into .venv_voice by `python -m studio.voices setup` - never into the editor's .venv
+# (its numpy<2 / transformers 5.2 / torch 2.6 pins would break WhisperX and the CUDA PyTorch build there).
+# Order used by the setup: 1) torch + torchaudio (the right wheel: NVIDIA cu126 / RTX 50 cu128 / CPU / Mac),
+# 2) this file (with a constraint that keeps that torch), 3) chatterbox-tts==0.1.7 --no-deps
+# (skips gradio, which only the vendor's demo apps use). Everything comes from PyPI / download.pytorch.org.
+numpy>=1.24.0,<2.0.0
+librosa==0.11.0
+s3tokenizer==0.3.0
+transformers==5.2.0
+diffusers==0.29.0
+resemble-perth==1.0.1
+conformer==0.3.2
+safetensors==0.5.3
+spacy-pkuseg==1.0.1
+pykakasi==2.3.0
+pyloudnorm==0.2.0
+omegaconf==2.3.0
+soundfile
+huggingface_hub
+# licence check (studio/__init__.py) + the same TLS trust store as the editor (antivirus / proxy certificates)
+cryptography
+truststore

@@ -1,0 +1,723 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt guide: just talk to Claude - Auto B-Roll Studio</title>
+<style>
+:root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;
+  --cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+h1,h2,h3{line-height:1.15;margin:0}
+.cover{border-radius:18px;padding:30px 30px 26px;background:linear-gradient(135deg,#161a25 0%,#2a1d07 100%);border:1px solid var(--line)}
+.kicker{color:var(--acc);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.cover h1{font-size:34px;margin:10px 0 10px;letter-spacing:-.01em}
+.cover p{color:#c9cfdb;margin:0;font-size:16px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.btn{background:var(--acc);color:#111;border:0;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:22px 0}
+.toc a{display:block;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 14px;color:var(--tx);
+  text-decoration:none;font-weight:700}
+.toc a b{color:var(--acc);margin-inline-end:6px}
+.toc a span{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;margin:16px 0;break-inside:avoid}
+.box h3{font-size:17px;margin:0 0 6px}
+.box ul{margin:6px 0 0;padding-inline-start:20px}.box li{margin:4px 0}
+h2{font-size:24px;margin:38px 0 6px;padding-bottom:8px;border-bottom:3px solid var(--acc)}
+h2 .part{display:block;color:var(--acc);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.lead{color:#c9cfdb;margin:8px 0 12px}
+figure{margin:14px 0 18px;break-inside:avoid}
+figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+figcaption{color:var(--mut);font-size:13px;margin-top:6px}
+.item{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:12px 0;break-inside:avoid}
+.item .goal{font-weight:800;font-size:16px;margin:0 0 8px}
+.say{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.say q{flex:1;quotes:none;font-weight:600;color:#fff}
+.say q::before{content:"\201C"}.say q::after{content:"\201D"}
+.copy{flex:none;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12.5px;
+  font-weight:700;cursor:pointer}
+.copy.done{background:var(--ok);color:#06210f;border-color:var(--ok)}
+.alt{color:var(--mut);font-size:13.5px;margin:6px 0 0}
+.alt q{color:#d7dce6}
+.what{margin:8px 0 0}
+.mode{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 10px;margin:8px 0 0}
+.mode.on{background:#10291f;color:var(--ok);border:1px solid #1d5a3f}
+.mode.yes{background:#2b2408;color:var(--acc);border:1px solid #5c4a10}
+.mode.you{background:#0c2430;color:var(--cyan);border:1px solid #17506a}
+.mode.mixed{background:#22102a;color:#e6a6ff;border:1px solid #5b2a6e}
+.ask{margin:6px 0 0;color:#e8e2c4;font-size:14px}
+.note{margin:6px 0 0;color:var(--mut);font-size:13px}
+footer{color:var(--mut);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:600px){.cover h1{font-size:27px}main{padding:16px 12px 40px}}
+@media print{
+  @page{size:A4;margin:15mm 15mm 17mm 15mm}
+  :root{--line:#e6e3ea;--tx:#16151a;--mut:#5b5966}
+  body{background:#fff;color:#16151a;font-size:10.4pt;line-height:1.5}
+  main{max-width:none;padding:0}
+  .bar,.copy{display:none !important}
+  .cover{background:linear-gradient(135deg,#1b1a20 0%,#2a1416 100%);color:#fff;border:0}
+  .kicker{color:#ff8a80}.cover p{color:#d9d6de}
+  .toc a,.box,.item{background:#fff;border-color:#e6e3ea;color:#16151a}
+  .toc a b{color:#E62117}.toc a span{color:#5b5966}
+  .say{background:#f4f3f7;border-color:#e6e3ea}.say q{color:#16151a}.alt q{color:#16151a}
+  h2{border-bottom-color:#E62117}h2 .part{color:#E62117}
+  h2.pb{break-before:page}
+  .lead{color:#3c3a44}.ask{color:#5a4300}
+  .mode.on{background:#eef7f1;color:#1d6b43;border-color:#c9e6d3}
+  .mode.yes{background:#fff7e6;color:#7a5600;border-color:#f1dcaa}
+  .mode.you{background:#eef3fb;color:#1f4f8a;border-color:#cbd9f0}
+  .mode.mixed{background:#f6effa;color:#6a2d86;border-color:#e2cdee}
+  figure img{border-color:#e6e3ea}
+  a{color:inherit;text-decoration:none}
+}
+</style></head><body><main>
+<div class="cover"><div class="kicker">Auto B-Roll Studio &middot; Prompt guide &middot; 27 November 2026</div>
+<h1>Prompt guide: just talk to Claude</h1><p>What to type for every part of your studio: setup, your first video, finishing and posting, your own style, shorts, ideas and growth. It also covers the few steps only you do.</p>
+<div class="bar"><button class="btn" onclick="window.print()">Print / Save as PDF</button><a class="btn ghost" href="/" style="text-decoration:none">Back to the studio</a></div></div>
+<nav class="toc"><a href="#set-up"><b>1</b>Set up your studio<span>One chat does the whole setup. You type one line and add one free key.</span></a><a href="#first-video"><b>2</b>Your first video<span>Give Claude your voice-over or script. It asks each choice once with buttons, then tells you what it understood before it starts.</span></a><a href="#finish-post"><b>3</b>Finish, fix and post<span>When the edit is ready, choose how to finish it. Then come fixes, thumbnails, chapters and posting, with one yes per video.</span></a><a href="#make-it-yours"><b>4</b>Make it yours: styles, taste and voice<span>Pick a style that fits your niche, let the Reaper build one, or clone a channel you love. Then tell Claude once how you like your edits.</span></a><a href="#other-formats"><b>5</b>Shorts, stickman, 3D and more<span>The same chat makes shorts, stick-figure videos, 3D explainers, facecam edits, podcast clips and GTA 6 videos. Several of these studios are under More in the tab bar.</span></a><a href="#ideas-scripts"><b>6</b>Ideas, niches and scripts<span>No niche or idea yet? Ideation finds them, and the Script Reaper turns a video that works into your own script format.</span></a><a href="#grow"><b>7</b>Grow with the Reaper<span>Link your channel and Claude reads your numbers, suggests your next video and can make videos for you every day.</span></a><a href="#pc-downloads"><b>8</b>Your PC, keys and downloads<span>Use your graphics card, speed up downloads, and fill in the boxes only you should fill in.</span></a><a href="#help"><b>9</b>Updates and help<span>Keep the studio up to date. When something breaks, just tell Claude: it finds the error itself.</span></a></nav>
+<div class="box"><h3>How to talk to Claude</h3><p>You run your whole studio by talking to Claude in plain words. Use the same Claude chat where you installed it, with your studio folder open. Write in your own language: Claude can answer in it. The studio page itself comes in English, Deutsch, Español, Português (Brasil), Français, Nederlands and العربية.</p><p>Claude does the work. It makes your requests and uses every feature that is on for you without asking: your memory, Smart finder, the community library, Reaper scenes, chapters and the Reaper&#x27;s own thumbnails. It asks each choice once, with reply buttons, and a one-time choice like linking your channel only once. Before anything public, paid or shared, it asks ONE yes question that names that exact item: posting a video, a paid Cloud render, an AI picture made in your own ChatGPT or on Arena, sharing your kept clips or an add-on, sending a bug report or a fix, or sending a video to your other PC.</p><p>Two standing yeses are yours to give: pressing Upload it for me on a video, and turning on Autopilot&#x27;s Post on YouTube switch. One thing starts with a notice instead of a question: the shared scene memory sends anonymous counts of which scene graphics you keep, starting a day after Claude tells you, until you say &#x27;turn off shape sharing&#x27;.</p><p>A few steps are only yours. You sign in to your accounts in your own browser. You paste keys and proxies into the box Claude rings on the studio page (or into your .env file), never into the chat. You drop your own files. You type I AGREE at setup and the voice-clone sentence yourself. Claude never clicks the studio page&#x27;s buttons for you, and never its consent or money buttons.</p><ul><li>Say what you want in plain words, in your own language: Claude can answer in it. Feature names stay in English: HOME, Video Reaper, Script Reaper and so on.</li><li>Use the same Claude chat where you installed the studio, with your studio folder open.</li><li>Answer with the reply buttons. The first one is Claude&#x27;s pick, marked (recommended). You can also type your own words instead. In Codex, Gemini CLI or OpenCode you get a numbered list, so answer with the number.</li><li>Before any long video Claude shows &#x27;What I understood&#x27;: the style, about how many shots and hours on your PC, and your choices. Then pick Start the full video, A 60-second sample first, or Change something.</li><li>Say &#x27;open the Reaper Intelligence tab&#x27; and that tab opens next to the chat. Say &#x27;show me where the Gemini keys box is&#x27; and the page opens at that box, with a ring labelled &#x27;Claude: here&#x27;.</li><li>New here? Say &#x27;walk me through the studio&#x27; for a one-line tour of each main tab.</li><li>After an update, say &#x27;what&#x27;s new?&#x27;. Claude explains the update and starts using what it turned on.</li><li>Say a preference once, like &#x27;from now on ...&#x27; or &#x27;never ...&#x27;, and every next long video follows it. &#x27;what do you remember?&#x27; shows the list and &#x27;forget that&#x27; undoes the last line.</li></ul></div>
+<h2 id="set-up" class=""><span class="part">Part 1</span>Set up your studio</h2>
+<p class="lead">One chat does the whole setup. You type one line and add one free key.</p>
+<figure><img src="img/set-up.jpg" alt="When a step is yours, Claude rings the exact box on the page. Keys go there, never in the chat." loading="lazy"><figcaption>When a step is yours, Claude rings the exact box on the page. Keys go there, never in the chat.</figcaption></figure>
+<div class="item"><p class="goal">Set up the studio on my new PC or Mac.</p>
+<div class="say"><q>set up my PC</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>set up the tool</q></p>
+<p class="what">Claude checks your licence, then installs everything itself in the background (10-30 minutes of big downloads). It checks your graphics card, asks for your free Gemini key and opens the studio next to the chat. Your one job: type I AGREE in the Notepad window (TextEdit on a Mac), press Ctrl+S (Cmd+S) and close it within 10 minutes. If you miss that, setup stops and Claude runs it again.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Windows 10/11 and macOS (Apple Silicon or Intel) both work. Only you type I AGREE: Claude never types it or writes it into a file. Claude also helps you export the YouTube login the downloads use. Use a second Google account, never the one that owns your channel. The login stays in your studio folder, never in the chat.</p>
+</div>
+<div class="item"><p class="goal">Add my free Gemini key so my videos get planned in minutes.</p>
+<div class="say"><q>add my Gemini key</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>add another Gemini key</q> &middot; <q>where do I paste my key?</q></p>
+<p class="what">Claude opens the studio at the Gemini keys box, with a ring labelled &#x27;Claude: here&#x27;. You paste the key there, never in the chat. Claude then checks it and tells you whether it works.</p>
+<span class="mode you">Only you</span>
+<p class="note">The key is free and takes about a minute in Google AI Studio, with no card. With a key, Gemini plans a video in about 4 minutes. Without one, Claude plans it: about 30-45 minutes for a 10-minute video, and more of your Claude plan. The free key has a daily limit; after that Claude plans and nothing breaks. On the free tier Google may use the text it receives, which is your script, to improve its models. You can save up to 9 keys, but keys from one Google Cloud project share one limit.</p>
+</div>
+<div class="item"><p class="goal">Open my studio page next to the chat.</p>
+<div class="say"><q>open my studio</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>open the studio page</q></p>
+<p class="what">Claude starts the studio if it isn&#x27;t running and opens it on the right of the chat. In a plain terminal, it opens the page in your own browser.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">&#x27;Still starting&#x27; means the studio is waiting for the graphics-card install or is slow to start. Claude tries again in 1-3 minutes and never starts a second studio. Most things also work from the chat. A few steps need the page: pasting keys and proxies, Shorts Studio, Head Cast and podcast requests, and linking your 2 PCs.</p>
+</div>
+<div class="item"><p class="goal">I&#x27;m new. What can you do for me?</p>
+<div class="say"><q>what can you do?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>what am I missing?</q></p>
+<p class="what">In your first session Claude asks once whether to link your channel. It asks once how you like your edits (music, animations, pace) and remembers your words. Then it asks what you want to make. &#x27;what am I missing?&#x27; gets you the list of what is on for you and which choices still wait for your yes.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>What do you want to make? (Clone a channel&#x27;s style / A video from my voice-over or script / Edit my facecam recording / Find me a niche or a video idea)</i></p>
+<p class="note">You can type your own words instead of pressing a button. Each one-time question is asked once and your answer is kept. HOME&#x27;s &#x27;New to this? Just talk to Claude&#x27; card has 5 more starter prompts to copy.</p>
+</div>
+<div class="item"><p class="goal">Show me around the studio.</p>
+<div class="say"><q>walk me through the studio</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>show me around</q></p>
+<p class="what">Claude opens one tab at a time next to the chat: HOME, My videos, Video Reaper, Reaper Intelligence, Animation Builder and Ideation, then the Add-ons market page (it has no tab). For each, it says in one line what it does for you, with Next / Stop buttons. At the end it asks what you want to make.</p>
+<span class="mode on">Claude does it</span>
+</div>
+<div class="item"><p class="goal">Open a tab, or show me exactly where something is.</p>
+<div class="say"><q>open the Animation Builder tab</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>show me where the Gemini keys box is</q> &middot; <q>what do I click?</q> &middot; <q>I don&#x27;t see it</q></p>
+<p class="what">Claude opens that tab next to the chat. When a step is yours (a key box, a drop box, the channel link box), the page opens at that exact spot with a ring labelled &#x27;Claude: here&#x27;. Claude says one plain line and waits. If you are stuck, Claude reads what is really on the page and answers from that, then does the step from the chat or rings the spot for you.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">A whole tab opens without a ring. The ring goes away when you click or type in the ringed spot, press Escape, or after 15 seconds, and the page never moves while you type. Claude never clicks, types or fills anything on the studio page: those buttons are yours. Shorts Studio, Stickman Studio, 3D Doc Studio, Clipping Farm, Head Cast Studio and Instagram styles are under More.</p>
+</div>
+<div class="item"><p class="goal">Use the studio in my own language, or change its colours.</p>
+<div class="say"><q>show my studio in German</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>show my studio in Spanish</q> &middot; <q>switch my studio to the Classic look</q></p>
+<p class="what">Claude switches every tab of the studio page to your language. Open pages switch when they reload. The globe button in the header does the same, and its Look option switches between Night (the default) and Classic.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">The page comes in 7 languages: English, Deutsch, Español, Português (Brasil), Français, Nederlands and العربية. For Arabic the page reads right to left. Feature names such as HOME, Video Reaper or Script Reaper stay English, and so do logs and What&#x27;s new. Claude explains them in your language.</p>
+</div>
+<h2 id="first-video" class="pb"><span class="part">Part 2</span>Your first video</h2>
+<p class="lead">Give Claude your voice-over or script. It asks each choice once with buttons, then tells you what it understood before it starts.</p>
+<figure><img src="img/first-video.jpg" alt="My videos shows each step of your video, from the voice-over to the render, and what it is doing now." loading="lazy"><figcaption>My videos shows each step of your video, from the voice-over to the render, and what it is doing now.</figcaption></figure>
+<div class="item"><p class="goal">Make a video from my voice-over.</p>
+<div class="say"><q>make me a video from my voice-over</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make me a video in the [style name] style</q></p>
+<p class="what">Claude lists your newest audio files as buttons and asks &#x27;Which one?&#x27;. It checks that the style fits your niche and asks about sound and effort once. Then it makes the request and shows its card in My videos.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">You can also drag the audio file into the chat. If you pick no style, the Reaper builds one for your niche (BETA, on). Shorts Studio style requests, Head Cast and podcast clipping still start from their page form.</p>
+</div>
+<div class="item"><p class="goal">I sent a request from HOME&#x27;s form. Make it.</p>
+<div class="say"><q>make my video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>what&#x27;s waiting?</q></p>
+<p class="what">HOME&#x27;s Send to Claude only saves your request: nothing is edited until you tell Claude. Claude takes your oldest waiting request, or the one you name, reads its style, rules and choices and checks that the style fits your niche. It asks only what the form didn&#x27;t save, such as Full or Faster, then makes the video and says a progress line after every step.</p>
+<span class="mode on">Claude does it</span>
+</div>
+<div class="item"><p class="goal">I only have a script. Read it with a voice and make the video.</p>
+<div class="say"><q>make me a video from this script</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>read my script with my own voice and make the video</q></p>
+<p class="what">Paste the script in the chat. Claude asks which voice to use: your own voices from My voices first, then 2-3 free voices in the script&#x27;s language. It makes the voice-over, then the video.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">A cloned voice has to be set up in My voices first. Claude never swaps the voice you chose. If the voice fails, Claude tells you why.</p>
+</div>
+<div class="item"><p class="goal">I have only a script: no style and no niche words.</p>
+<div class="say"><q>make me a video from this script - build the style for me</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: paste the script on HOME, pick no style, press Send to Claude, then say <q>make my video</q></p>
+<p class="what">The Reaper reads what your script is about and names its niche in one line, with what the niche study costs (a few minutes and about 50 MB). Say another niche to change it, or <q>skip the study</q> to build from your script alone. Then it studies 3 of that niche&#x27;s best videos and builds a style for your video.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">BETA, ON. Your niche words or your channel link still make it sharper. The very first study also downloads the picture model once (about 800 MB).</p>
+</div>
+<div class="item"><p class="goal">Before you start, tell me what you&#x27;ll make and how long it takes on my PC.</p>
+<div class="say"><q>how long will my video take on this PC?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>start the full video</q> &middot; <q>change something</q></p>
+<p class="what">Once per video, before it starts, Claude sums up in plain words: the style and how it fits your niche, and about how many shots and hours it takes on this PC. It also lists the voice, sound, effort, your rules and where the footage comes from. &#x27;Change something&#x27; changes any choice, the style too: Claude makes a new request with the same voice-over and takes the old one out of the queue.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Start the full video / A 60-second sample first / Change something</i></p>
+<p class="note">The time comes from this PC&#x27;s last 5 videos and is never a guess. If nothing is measured yet, a PC without an NVIDIA card uses about 1 minute a shot, and an NVIDIA PC gets its number after its first video. A 25-30 minute voice-over is about 400 shots, which means hours.</p>
+</div>
+<div class="item"><p class="goal">Make a 60-second sample first so I can judge the look.</p>
+<div class="say"><q>make a 60-second sample first</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>I like the sample - make the full video</q></p>
+<p class="what">Claude makes the first 60 seconds with the same choices, while the full video waits in My videos. When you say you like it, Claude makes that waiting video. It never makes a second copy.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Recommended first for a new member and for every new style, whether it is a catalog style, one you reaped or one the Reaper built.</p>
+</div>
+<div class="item"><p class="goal">Full checks, or Faster and lighter on my Claude plan?</p>
+<div class="say"><q>make it on Faster</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>use Full effort for this video</q></p>
+<p class="what">Claude asks once per video and saves your answer. Faster is the same process with fewer checking agents. If you switch in the middle of a video, the change applies from the next step.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Full effort (recommended - the full checks, like always) or Faster (fewer checks: a bit quicker, uses less of your Claude plan)?</i></p>
+<p class="note">On Faster, a few shots may show the right subject at a slightly different moment, and Claude names them. These always run on Full for now: Channel Autopilot, the Script Reaper&#x27;s Make the video, GTA 6 Farm, Head Cast, Clipping Farm, Shorts / Stickman / 3D, and tuning a style to your niche.</p>
+</div>
+<div class="item"><p class="goal">With or without sound effects.</p>
+<div class="say"><q>with sound effects</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>without sound effects - voice and music only</q> &middot; <q>the sounds are bad</q></p>
+<p class="what">With sound effects, a sound-design agent places every sound by hand, then the sound is mixed and mastered. Without, you get only your voice and the music. &#x27;The sounds are bad&#x27; gets your video the sound-design pass.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>With sound effects (recommended) / Without, voice + music only</i></p>
+<p class="note">A video with no music of its own gets one Kevin MacLeod music bed picked for its topic, when one fits (CC BY: its credit goes in your description).</p>
+</div>
+<div class="item"><p class="goal">Set a rule for this one video.</p>
+<div class="say"><q>for this video: no music</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>no captions in this video</q> &middot; <q>max 1 animation every 8 seconds in this video</q></p>
+<p class="what">Your words become this video&#x27;s rules. Claude reads them before planning, review and render, and they override the style&#x27;s defaults. The final report says which rules were applied.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Say it before the video starts. For a request you already sent from HOME, Claude makes the request again with your rule, like Change something. For every next video, say &#x27;from now on ...&#x27; instead. The house quality rules still apply: footage that shows what is said, clean cuts and licences.</p>
+</div>
+<div class="item"><p class="goal">Only Creative Commons footage. I&#x27;m worried about claims.</p>
+<div class="say"><q>use Creative Commons footage only</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude makes the request with Creative Commons footage only. By default, a named subject and a commentary video also use YouTube clips under every licence, and each clip is listed in the credits.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">The trade-off is weaker footage for named people, brands and places. Say &#x27;from now on&#x27; to keep it for every next video - the same choice is on HOME, in the Footage box.</p>
+</div>
+<div class="item"><p class="goal">Use footage under every licence. I&#x27;m not monetised yet.</p>
+<div class="say"><q>use footage under every licence from now on</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude saves it as your footage choice for every next video: more and better footage, for every shot. Each clip is still listed in the credits.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Your call: the owner of a clip can claim your video&#x27;s revenue, block it or file a strike - not being monetised is no protection. Monetised, or applying soon? Keep Creative Commons. The same choice is on HOME, in the Footage box.</p>
+</div>
+<div class="item"><p class="goal">The footage search is too literal and too slow. Broader b-roll is fine.</p>
+<div class="say"><q>use faster footage matching from now on</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude tries fewer clips for each shot, then takes the closest one on the line&#x27;s theme. At the review only the clear misses are searched again, so the footage step ends sooner.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Some shots will show the theme of the line instead of the exact thing said. Back to the default: &#x27;use exact footage matching&#x27;. The same choice is on HOME, in the Footage box.</p>
+</div>
+<div class="item"><p class="goal">My footage step takes hours and I have no proxies.</p>
+<div class="say"><q>use more photos in my next video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">About half the shots become real photos of the exact thing named, each with a slow camera move. A photo downloads in seconds, so the footage step is much shorter.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">For one video at a time. The same tick is on HOME&#x27;s form: Image-first. Not for GTA 6, Viet Documentary or commentary videos - their footage is the video.</p>
+</div>
+<div class="item"><p class="goal">A movie, comic, anime or game explainer with the real clips.</p>
+<div class="say"><q>make me a video in the Movie Explainer style from my voice-over</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude uses the work itself: its trailers, clips and scenes (official channels first, then clean re-uploads of its scenes), plus panels, covers and stills from any web page. Short excerpts only, never a whole episode or film, and never another creator&#x27;s voice-over, facecam, reaction, burnt-in captions or logo. Claude says once that fair use is your call and that Content ID can still claim a clip, then makes the video.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Give Claude your voice-over or script about the work: it asks for one if it is missing. Movie Explainer, Comic Lore, Game Hype and your own reaped style in these niches all work this way. These videos never reuse Smart finder clips.</p>
+</div>
+<div class="item"><p class="goal">Use a few AI images for lines no footage can show.</p>
+<div class="say"><q>use a few AI images in my video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude picks the shots no real footage can show, such as the past before photos, an idea or the future, and writes a prompt for each. You make the pictures for free on Arena or in your own ChatGPT (or Claude makes them there in your browser after your yes, once you have signed in), then drop them on the video&#x27;s AI images panel. Shots without a picture keep their footage.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>AI images in some B-roll (beta): Off / A few / Some</i></p>
+<p class="note">BETA, off by default. &#x27;A few&#x27; is about 1 shot in 10, &#x27;Some&#x27; about 1 in 4. Never a real person&#x27;s likeness, a brand or anything that must be real evidence. You sign in to the site yourself, and Arena can make prompts and pictures public. YouTube may ask for its altered or synthetic content label.</p>
+</div>
+<div class="item"><p class="goal">Is my video stuck or just slow?</p>
+<div class="say"><q>is my video stuck?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>send the render updates every 2 minutes</q> &middot; <q>stop the updates</q></p>
+<p class="what">Claude checks the video and answers in plain words. It may be running (with its pace and the time left), stopped (Claude says where and carries on, keeping the shots already found), waiting for the internet or its turn, or done. During a render, Claude waits quietly and tells you once: when it is done, when it stopped (with what to do next) or when it has not moved for a while. The progress is on your studio page, in My videos.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">A 20-minute video often takes 2-4 hours, and that&#x27;s normal. Without an NVIDIA card the footage step takes about a minute a shot. Long steps keep running if the chat or the Claude app closes, and in the next chat Claude starts watching the render again. &#x27;every 2 minutes&#x27; (or every 5) brings a short line to the chat each time, &#x27;stop the updates&#x27; makes it quiet again - only the chat lines change, never the render. A quiet chat uses less of your Claude plan.</p>
+</div>
+<h2 id="finish-post" class="pb"><span class="part">Part 3</span>Finish, fix and post</h2>
+<p class="lead">When the edit is ready, choose how to finish it. Then come fixes, thumbnails, chapters and posting, with one yes per video.</p>
+<figure><img src="img/finish-post.jpg" alt="Before posting, Claude checks your video against YouTube&#x27;s own limits and picks the next upload slot. Then it posts with your one yes, in your own browser." loading="lazy"><figcaption>Before posting, Claude checks your video against YouTube&#x27;s own limits and picks the next upload slot. Then it posts with your one yes, in your own browser.</figcaption></figure>
+<div class="item"><p class="goal">Render it here, Fast export, or Cloud render?</p>
+<div class="say"><q>which finish is fastest for this video?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>render it on this PC</q></p>
+<p class="what">When the edit is ready, Claude gives the numbers: Fast export minutes on this PC and, if Cloud render is set up, the GPU, minutes and price. Then it asks how to finish. A paid Cloud render starts only after your yes.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Render on this PC / Fast export / Cloud render</i></p>
+<p class="note">Fast export and Cloud render are for long-form catalog videos only.</p>
+</div>
+<div class="item"><p class="goal">Skip the render. I&#x27;ll export it in Premiere or CapCut.</p>
+<div class="say"><q>fast export my video to Premiere</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>fast export my video to CapCut</q></p>
+<p class="what">Only the moving graphics are rendered, and the sound is mixed and mastered. Claude makes a Premiere Pro project or a real CapCut project, and you export the final video there.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">It isn&#x27;t always faster. Template-heavy styles (Caprae, Documentary, Deep Dive) gain little or take longer, and Claude gives you the real numbers first. The studio makes no finished mp4 here: you export it. For CapCut, close it first and keep one project of your own with a video and an audio clip.</p>
+</div>
+<div class="item"><p class="goal">Render it on a rented graphics card. My PC gets hot.</p>
+<div class="say"><q>render it in the cloud</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>set up cloud render</q> &middot; <q>stop my cloud render</q> &middot; <q>resume my cloud render</q></p>
+<p class="what">Claude checks that Cloud render is ready, gets a free quote and asks for one yes. Then it rents a cloud computer (a &#x27;box&#x27;) with your own RunPod key, renders there, brings the video back and deletes the box. For the setup, Claude opens RunPod&#x27;s own pages in your browser: you sign up, add credit and paste your key in the Cloud render keys box.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Render on &lt;GPU&gt;, about $X, never more than $Y? (Yes, rent it / Render on this PC)</i></p>
+<p class="note">BETA, paid from your own RunPod balance, and every run needs its own yes to a new quote. It stops by itself at $3 by default, or after 15 minutes without progress. $10 is plenty to start and a 20-minute video costs about $0.20-0.65, but the live quote decides. Keep RunPod&#x27;s Auto-pay off so your balance is the hard limit, and keep your key secret: it can manage your whole RunPod account, so delete it on RunPod&#x27;s API Keys tab when you stop. Stopping deletes the box. Parts still rendering are paid again if you resume, and a resume needs a new quote and your yes, but parts already back on your PC are never paid again. A red &#x27;a rented box may still be running&#x27; card means: delete it in RunPod&#x27;s own console. Only RunPod works for now: Vast.ai and the box without a graphics card are LOCKED. Claude never presses &#x27;Render on a rented GPU&#x27; and never reads your key.</p>
+</div>
+<div class="item"><p class="goal">Edit my finished video myself in Premiere or CapCut.</p>
+<div class="say"><q>open my video in Premiere</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>open my video in CapCut</q></p>
+<p class="what">Claude builds a Premiere Pro project, or a real CapCut project, of the finished video. Every shot, the graphics, the voice, the music and each sound effect sit on their own tracks.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Graphics, titles and captions come as pictures, not editable text. Tested with Premiere Pro 2022 on Windows. CapCut needs one project of your own on the same computer, and newer CapCut versions that encrypt their projects are not supported.</p>
+</div>
+<div class="item"><p class="goal">Make a thumbnail for my video.</p>
+<div class="say"><q>make a thumbnail for my video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>like my channel&#x27;s thumbnails</q> &middot; <q>use a frame of my video instead</q></p>
+<p class="what">During the render of a long video, Claude prepares the Reaper&#x27;s own 10 thumbnails from your video, free and on this PC, and shows them first. For an AI thumbnail, it asks before making one on ChatGPT in your own browser, where you sign in yourself. &#x27;use a frame of my video instead&#x27; makes one from your video&#x27;s own frames, with no AI account.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Want me to make it on ChatGPT in your browser? Its prompt - your title, hook and scene words - goes to your own ChatGPT account. (Yes / Not now)</i></p>
+<p class="note">A vertical Short gets none of these: you pick its cover frame in the YouTube app. ChatGPT comes first and Arena second; Arena can make prompts public. Claude asks once before downloading the picture, and stops if you hit an image limit. It never switches to another account.</p>
+</div>
+<div class="item"><p class="goal">Chapters, credits and an end screen for my long video.</p>
+<div class="say"><q>chapters for my description</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>does my video have the end screen?</q></p>
+<p class="what">When a long video is done, Claude gives you YouTube chapters timed on your real voice-over (&#x27;Copy chapters&#x27; on its card) and the credits note for clips and music. The planner can also end the video with an end screen made for YouTube&#x27;s &#x27;1 video, 1 subscribe&#x27; template.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Long videos only: shorts get no chapters. Credit CC BY clips and the music bed in your description. The end screen&#x27;s words come in 7 languages; Glass Briefing and Teal Dossier end without one. In YouTube Studio, pick the &#x27;1 video, 1 subscribe&#x27; end screen, or Claude sets it when it posts.</p>
+</div>
+<div class="item"><p class="goal">Post or schedule my video on YouTube.</p>
+<div class="say"><q>post my video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>guide me step by step</q> &middot; <q>change my posting time to 18:30 New York time</q> &middot; <q>put my new thumbnail on my video</q></p>
+<p class="what">Claude checks the video against YouTube&#x27;s limits, shows you the title, the time it goes public and your 3 answers, and asks for one yes. Then it schedules the upload in your own signed-in browser, the way a person would. With Claude in Chrome or Edge you drag the video file onto YouTube&#x27;s upload box yourself and Claude does the rest. With your channel in an AdsPower window and Computer use on, Claude does every step. It tells you what went up and when it goes public.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Upload &lt;title&gt;, public &lt;slot&gt;? (Yes, upload it / Not now)</i></p>
+<p class="note">One yes per video. Pressing &#x27;Upload it for me&#x27; in a video&#x27;s Post on YouTube box also counts as your yes: then tell Claude &#x27;post my videos&#x27;. YouTube&#x27;s 3 questions (made for kids, altered content, paid promotion) are yours to answer, and so is every sign-in, phone code or CAPTCHA. A video over 15 minutes, or your own thumbnail, needs your channel verified once with a phone code. All videos share one posting time, 17:00 on your PC&#x27;s clock until you change it, one video a day. &#x27;put my new thumbnail on my video&#x27; swaps the thumbnail of a video already on YouTube, after your yes. Without Claude in Chrome or Computer use, the Post on YouTube box lists the steps to post by hand in YouTube Studio.</p>
+</div>
+<div class="item"><p class="goal">Fix black screens, frozen frames or text cards in my video.</p>
+<div class="say"><q>black screens in my video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>frozen frames in my video</q> &middot; <q>check my video for text cards</q></p>
+<p class="what">Claude&#x27;s render doctor finds each black or frozen stretch, explains the cause in plain words and re-renders only those parts, in 2 rounds at most. A separate check finds any dark text card where footage should be. Such a video isn&#x27;t delivered until it&#x27;s fixed.</p>
+<span class="mode on">Claude does it</span>
+</div>
+<div class="item"><p class="goal">Some shots found nothing, or I re-recorded my voice-over.</p>
+<div class="say"><q>search the missing shots again</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>I re-recorded my voice-over - use the new take</q></p>
+<p class="what">Claude searches again for every shot that found nothing. A shot without footage is never shown as a text card. For a new take, Claude re-times every shot to it, keeps the old take and renders again, without rebuilding the edit from zero.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">For a new take, tell Claude where the new audio file is.</p>
+</div>
+<h2 id="make-it-yours" class="pb"><span class="part">Part 4</span>Make it yours: styles, taste and voice</h2>
+<p class="lead">Pick a style that fits your niche, let the Reaper build one, or clone a channel you love. Then tell Claude once how you like your edits.</p>
+<figure><img src="img/make-it-yours.jpg" alt="Let the Reaper build your style from your niche, and tell Claude once how you like your edits. Each remembered line has an x to forget it." loading="lazy"><figcaption>Let the Reaper build your style from your niche, and tell Claude once how you like your edits. Each remembered line has an x to forget it.</figcaption></figure>
+<div class="item"><p class="goal">Find a style that fits my niche.</p>
+<div class="say"><q>which styles fit my niche?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>show me the Documentary style</q> &middot; <q>open the Trending styles tab</q></p>
+<p class="what">Claude offers the 3-4 styles whose niche line fits yours, your own styles first, and shows a style card with its preview. Before every catalog-style video it checks the fit. If your niche isn&#x27;t clearly listed, it asks what to do.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Let the Reaper build my style / Train it on my competitor / A 60-second sample in this style / Use this style as it is</i></p>
+<p class="note">The Trending styles tab ranks the catalog&#x27;s styles, with a heat label and the reason for each.</p>
+</div>
+<div class="item"><p class="goal">No style fits my niche. Let the Reaper build one.</p>
+<div class="say"><q>make me a video from my voice-over and let the Reaper build the style</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>let the Reaper build my style - my niche is [2-3 words]</q></p>
+<p class="what">Claude tells you the minutes and MB first. Then the Reaper studies how 3 of your niche&#x27;s best videos are edited and builds a style for your script. In that style, numbers, quotes, lists, timelines, before-and-after changes, small diagrams and real maps come in on the words that say them, about one every 8 seconds at most. Since 2026-11-27 their titles move into place, and each scene picks its own motion: lines rising, letters popping, typing or flickering in, words springing in. Your first video in that style is a 60-second sample.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">BETA, ON for every member. The study takes a few minutes and about 50 MB (up to about 150 MB); the very first time it also downloads about 800 MB for the picture model. Niche words are enough. A channel link only tells it the niche, and that channel&#x27;s videos are never copied. Want the catalog style back? Say so and Claude undoes it. It doesn&#x27;t work for commentary videos, your own styles, a drawn niche, GTA 6 outside its style packs, rules that say no animations, or Shorts / Stickman / 3D / Head Cast / podcast videos. Lists, timelines, before-and-after and diagrams are checked in English, so scripts in other languages rarely get them. Moving titles need Latin, Greek or Cyrillic letters your style&#x27;s font has, and a video planned before the update keeps plain titles. A scene whose words aren&#x27;t said exactly as written is dropped, and the shot keeps its footage.</p>
+</div>
+<div class="item"><p class="goal">Tune a catalog style to my competitors&#x27; videos.</p>
+<div class="say"><q>train it on my competitor</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude asks once for 2-3 videos from your niche, or reads HOME&#x27;s &#x27;Make it match your niche (recommended)&#x27; box, which shows once a catalog style is picked. It studies them shot by shot, keeps and restyles what your niche uses, and drops the rest. The tuned style is saved as yours for every next video.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Catalog styles only. The first video takes longer because the style is tuned first. The tuning always runs on Full effort.</p>
+</div>
+<div class="item"><p class="goal">Clone a channel&#x27;s editing style as my own.</p>
+<div class="say"><q>clone a channel&#x27;s style for me</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>clone this style</q> &middot; <q>how do I get a better clone?</q></p>
+<p class="what">Claude asks which channel and what your niche is. It studies the channel&#x27;s best videos on your PC (3 by default) and gives you a Channel report in plain words. Then it copies the style shot by shot until it matches. The style is added to your styles, ready for a 60-second sample.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">New on 2026-11-27 and marked BETA in What&#x27;s new: if the channel uses them, your cloned style also gets the Diagram designer, the 3D grid stage, and charts, timeline bars, paper documents, glowing figures and icon rows. Styles you cloned earlier stay as they were: clone the channel again to get these. Their logo, name, footage and music are never copied. A drawn or cartoon channel becomes a drawn look in Stickman Studio. The download and analysis that end in the Channel report take about 9 minutes for 5 videos with an NVIDIA card (about 15 without), less for the default 3, and Claude says the real minutes first; copying the style shot by shot comes after that. &#x27;reap my style&#x27; makes a request you already sent from the Video Reaper tab.</p>
+</div>
+<div class="item"><p class="goal">Build my own style from animations I like.</p>
+<div class="say"><q>make me a style from these animations</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>open the Animation Builder</q> &middot; <q>save what I ticked as [name]</q></p>
+<p class="what">Tick the animations you like from your videos, your styles and the catalog. Pick colours or a theme, or just tell Claude in words. Claude saves them as your own style, marked YOUR STYLE on HOME, and you use it like any other style.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">You can pick 1 to 24 animations. Animation Builder styles can&#x27;t be shared as add-ons.</p>
+</div>
+<div class="item"><p class="goal">Remember how I like my edits for every next video.</p>
+<div class="say"><q>from now on, always calm piano music</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>never that quote wall again</q> &middot; <q>use that for this video too</q></p>
+<p class="what">Claude saves your own words at once. Every next long video follows them in its plan, animations and music, including Autopilot&#x27;s videos. When a video is done, Claude says which preferences it applied. &#x27;use that for this video too&#x27; also plans the video being made now again with it, which takes extra time.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">BETA, ON. It covers long videos only: the Style catalog, your reaped and Animation Builder styles, and GTA 6 b-roll. Shorts, Stickman, 3D Doc, Head Cast and Clipping Farm keep their own style, and only their music follows your words. Saved on this PC only. When a video&#x27;s own rules disagree, the rules win.</p>
+</div>
+<div class="item"><p class="goal">See or undo what the Reaper remembers.</p>
+<div class="say"><q>what do you remember?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>forget that</q> &middot; <q>show me what you remember</q></p>
+<p class="what">Claude reads your lines back to you. &#x27;forget that&#x27; removes the last one, and &#x27;bring it back&#x27; undoes that. &#x27;show me what you remember&#x27; opens Reaper Intelligence -&gt; What it remembers, where each line has its own x to remove it.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">A video that is already planned keeps a forgotten line until Claude plans it again. &#x27;forget everything&#x27; clears the whole list.</p>
+</div>
+<div class="item"><p class="goal">Let the Reaper learn from the graphics I keep - or stop it.</p>
+<div class="say"><q>turn the scene memory off</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>turn off shape sharing</q> (the community part only)</p>
+<p class="what">When you replace, remove or keep one of the Reaper&#x27;s scene graphics, your PC counts it, and your next videos in that niche lean toward the kinds you keep. It is a hint for the planner: your own rules and taste still win. With shape sharing on, it also leans on what 5 or more members keep (anonymous counts).</p>
+<span class="mode on">Claude does it</span>
+<p class="note">BETA, ON. Counting, never AI training: only the kind of graphic and how often it was kept - never your words, numbers, names, places or videos.</p>
+</div>
+<div class="item"><p class="goal">Read my scripts in my own voice.</p>
+<div class="say"><q>clone my voice</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>set up voice cloning</q> &middot; <q>use my voice</q></p>
+<p class="what">Claude runs the one-time voice setup and shows the download size first. Then it adds your own 15-60 second recording (quiet room, one speaker) once you type the consent sentence yourself. Your voice then shows in every voice picker.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Only your own voice, or the voice of someone who gave you written permission. Never from a link, a downloaded or social-media clip, a competitor or a celebrity. The setup is about 4-7 GB, plus 3.2 GB for 22 more languages. Every file is tagged as an AI voice and carries an inaudible watermark. Optional: Fish Audio online voices use your own Fish key, which you add to the studio&#x27;s .env file yourself. A free Fish account is for personal, non-commercial use under Fish&#x27;s terms, so a monetised channel needs a paid one.</p>
+</div>
+<h2 id="other-formats" class="pb"><span class="part">Part 5</span>Shorts, stickman, 3D and more</h2>
+<p class="lead">The same chat makes shorts, stick-figure videos, 3D explainers, facecam edits, podcast clips and GTA 6 videos. Several of these studios are under More in the tab bar.</p>
+<figure><img src="img/other-formats.jpg" alt="Pick a format and type your idea. A competitor&#x27;s short format you save once comes back under My short styles." loading="lazy"><figcaption>Pick a format and type your idea. A competitor&#x27;s short format you save once comes back under My short styles.</figcaption></figure>
+<div class="item"><p class="goal">Make a faceless short about a topic.</p>
+<div class="say"><q>make a short about [topic]</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make a top 10 short about [topic]</q></p>
+<p class="what">Claude measures the length from your niche&#x27;s best shorts and writes the script: hook first, ending on the payoff, never &#x27;like and subscribe&#x27;. It voices it, downloads clips of exactly what each line names and renders the 9:16 short. Then it runs the sound pass.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">If a Shorts Studio request is waiting, &#x27;make my short&#x27; makes that one instead. Football and match shorts never use broadcast footage without a licence.</p>
+</div>
+<div class="item"><p class="goal">Turn a viral clip into a commentary short with my own story.</p>
+<div class="say"><q>make a commentary short about [topic] - you find the clips</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make a commentary short from this link: [clip link]</q></p>
+<p class="what">Claude finds and ranks raw clips for the topic, or uses the clip you give it. It writes your story in its own words (15-45 seconds, ending on a question), voices it and cuts to the climax. You get a description line with the clip&#x27;s credit and 2-3 hashtags.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">The source&#x27;s own narration and captions are never used, and the clip&#x27;s creator is always credited. Instagram or X clips may need your own login for that site, set up on your PC. It never goes through the chat.</p>
+</div>
+<div class="item"><p class="goal">Copy the format of a competitor&#x27;s short that works, on my topic.</p>
+<div class="say"><q>make one like this short</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Give Claude the short, as a link or a file. It studies it privately, finds the original clip it was cut from and maps its beats. Then it writes your own words on the same beats over that original clip and credits its creator.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Their footage, voice and words are never used. Send it from Shorts Studio with &#x27;Save this format as my short style&#x27; ticked, and you never need the reference again.</p>
+</div>
+<div class="item"><p class="goal">Make a 3D explainer short: X vs Y, could you survive, what if.</p>
+<div class="say"><q>make a 3D short about [idea]</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make a 3D short: could [X] stop [Y]?</q> &middot; <q>make a 3D short: could you survive [situation]?</q></p>
+<p class="what">Claude checks that the topic is already proven by 2 or more viral shorts and writes it in the matching formula. It builds the 3D scene, checks every shot on a preview and renders it, which takes about 2.5 minutes for a 20-second short. Then it runs the sound pass.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Never a real person&#x27;s likeness, and never race or politics as the hook. All 3D assets are CC0, so they are fine for monetised videos. Judge a short after 21-30 days. For a medical short, Claude may offer once to install an approved member guide from the Add-ons market.</p>
+</div>
+<div class="item"><p class="goal">Make shorts from the Shorts Studio form, or in my saved short style.</p>
+<div class="say"><q>make my shorts</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make my short in the [style name] style</q> &middot; <q>do I need to give a reference video every time?</q></p>
+<p class="what">In Shorts Studio (under More), pick the format, type your idea, choose the voice and press &#x27;Make my short&#x27;. That only saves the request: then tell Claude &#x27;make my shorts&#x27; and it makes it with the right engine. A competitor format you saved is under &#x27;My short styles&#x27;: pick it and type a new topic. No reference and no upload needed.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">A Shorts Studio request can&#x27;t be sent from the chat yet: Claude rings the idea box and you press the button. 3D and commentary shorts need only a topic, never a reference. The Instagram styles tab (under More) has 6 styles rebuilt from viral reels.</p>
+</div>
+<div class="item"><p class="goal">Make a stick-figure short or long video.</p>
+<div class="say"><q>make a stickman short about [idea]</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make a stickman video about [idea]</q> &middot; <q>make my stickman</q></p>
+<p class="what">Claude writes the script and draws one scene per sentence in the look that fits your niche. It previews it, renders a 9:16 short or a 16:9 video with chapter cards, and runs the sound pass. &#x27;make my stickman&#x27; makes a request you sent from Stickman Studio.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">A short renders in about 3-7 minutes. Everything is drawn in code, so it is free to use in monetised videos. &#x27;Clone a stickman channel&#x27;s style&#x27; is a card on the Stickman Studio tab (under More).</p>
+</div>
+<div class="item"><p class="goal">Make a 3D documentary.</p>
+<div class="say"><q>make my 3D documentary</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>clone this 3D channel&#x27;s style</q></p>
+<p class="what">In 3D Doc Studio (under More), pick a look: Case File, Miniature History or your own cloned 3D look. Add your idea or script and press &#x27;Send to Claude&#x27;, then tell Claude &#x27;make my 3D documentary&#x27;. Claude builds the video, checks its own preview and delivers it with a short report.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">BETA. Rendering takes about 5-6 minutes per minute of video on a 4 GB NVIDIA card, so a 10-minute video takes about an hour. It is much slower without NVIDIA, so start with the 60-second test. Everything in it is CC0, public domain or the studio&#x27;s own code.</p>
+</div>
+<div class="item"><p class="goal">Edit my talking-head recording.</p>
+<div class="say"><q>edit my facecam video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>edit my head cast</q></p>
+<p class="what">Give Claude your raw recording: it cuts the silences and retakes and turns it into a Clipper 1 short, with graphics that act out the lines. For a 16:9 or creator-style edit, drop the recording in Head Cast Studio (under More), pick the output and the look and press &#x27;Edit my head cast&#x27;, then tell Claude &#x27;edit my head cast&#x27;.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">The Facecam editor starts right from the chat. Head Cast Studio requests use the page form, and Claude rings its drop box.</p>
+</div>
+<div class="item"><p class="goal">Turn my podcast or stream into clips.</p>
+<div class="say"><q>reap my podcast</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>reap my stream</q> &middot; <q>watch this stream live</q></p>
+<p class="what">Drop the episode in Clipping Farm (under More), or paste its link. Pick the clip styles and press &#x27;Reap my podcast&#x27;; once its card says &#x27;waiting for Claude&#x27;, tell Claude &#x27;reap my podcast&#x27;. Claude picks the best moments and makes a 16:9 hook intro plus 9:16 clips. &#x27;watch this stream live&#x27; records a live Twitch or YouTube stream and cuts a clip about a minute after the chat explodes.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Claude first asks whose stream it is: only your own, a client&#x27;s, or one from a clipping program that allows it. Podcast clipping starts from the page form, and Claude rings the drop box.</p>
+</div>
+<div class="item"><p class="goal">Give my facecam edits or podcast clips the look of an editor I love.</p>
+<div class="say"><q>train my own style</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Head Cast Studio has a &#x27;Train my own style&#x27; card, and Clipping Farm&#x27;s Podcast tab has &#x27;Train my own clipper style&#x27;. Paste or drop a video with the editing you love there, then tell Claude &#x27;reap my style&#x27;. Claude rebuilds that look as your own, and it shows with a YOUR STYLE badge in that studio.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">These always run on Full effort. The creator&#x27;s name, logo, footage and music are never copied. Stickman Studio and 3D Doc Studio have the same kind of card for their looks.</p>
+</div>
+<div class="item"><p class="goal">Make GTA 6 videos with the real game footage.</p>
+<div class="say"><q>make my GTA 6 video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>write a GTA 6 script</q> &middot; <q>find my GTA shots</q> &middot; <q>which GTA 6 stream should I farm?</q></p>
+<p class="what">Claude first makes sure Rockstar&#x27;s official footage pack is on your PC (about 1-2 GB, once): a GTA 6 video can&#x27;t find its footage without it. Your own tagged GTA 6 recordings go on their shots first. Other creators&#x27; gameplay and the streams you farmed are used only after your yes to one switch, &#x27;Use other creators&#x27; clips (credited)&#x27;, and every clip is looked at and credited. Before delivery Claude checks the first 7 seconds and the thumbnail for killing, blood or bodies.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">&#x27;write a GTA 6 script&#x27; writes in one of the GTA 6 formats, and &#x27;find my GTA shots&#x27; looks for the gameplay each shot needs. &#x27;which GTA 6 stream should I farm?&#x27; names the top 3 streamers on your list who are live now (&#x27;Live now on your list&#x27;); before one is watched, Claude asks whose stream it is or whether the streamer allows clipping. Rockstar&#x27;s 27-minute Extended Look needs a login from an age-verified second Google account that owns no channel, never your channel&#x27;s account. A GTA 6 video or Short can also open on one real comment from your own channel: give Claude the comment in the chat. &#x27;open my GTA 6 feed&#x27; adds a GTA 6 section to My feeds, and the GTA 6 Farm has its own Styles tab, a Clips tab and &#x27;Your notes for Claude&#x27;.</p>
+</div>
+<h2 id="ideas-scripts" class="pb"><span class="part">Part 6</span>Ideas, niches and scripts</h2>
+<p class="lead">No niche or idea yet? Ideation finds them, and the Script Reaper turns a video that works into your own script format.</p>
+<figure><img src="img/ideas-scripts.jpg" alt="No niche yet? Claude finds the niches breaking out this week, and you save the one you like to My feeds." loading="lazy"><figcaption>No niche yet? Claude finds the niches breaking out this week, and you save the one you like to My feeds.</figcaption></figure>
+<div class="item"><p class="goal">I don&#x27;t know where to start. Find me a niche.</p>
+<div class="say"><q>I don&#x27;t know where to start. Find me 5 niches breaking out this week.</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>I have no niche</q></p>
+<p class="what">Claude checks 8 proven faceless niches for uploads that broke out this week. It shows the 5 strongest, each with its channel, video and plain numbers. &#x27;Save to My feeds&#x27; keeps the one you like.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">It takes about 5-10 minutes and uses public views only. A breakout is a lead, not a promise. Check it in Niche Finder, and judge a niche after 15 videos.</p>
+</div>
+<div class="item"><p class="goal">Is this niche saturated?</p>
+<div class="say"><q>is this niche saturated?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>is the [niche words] niche saturated?</q></p>
+<p class="what">Claude checks the niche on YouTube and gives a verdict: OPEN, EARLY-COMPETITIVE, SATURATED, MILKED or UNPROVEN, with a score from 0 to 100 and the numbers behind it. If it&#x27;s saturated or milked, keep the niche and change the packaging: Claude gives you 3 ideas for that.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Claude asks in the chat what to check. A first check makes about 20-30 YouTube requests (2-15 minutes when other YouTube jobs are running); a repeat is instant. The best sign is new, small channels that already get big views.</p>
+</div>
+<div class="item"><p class="goal">Reverse-engineer my niche: what wins, what flops, and ideas with their proof.</p>
+<div class="say"><q>reverse-engineer my niche</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>reverse-engineer the [niche words] niche</q> &middot; Niche Finder -&gt; panel 3 Niche blueprint, then paste its <q>finish my niche blueprint [id]</q> in Claude</p>
+<p class="what">The studio reads the niche on public YouTube pages in about 7 minutes: its winners against each channel&#x27;s own usual views, the videos still growing, its flops, the title shapes, two thumbnail sheets, the hooks and the chapters. Then Claude writes the winning formula, what to do and not do with real examples, and 12-15 video ideas, each built on two real winners. Press Write the script on the ideas you like, or Not for me.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">BETA, ON. One blueprint at a time on your PC; the same niche again takes seconds. Write the script makes a Script Reaper request - on a long-video blueprint the first one also makes the niche&#x27;s script format from its best winner, and each idea&#x27;s script request follows by itself. Then say <q>process my script requests</q>.</p>
+</div>
+<div class="item"><p class="goal">Find channels like one I know, and see if their niche pays.</p>
+<div class="say"><q>find channels like one I know</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>find me a niche</q></p>
+<p class="what">Claude asks in the chat which channel, or which niche words. It searches YouTube&#x27;s public pages: that channel first, the channels it features, then its niche words. For each channel you get its outliers, views per subscriber, age, upload pace, a monthly revenue range and an opportunity score, plus a niche verdict: OPEN, COMPETITIVE BUT OPEN, SATURATED or UNPROVEN.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">A fresh search of 15 channels takes about 5 minutes. Money figures are estimates. On a channel it found, &#x27;Clone this style&#x27; starts a Video Reaper clone with that channel&#x27;s real niche, and &#x27;Send to the Script Reaper&#x27; starts a script on its best outlier.</p>
+</div>
+<div class="item"><p class="goal">Build my own feed of what works in my niche.</p>
+<div class="say"><q>refresh my feed</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>add a feed for my niche</q></p>
+<p class="what">My feeds is your own YouTube recommendation feed, one per niche, up to 5. It watches the niche&#x27;s videos like an anonymous viewer and ranks what YouTube recommends next by views per hour. The Script button on a card sends that video to the Script Reaper.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">To add a feed, Claude asks you for one channel or video of your niche to start it. When you open the page, any section older than 20 hours refreshes by itself.</p>
+</div>
+<div class="item"><p class="goal">What do my viewers ask for?</p>
+<div class="say"><q>what do viewers ask for?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude reads the top comments under a channel&#x27;s best videos and ranks the ideas people ask for by how many different people asked.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Public videos only, and commenters&#x27; names are never stored. One run at a time per PC.</p>
+</div>
+<div class="item"><p class="goal">Turn a video whose script works into my own script format, then get scripts in it.</p>
+<div class="say"><q>write me a script in my [format] catalogue about [topic]</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>process my script requests</q></p>
+<p class="what">In Ideation&#x27;s Script Reaper, one YouTube link becomes a script format: hook, beats, voice and title patterns. Claude then writes scripts in it: three researchers check the facts first, then one writer writes it. The page can make the voice-over and send it to the editor as a normal video request.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">When this PC&#x27;s claude command is logged in, the page writes waiting requests by itself (auto mode). Scripts for shorts work too.</p>
+</div>
+<div class="item"><p class="goal">Write my script in the format of a channel I like.</p>
+<div class="say"><q>write me a 15-minute script in the format of a channel I like, about [your topic]</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude asks in the chat for one of that channel&#x27;s videos. It analyzes the channel on your PC (its 3 best videos by default), gives you the Channel report and saves their script format into your Script Reaper, like the page&#x27;s &#x27;Save their script format&#x27; button. Then three researchers check the facts and one writer writes your script in that format, in your own words.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Their sentences are never copied. HOME&#x27;s &#x27;New to this? Just talk to Claude&#x27; card has the same request ready to copy.</p>
+</div>
+<div class="item"><p class="goal">My competitor posted a new video. Write one that beats it.</p>
+<div class="say"><q>my competitor posted a new video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>translate my niche into French</q></p>
+<p class="what">The Script Reaper writes a counter-script on the same subject and researches it first. The competitor&#x27;s video is never used as a source. It can also translate a script or a whole niche into another language.</p>
+<span class="mode on">Claude does it</span>
+</div>
+<h2 id="grow" class="pb"><span class="part">Part 7</span>Grow with the Reaper</h2>
+<p class="lead">Link your channel and Claude reads your numbers, suggests your next video and can make videos for you every day.</p>
+<figure><img src="img/grow.jpg" alt="Link your channel once. Claude reads your channel, maps your niche and proposes your first video, with the numbers behind it." loading="lazy"><figcaption>Link your channel once. Claude reads your channel, maps your niche and proposes your first video, with the numbers behind it.</figcaption></figure>
+<div class="item"><p class="goal">Link my channel so Claude can read my numbers and pick my next video.</p>
+<div class="say"><q>link my channel</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>unlink my channel</q> &middot; <q>track my second channel too</q></p>
+<p class="what">Claude asks for the 3 things the card needs, in your own words: which channel, where it is signed in and your posting choices. The Link your channel card on HOME then shows your channel, its current niche and your first video idea, with the reason in real numbers. &#x27;unlink my channel&#x27; turns posting and Studio reading off and puts the card back to one small line.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Link your channel? I read your numbers and pick your next video. (Link it / Later)</i></p>
+<p class="note">BETA, ON. Claude asks only once; &#x27;Later&#x27; leaves one small line on HOME, never a popup. On the card the posting switch starts on: press &#x27;Link for analytics only&#x27; to keep posting off. Claude never presses &#x27;Link my channel&#x27; for you, and never posts unless the posting switch is on or you say yes. You can track one more channel of your own (2 at most), only with a download proxy; Claude asks which one in the chat. Autopilot and posting follow one channel at a time.</p>
+</div>
+<div class="item"><p class="goal">How is my channel doing, and why did a video flop?</p>
+<div class="say"><q>how is my channel doing?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>why did my video flop?</q> &middot; <q>learn from my uploads</q></p>
+<p class="what">Claude reads your channel&#x27;s numbers and tells you in plain words about your week, how your newest uploads compare with your usual numbers, and the one change it will make next. &#x27;why did my video flop?&#x27; compares each upload&#x27;s topic, title, length, hook and timing with your niche&#x27;s winners.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">This needs a linked channel; if none is linked, Claude asks once whether to link it. Your AI assistant (BETA, ON) is in the Reaper Intelligence tab. It uses public views only, unless you give Claude your YouTube Studio numbers. A verdict needs at least 24 hours of data. Your numbers stay on this PC.</p>
+</div>
+<div class="item"><p class="goal">What should I make next?</p>
+<div class="say"><q>find my next video</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>what should I make next</q></p>
+<p class="what">Claude studies your channel&#x27;s own hits and finds a real story like them, with proven demand, that your niche&#x27;s channels haven&#x27;t covered yet. It tells you the pick, the numbers behind it and what is weak about it. It also suggests the next video after every finished one.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Make it?</i></p>
+<p class="note">This needs a linked channel.</p>
+</div>
+<div class="item"><p class="goal">Use my real YouTube Studio numbers.</p>
+<div class="say"><q>here is my YouTube Studio export</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>read my Studio numbers</q></p>
+<p class="what">Claude reads impressions, click-through rate, average view duration and % viewed for each video. That way the &#x27;why&#x27; lists can tell whether the title and thumbnail, the hook or the topic held a video back.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">To export: YouTube Studio -&gt; Analytics -&gt; Advanced mode -&gt; Content + Lifetime -&gt; Export current view -&gt; CSV. &#x27;read my Studio numbers&#x27; (BETA) has Claude export them in your own signed-in browser, only after you turn Studio reading on yourself: tick &#x27;Let Claude read them for me&#x27; in the Studio numbers box on the Autopilot page, or say it in your own words. Claude never changes anything in Studio, and the numbers stay on this PC.</p>
+</div>
+<div class="item"><p class="goal">Let my channel make 1-2 videos a day by itself.</p>
+<div class="say"><q>set up Autopilot for my channel</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make my autopilot videos</q> &middot; <q>did Autopilot start my video?</q></p>
+<p class="what">Channel Autopilot picks the idea, has the script written and fact-checked, makes the voice-over in your cloned voice, renders it in your style and runs the sound pass. Some videos wait for the chat: every Autopilot Short, long stickman videos and some styles. Say &#x27;make my autopilot videos&#x27; and Claude makes each one. Ask any time where each video is.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Want Autopilot to make videos for this channel every day?</i></p>
+<p class="note">Channel Autopilot is BETA. It needs a style, niche winners in My feeds and one of My voices (never a free voice), or &#x27;I&#x27;ll add the voice-over myself&#x27; for long videos: it writes the script and waits for your recording. It can also make Shorts, in your saved short style too. Two videos a day only works with a download proxy. Its switches go on only by you: press them on the Autopilot page, or say it in your own words and Claude records that. With its Post on YouTube switch (BETA) on, &#x27;post my videos&#x27; uploads up to two ready videos in one go and asks before more; off, Autopilot stops at Ready to download and you post the video or press Upload it for me.</p>
+</div>
+<div class="item"><p class="goal">Make my Autopilot videos at night, or when my PC is free.</p>
+<div class="say"><q>start my videos at midnight</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>start my videos when my PC is free</q> &middot; <q>work on my videos while I sleep</q> &middot; <q>stop the night shift</q></p>
+<p class="what">Autopilot starts the day&#x27;s video in a window from that time (8 hours, or until the time you say), or once nobody has used the PC for 15 minutes. With the night shift on, the studio starts your own Claude by itself in that window for what waits for it - the script, making the video, the thumbnail check. It never posts and never changes a published video.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="note">BETA, only if you choose it - a start time alone never starts Claude. Keep the PC on and plugged in: the studio keeps it awake until the video starts. The swap test is yours to turn on too (<q>turn on the swap test</q>): when an upload gets under 0.6x your usual views 1-4 days after it went up, Claude suggests a new title and thumbnail and asks you for that video every time before anything changes on YouTube.</p>
+</div>
+<div class="item"><p class="goal">Decide what my studio shares with the community.</p>
+<div class="say"><q>turn off sharing</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>turn off shape sharing</q></p>
+<p class="what">When finding footage, your studio reuses clips your own videos kept (Smart finder, once you have 10 finished videos in one niche). It also asks the members-only community library for shots other members kept. After your first finished video whose kept clips are waiting, Claude asks once whether to share yours.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Share with the members-only community library what your reviews keep from public sources - which seconds of which public video and which public pictures, with the source&#x27;s own title, channel, author and licence, the niche you named, what kind of thing it shows and a picture fingerprint of the kept frames - a place, species, name or subject only when the source&#x27;s own title, channel or author already says it? Free-licence clips and pictures are uploaded for other members; your script, channel and projects never leave this PC (asking the library for your shots stays on either way). (Keep sharing / Turn off)</i></p>
+<p class="note">The community library and the shared scene memory are BETA and ON. Asking the library for shots runs by itself: it sends the niche you named and a number code made from each shot&#x27;s words, never the words. &#x27;turn off sharing&#x27; also stops the shared scene memory, but getting shots from the library stays on either way. &#x27;turn off shape sharing&#x27; stops only the anonymous counts of which scene graphics you keep: never words, numbers, names, places or videos. Give every video your niche so Smart finder can count it.</p>
+</div>
+<div class="item"><p class="goal">Make all my waiting videos, one after another, for example overnight.</p>
+<div class="say"><q>make all my waiting videos</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>make these 3 videos tonight</q> &middot; <q>continue with the next video in my queue</q></p>
+<p class="what">Claude makes your waiting videos oldest first, each with its full process, without asking anything in between, and keeps the PC awake. When your Claude usage limit gets close, it stops at a clean point and says where to continue. At the end you get the list of finished videos and anything still weak in them.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">If a video has no effort chosen, Claude asks once at the start for all of them. It changes your PC&#x27;s sleep setting for the queue and restores it at the end.</p>
+</div>
+<div class="item"><p class="goal">Link my 2 PCs so both make videos.</p>
+<div class="say"><q>link my 2 PCs</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>send this video to my other PC</q> &middot; <q>is my other PC working?</q></p>
+<p class="what">You link the PCs on the page. On ONE PC, go to HOME -&gt; Team mode -&gt; &#x27;Link another PC&#x27;. On the other, paste its join code under &#x27;Join a team&#x27;. You carry the code over yourself. After that, Claude sends a waiting video to the other PC when you say yes, and shows what each PC is doing.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">BETA. Both PCs need the same licence and GitHub signed in. A video can only be sent before its footage step. Your keys, cookies, proxies, voices and licence never go to the team repo.</p>
+</div>
+<div class="item"><p class="goal">Use or share styles, formats and presets other members made.</p>
+<div class="say"><q>install an add-on</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>share my style</q> &middot; <q>rate this add-on</q></p>
+<p class="what">Claude opens the Add-ons market next to the chat and installs the one you pick. Styles show in your catalog, script formats in the Script Reaper, and presets are ready for &#x27;make my video&#x27;. To share yours, Claude exports it and runs a safety scan. After your yes it posts it for Papa Tahibou TALL&#x27;s review on the members&#x27; GitHub, under your GitHub name and with a link to the package, so other members can see that post.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Papa Tahibou TALL approves every add-on before it ships. Ratings are posted with your GitHub name too, and sharing needs GitHub signed in.</p>
+</div>
+<h2 id="pc-downloads" class="pb"><span class="part">Part 8</span>Your PC, keys and downloads</h2>
+<p class="lead">Use your graphics card, speed up downloads, and fill in the boxes only you should fill in.</p>
+<figure><img src="img/pc-downloads.jpg" alt="Your proxies go in this box, never in the chat. Each proxy then needs its own YouTube login: the step-by-step is right below the box." loading="lazy"><figcaption>Your proxies go in this box, never in the chat. Each proxy then needs its own YouTube login: the step-by-step is right below the box.</figcaption></figure>
+<div class="item"><p class="goal">Is my graphics card used? Turn it on.</p>
+<div class="say"><q>is my GPU used?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>turn on my GPU</q></p>
+<p class="what">Claude runs the GPU check. If an NVIDIA card is sitting idle, it tells you in one line and turns it on in the background. This is a one-time download of about 3.5 GB, and the studio restarts by itself for 1-3 minutes.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">The first time, this needs about 18 GB free on the studio&#x27;s drive. AMD and Intel encoding has been OFF by default since 2026-11-12, after blue screens on some PCs. Claude turns it on only if you want it, after the studio&#x27;s stress test passes (5 minutes by default).</p>
+</div>
+<div class="item"><p class="goal">My PC gets hot and loud, or it blue-screened.</p>
+<div class="say"><q>my PC gets hot and loud</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>my PC blue-screened</q></p>
+<p class="what">Claude runs a check that changes nothing: your graphics cards and drivers, any blue screens and their codes, and the studio&#x27;s encoder records. Then it tells you in plain words what to change.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">If rendering overheats your PC, Cloud render can do the heavy part on a rented graphics card.</p>
+</div>
+<div class="item"><p class="goal">My downloads are slow or YouTube blocks me. Set up proxy lanes.</p>
+<div class="say"><q>set up my proxy lanes</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>my downloads are slow</q> &middot; <q>my proxy is in Downloads/proxy</q></p>
+<p class="what">Claude checks what kind of PC you have and tells you the honest speed-up. Then it rings the Download proxies box: you paste your proxies there and press Save, and Claude tests them. If your proxies are in a file, tell Claude where it is: Claude imports and tests it without ever opening or showing it.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Proxies help in two ways: when YouTube blocks your home internet, and to make the footage step faster, since each proxy is one more download lane. Use residential proxies with a sticky session. You buy them yourself and they bill per GB, so press &#x27;Remove all&#x27; once your own internet works again. With an NVIDIA card, home plus one proxy makes downloads about 2x faster; without one, 1.3-1.6x at most. Never paste a proxy password in the chat. &#x27;use my internet too&#x27; adds your home internet as a lane. &#x27;keep all my footage traffic on my proxies&#x27; (off by default) sends all other footage traffic through them too.</p>
+</div>
+<div class="item"><p class="goal">Give each proxy its own YouTube login.</p>
+<div class="say"><q>show me where my proxy&#x27;s YouTube login goes</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>fetch the shots that got stand-ins again</q></p>
+<p class="what">Each proxy needs its own YouTube login, made through that proxy. Open YouTube through the proxy and sign in with a SPARE Google account. Export the login file with the &#x27;Get cookies.txt LOCALLY&#x27; extension and drop it on that proxy&#x27;s own box under the proxy list; its test runs by itself. Claude opens the Download proxies box with a ring and tells you the result.</p>
+<span class="mode you">Only you</span>
+<p class="note">Never use the Google account that owns your channel. The file stays on this PC: delete it from Downloads afterwards, close that YouTube window without logging out and keep it closed while the studio uses the login. If a login stops working, Claude walks you through a fresh export, then downloads again the shots that got a stand-in.</p>
+</div>
+<div class="item"><p class="goal">YouTube says &#x27;not a bot&#x27; or gives me only 360p.</p>
+<div class="say"><q>YouTube says not a bot</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>I only get 360p</q> &middot; <q>check my YouTube downloader</q></p>
+<p class="what">Claude explains that YouTube has flagged your internet&#x27;s IP address. Wait 1-24 hours or restart the router for a new IP, and use a login from a second Google account, never the one that owns your channels. Claude also checks and updates the YouTube downloader, since an old one also gives 360p.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Every footage run checks the downloader once a day by itself. If you make several videos a day, a residential proxy in Download proxies helps.</p>
+</div>
+<div class="item"><p class="goal">Control how my studio reuses my earlier clips.</p>
+<div class="say"><q>don&#x27;t reuse a clip on my channel for 60 days</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>stop reusing my earlier clips</q></p>
+<p class="what">Claude changes your Smart finder settings: how many days pass before a clip comes back on the same channel (30 by default), the disk limit (at most 20 GB, and never more than a tenth of your free space), or reuse on and off. HOME&#x27;s Smart finder card shows the same settings.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">Smart finder starts after 10 finished videos in one niche, so give every video your niche. GTA 6 videos and movie, comic and game explainers never reuse clips.</p>
+</div>
+<div class="item"><p class="goal">Free up disk space.</p>
+<div class="say"><q>free up disk space</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude shows the sizes first. Then it deletes downloaded footage, leftover render files and Premiere exports of projects untouched for 36 hours. It keeps every final video, the project files and your CapCut kits.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">To get Smart finder&#x27;s space back too, lower its disk limit on HOME.</p>
+</div>
+<h2 id="help" class="pb"><span class="part">Part 9</span>Updates and help</h2>
+<p class="lead">Keep the studio up to date. When something breaks, just tell Claude: it finds the error itself.</p>
+<figure><img src="img/help.jpg" alt="Say &#x27;report a bug&#x27; and Claude writes the report and asks before sending it. This window does the same by hand." loading="lazy"><figcaption>Say &#x27;report a bug&#x27; and Claude writes the report and asks before sending it. This window does the same by hand.</figcaption></figure>
+<div class="item"><p class="goal">Update my studio.</p>
+<div class="say"><q>update</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>update my studio and tell me what&#x27;s new</q></p>
+<p class="what">Claude runs the update, checks your licence again, explains what&#x27;s new in plain words, starts using what the update turned on and opens the page. If your own changes block the update, Claude says what blocks it and asks before touching them. Nothing of yours is thrown away.</p>
+<span class="mode on">Claude does it</span>
+
+</div>
+<div class="item"><p class="goal">Have updates install by themselves.</p>
+<div class="say"><q>turn on automatic updates</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude turns on the twice-a-day update, runs it once right away and confirms that it&#x27;s on. It catches up after sleep or a switched-off PC, and also runs on battery.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">After an update, a running studio restarts by itself, unless the page is busy with a job. Then the page shows &#x27;Your studio just updated - restart it to use the new tabs.&#x27; with a &#x27;Restart now&#x27; button. If an update conflicts with your own changes to the tool&#x27;s files, it changes nothing, and the yellow bar asks you to tell Claude &#x27;update&#x27;.</p>
+</div>
+<div class="item"><p class="goal">See what&#x27;s new in my studio.</p>
+<div class="say"><q>what&#x27;s new?</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude lists the updates you haven&#x27;t seen, in plain words: what each one does for you and the one thing to try first. Then it starts using what they turned on.</p>
+<span class="mode on">Claude does it</span>
+<p class="note">The newest additions (2026-11-27) are all ON and marked BETA: titles that move into place in Reaper scenes (each scene its own motion), plus the Diagram designer, the 3D grid stage, charts, timelines, paper documents, glowing figures and icons in the styles you clone. Closing the What&#x27;s new popup on the page marks every update as seen, so &#x27;what&#x27;s new?&#x27; may then answer &#x27;nothing new since your last look&#x27;.</p>
+</div>
+<div class="item"><p class="goal">Something broke. Tell Papa Tahibou TALL.</p>
+<div class="say"><q>report a bug</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>this is broken - tell Papa Tahibou TALL</q> &middot; <q>did Papa Tahibou TALL answer my bug report?</q></p>
+<p class="what">Claude finds the video and the exact error itself. It tells you in 2-3 lines what will be sent: your words, the error lines, the tool version and your system. It asks before sending. The report goes privately to Papa Tahibou TALL, never to GitHub. &#x27;did Papa Tahibou TALL answer my bug report?&#x27; lists each report with his answer.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>Send this to Papa Tahibou TALL? (Yes, send it / Not now)</i></p>
+<p class="note">Keys, passwords, cookies and proxy logins are removed from the report automatically. &#x27;Waiting&#x27; means the report is saved and will go out by itself later. The bug button in the studio&#x27;s top bar does the same.</p>
+</div>
+<div class="item"><p class="goal">Claude fixed the tool on my PC. Send the fix to Papa Tahibou TALL.</p>
+<div class="say"><q>send this fix to Papa Tahibou TALL</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude keeps the fix as small as possible, tests it, shows which of the tool&#x27;s files it changes, and asks before sending. Papa Tahibou TALL reviews every line. A good fix comes back in an update for everyone, and until then it keeps working on your PC.</p>
+<span class="mode yes">Claude asks you first</span>
+<p class="ask">Claude asks: <i>I fixed it on your PC. Want me to send this fix to Papa Tahibou TALL? He reviews it, and if it is good it comes back in an update for everyone.</i></p>
+<p class="note">Only for a real bug in the tool&#x27;s own files, never your styles, projects, settings, keys or licence. Sending from the chat is better than from the page, because the chat explains what broke and how it was tested.</p>
+</div>
+<div class="item"><p class="goal">A tab is blank or says Not Found after an update.</p>
+<div class="say"><q>restart my studio</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude restarts the studio so it runs the new code, then opens the page again. If a job is running, Claude tells you which one and restarts after it finishes.</p>
+<span class="mode on">Claude does it</span>
+</div>
+<div class="item"><p class="goal">A tab disappeared from the top bar.</p>
+<div class="say"><q>a tab disappeared</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>where did Clipping Farm go?</q></p>
+<p class="what">Claude explains that Shorts Studio, Stickman Studio, 3D Doc Studio, Clipping Farm, Head Cast Studio and Instagram styles are under More. A tab you hid comes back with Tabs (the gear button) -&gt; Show all, which you press on the page yourself.</p>
+<span class="mode you">Only you</span>
+<p class="note">HOME and My videos always stay. Hidden tabs are remembered in that browser and still open from a link. The Add-ons market has had no tab since 2026-11-09, so Claude opens its page for you.</p>
+</div>
+<div class="item"><p class="goal">My studio says my licence expired or stopped.</p>
+<div class="say"><q>my licence expired</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="alt">Or: <q>my studio says my licence is in use on 2 other computers</q></p>
+<p class="what">Claude runs the licence check and repeats what it says in plain words. A licence lasts 32 days, doesn&#x27;t renew by itself and works on 2 computers. Claude tells you what to send Papa Tahibou TALL, and installs the new licence once you have it.</p>
+<span class="mode you">Only you</span>
+<p class="note">Claude never works around, extends or edits the licence. For a stop other than an expired licence, an update still runs first, because it can carry the fix. Never install the studio on a rented cloud GPU: Cloud render uses one without taking a licence slot.</p>
+</div>
+<div class="item"><p class="goal">My update fails. Connect me to GitHub.</p>
+<div class="say"><q>connect me to GitHub</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude installs the GitHub tool if needed and starts the web sign-in. Your browser opens GitHub&#x27;s sign-in page, where you type the code shown and approve. Claude then accepts any waiting invitation and runs the update.</p>
+<span class="mode mixed">Claude does it - one step is yours</span>
+<p class="note">Claude never asks for or types your password. Only invited members can update. If you have no invitation yet, Claude shows which GitHub username this PC uses so you can send it to Papa Tahibou TALL.</p>
+</div>
+<div class="item"><p class="goal">Something in my studio never worked since setup.</p>
+<div class="say"><q>run the setup check</q><button class="copy" onclick="cp(this)">Copy</button></div>
+<p class="what">Claude runs the studio&#x27;s setup check and reads its last lines. Each problem line names its own fix, such as the wrong Python, the graphics card, the Gemini key or the YouTube downloader. Claude does that fix, then checks again.</p>
+<span class="mode on">Claude does it</span>
+</div>
+<div class="box"><h3>Good to know</h3><ul><li>Start every new style with a 60-second sample, so you judge the real look before hours of footage.</li><li>Tell Claude your niche in 2-3 words with every video. The Reaper&#x27;s own style and Smart finder both use it, and Smart finder starts after 10 finished videos in one niche.</li><li>A 20-minute video often takes 2-4 hours on a home connection, and that&#x27;s normal. Ask &#x27;is my video stuck?&#x27; instead of guessing.</li><li>Keys, proxy logins and passwords never go in the chat: only in the box Claude rings on the page, or in your .env file. Every sign-in is yours, in your own browser.</li><li>Turn on automatic updates once. A copy that can&#x27;t update for 48 hours stops starting new work.</li><li>Something broke? Say &#x27;report a bug&#x27;. Claude finds the error itself and asks before anything is sent.</li></ul></div>
+<footer>Every prompt in this guide was checked against the studio on 27 November 2026. Things change fast: when something here no longer matches, just ask Claude.</footer>
+</main><script>
+function cp(b){var t=b.parentNode.querySelector('q').textContent;
+  function ok(){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1400)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok()})}else{fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);
+  a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+</script></body></html>

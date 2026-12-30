@@ -1,0 +1,9 @@
+
+
+STYLE TEMPLATES (this style's own motion graphics; add one to a shot as "template": {"type": "<name>", <params>}):
+- zz_kit_gold_follow(label='', cam=None) [needs the shot's own clip] a pink ring on the shot's own clip (a template of the style's own that takes a `cam` - the renderer never fills it)
+- zz_kit_gold_title(text) [pure graphic] a title over the dimmed footage
+- zz_kit_gold_stat(value, label='') [pure graphic] a counting number on the plum stage
+- zz_kit_gold_info(title, date='') [pure graphic] an info card lower-left: a date tab + a title (the device a park-in-corner exit is filed on)
+- About one every 15-25 s, where the narrator says a number, a comparison, a place, a date or a key claim; vary them. Texts 2-6 words, ONLY facts the narrator says. Never pass t0 / dur / bg / img (the renderer fills them).
+- A shot whose footage will be hard to find gets a 'pure graphic' one (it fills the screen without footage).

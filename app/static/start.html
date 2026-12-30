@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title data-i18n="start.doc_title">Don't know where to start · Auto B-Roll Studio</title>
+<script>
+/* embed mode (?embed=1, or shown inside the Ideation tab): no page header - the Ideation tab shows the studio header */
+const EMBED=(()=>{try{if(new URLSearchParams(location.search).get("embed")==="1")return true;
+  return window.parent!==window&&window.parent.location.pathname==="/ideation";}catch(e){return false;}})();
+if(EMBED)document.documentElement.classList.add("embed");
+</script>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff;--orange:#ff9f43}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+  a{color:var(--cyan)}
+  button,select{font:inherit}
+  button{cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .primary{background:var(--orange);color:#1b0e00}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .ghost:hover:not(:disabled){border-color:var(--mut)}
+  .muted{color:var(--mut)} .small{font-size:13px}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header .by{font-size:12px;color:var(--mut);white-space:nowrap}
+  header h1{margin:0;font-size:17px} header .sub{color:var(--mut);font-size:13px}
+  .embed body>header{display:none}
+  main{max-width:1500px;margin:0 auto;padding:26px 28px 80px}
+  .embed main{padding-top:18px}
+  h2{font-size:28px;margin:6px 0 4px} h2 span{color:var(--orange)}
+  .lead{margin:0 0 16px;color:var(--nl3,#c4cbda);max-width:900px}
+  .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .go select{background:var(--nd0,#05070b);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .err{color:var(--err);font-size:13.5px;margin:8px 2px 0}
+  .run{margin-top:12px;font-size:13.5px;color:var(--run)}
+  .ibar{height:6px;border-radius:6px;background:var(--nd0,#05070b);overflow:hidden;margin-top:6px;max-width:520px}
+  .ibar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--acc));transition:width .4s}
+  .when{margin:22px 0 6px;font:12px Consolas,monospace;color:var(--mut)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:8px}
+  .niche{display:flex;flex-direction:column;background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+  .niche .top{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+  .niche .rank{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#1b0e00;font-weight:900;font-size:13px}
+  .niche h3{margin:0;font-size:17px;line-height:1.25}
+  .th{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#111}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .th .bx{position:absolute;top:6px;inset-inline-start:6px;background:rgba(0,0,0,.8);color:#ffd9a8;font:600 11.5px Consolas,monospace;padding:2px 7px;border-radius:5px;border:1px solid #5a3f1e}
+  .tt{margin:8px 0 2px;font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+  .tt a{color:var(--tx);text-decoration:none} .tt a:hover{text-decoration:underline}
+  .ch{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .why{font-size:13px;color:var(--nl3,#c4cbda);margin:6px 0 10px;flex:1}
+  .why b{color:var(--ok);font-weight:700}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .acts .primary{flex:1 1 auto}
+  .empty{border:1px dashed var(--line);border-radius:14px;padding:22px;margin-top:22px;color:var(--mut);text-align:center}
+  .boxw{margin-top:34px}
+  .boxw h3{margin:0 0 4px;font-size:19px}
+  .note{margin-top:30px;font-size:12.5px;color:var(--mut);max-width:900px}
+  .toast{position:fixed;bottom:18px;inset-inline-end:18px;background:#0f1f17;border:1px solid var(--ok);color:#c8f5dc;border-radius:12px;padding:10px 14px;font-size:14px;max-width:420px;z-index:20}
+  @media (max-width:760px){main{padding:18px 16px 60px} h2{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><h1>Reaper V6</h1><span class="by"><span data-i18n="common.made_by">made by</span> Papa Tahibou TALL Daly</span></header>
+<main>
+  <h2 data-i18n-html="start.heading">Don't know <span>where to start?</span></h2>
+  <p class="lead" data-i18n="start.lead">No niche yet? Nothing to type. Claude checks proven faceless niches for channels breaking out THIS WEEK - small or young channels whose new video is exploding - and shows you 5. Pick one you like: it goes into My feeds, so you watch that niche every day.</p>
+  <div class="go">
+    <select id="mode" aria-label="Which videos" data-i18n-aria-label="start.mode_aria"><option value="long" data-i18n="start.mode.long">Long videos</option><option value="shorts" data-i18n="start.mode.shorts">Shorts</option></select>
+    <button class="primary" id="find" data-i18n="start.find">Find 5 niches</button>
+    <span class="muted small" data-i18n="start.time">about 5-10 minutes</span>
+  </div>
+  <div class="err" id="err" hidden></div>
+  <div class="run" id="run" hidden><span id="runtx"></span><div class="ibar"><i id="runbar" style="width:0%"></i></div></div>
+  <div id="list"></div>
+  <div class="boxw" id="boxw" hidden>
+    <h3 data-i18n="start.box.title">Saved channels</h3>
+    <p class="muted small" style="margin:0" id="boxlead"></p>
+    <div class="grid" id="box"></div>
+  </div>
+  <p class="note" data-i18n="start.note">Numbers are public views only (no impressions, no income). A breakout this week is a lead, not a promise: check the niche in Niche Finder before you commit, and post your first 15 videos before you judge it.</p>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let V=null,poll=null;
+const fmt=n=>n==null?"–":I18N.compact(n);
+const topic=(key,label)=>{const v=t(`start.topic.${key}`);return v&&v!==`start.topic.${key}`?v:(label||key);};   // the niche's name in the member's language
+async function api(u,o){const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||t("start.err.http",{status:r.status}));return j;}
+function err(m){const e=$("#err");e.textContent=m||"";e.hidden=!m;}
+function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,6000);}
+async function load(){try{V=await api("/api/start");draw();}catch(e){err(e.message);}}
+
+/* one line of plain reasons, built from the numbers (never English from the server) */
+function why(c){const p=[th("start.why.views",{views:fmt(c.video&&c.video.views)})];
+  if(c.x&&c.median)p.push(th("start.why.x",{x:I18N.num(c.x),median:fmt(c.median)}));
+  p.push(tn("start.why.subs",c.subs||0,{subs:fmt(c.subs)}));
+  if(c.age_months!=null)p.push(tn("start.why.age",Math.max(1,Math.round(c.age_months))));
+  return p.join(" · ");}
+function chan(c){return`<div class="ch"><a href="${esc(c.url||("https://www.youtube.com/channel/"+c.cid))}" target="_blank" rel="noopener">${esc(c.name)}</a></div>`;}
+function video(v,badge){return v?`<div class="th"><a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt=""></a>${badge?`<span class="bx">${esc(badge)}</span>`:""}</div>
+  <div class="tt"><a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener" title="${esc(v.title)}">${esc(v.title)}</a></div>`:"";}
+const full=()=>V.feeds.used>=V.feeds.max;
+
+function draw(){
+  const r=V.running,last=V.last;
+  $("#find").disabled=!!r;
+  $("#find").textContent=last&&last.niches&&last.niches.length?t("start.more"):t("start.find");
+  $("#run").hidden=!r;
+  if(r){$("#runtx").textContent=r.detail?t("start.running",{niche:topic(r.detail)}):t("start.starting");$("#runbar").style.width=(r.pct||0)+"%";}
+  err(!r&&V.error&&(!last||V.error.at>last.created)?t("start.err.failed",{msg:V.error.message}):"");
+  const L=$("#list");
+  if(!last)L.innerHTML=r?"":`<div class="empty">${th("start.empty")}</div>`;
+  else{const have=new Set(V.feeds.cids||[]),boxed=new Set((V.box||[]).map(b=>b.cid));
+    L.innerHTML=`<div class="when">${th("start.when",{n:last.niches.length,mode:t(`start.mode.${last.mode||"long"}`),ago:I18N.ago(last.created*1000)})}</div>`+
+      (last.niches.length?`<div class="grid">${last.niches.map((n,i)=>{const c=n.channels[0],inF=have.has(c.cid),inB=boxed.has(c.cid);
+        const btn=inF?`<button class="ghost" disabled>${th("start.saved_feed")}</button>`:inB?`<button class="ghost" disabled>${th("start.saved_box")}</button>`
+          :`<button class="primary" data-a="save" data-n="${i+1}">${full()?th("start.save_box"):th("start.save_feed")}</button>`;
+        return`<div class="niche"><div class="top"><span class="rank">${i+1}</span><h3>${esc(topic(n.key,n.label))}</h3></div>
+          ${video(c.video,c.x?t("start.badge_x",{x:I18N.num(c.x)}):"")}${chan(c)}<div class="why">${why(c)}</div>
+          <div class="acts">${btn}</div></div>`;}).join("")}</div>`
+      :`<div class="empty">${th("start.none")}</div>`);}
+  const B=V.box||[];$("#boxw").hidden=!B.length;
+  $("#boxlead").textContent=full()?t("start.box.lead_full",{max:V.feeds.max}):t("start.box.lead_free");
+  $("#box").innerHTML=B.map(b=>`<div class="niche"><div class="top"><h3>${esc(b.key?topic(b.key,b.niche):b.niche)}</h3></div>
+    ${video(b.video,b.x?t("start.badge_x",{x:I18N.num(b.x)}):"")}${chan(b)}<div class="why">${why(b)}</div>
+    <div class="acts"><button class="primary" data-a="feed" data-c="${esc(b.cid)}" ${full()?"disabled":""}>${th("start.box.to_feed")}</button>
+    <button class="ghost" data-a="unbox" data-c="${esc(b.cid)}">${th("start.box.remove")}</button></div></div>`).join("");
+  clearTimeout(poll);if(r)poll=setTimeout(load,2500);
+}
+
+$("#find").addEventListener("click",async()=>{err("");try{V=await api("/api/start/find",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:$("#mode").value})});draw();}catch(e){err(e.message);}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;b.disabled=true;err("");
+  try{
+    if(a==="save"){const n=+b.dataset.n,nc=V.last.niches[n-1];
+      V=await api("/api/start/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({n,name:topic(nc.key,nc.label)})});
+      toast(V.saved&&V.saved.where==="box"?t("start.toast.box",{name:V.saved.name}):t("start.toast.feed",{name:V.saved?V.saved.name:""}));}
+    else if(a==="feed"){V=await api("/api/start/box/"+encodeURIComponent(b.dataset.c)+"/feed",{method:"POST"});toast(t("start.toast.box_feed"));}
+    else if(a==="unbox"){V=await api("/api/start/box/"+encodeURIComponent(b.dataset.c),{method:"DELETE"});}
+    draw();
+  }catch(x){err(x.message);b.disabled=false;}});
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+# secrets - never commit
+.env
+.env.*
+!.env.example
+cookies.txt
+# download lanes: lock files + an AdsPower download account's cookies (studio.netproxy)
+.lanes/
+# the renderer's repair: its state, lock and log (studio/renderer.py - npm ci from the lock file when node_modules is empty)
+.renderer/
+# this PC's AMD / Intel video-encoder soak tests (tools/gpu_setup.py soak - studio/enc.py reads them)
+.hwenc_soak.json
+.hwenc_soak.json.*.tmp
+
+# your videos, media, renders
+projects/
+temp/
+output/
+*.mp3
+*.mp4
+*.wav
+*.m4a
+*.mov
+*.jpg
+*.png
+!app/static/*.png
+
+# asset packs (licensed - add your own, see library/README.md)
+library/*/*
+!library/README.md
+library/pack_raw/
+# private sfx (memes/reactions, Papa Tahibou TALL's own videos) + raw downloads - never ship
+library/sfx_private/
+library/sfx_web/
+library/_incoming/
+
+# environments, deps, logs
+.venv/
+.venv.old*/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.err
+pull_pack.py
+run_parts.ps1
+hf_probe/
+
+# YTA licences: your personal file and issued files never go in git
+yta-license.key
+yta-license.root
+.yta-device.json
+.yta-device.json.*.tmp   # (its write in progress)
+licenses/issued/
+
+# private house style SIGNAL - stays on this computer only
+studio/motion_signal.py
+studio/motion_signal2.py
+
+# style previews shown in the app (private house styles stay local)
+!app/static/styles/*.mp4
+!app/static/styles/*.jpg
+# Podcast Reaper clip-style + Head Cast Studio previews (our own renders on NASA public-domain / graphics-only footage)
+!app/static/clipstyles/*.mp4
+!app/static/clipstyles/*.jpg
+!app/static/headcast/*.mp4
+!app/static/headcast/*.jpg
+app/static/styles/private/
+# Claude Code: this PC's own settings (settings.local.json), launch configs and worktrees stay on this PC; the project settings
+# (.claude/settings.json - members' Claude runs with them), the desk skills (.claude/skills/<name>/SKILL.md) and, since 2026-11-15,
+# the helper agents (.claude/agents/<name>.md - the footage review's batch agent) ship
+.claude/*
+!.claude/settings.json
+!.claude/skills/
+!.claude/agents/
+!.claude/rules/
+research/*
+!research/doc3d/
+# frames / clips taken from reference videos never ship: only our notes, our samples and our sheets
+research/doc3d/refs/
+# downloaded research assets (third-party models / textures fetched while evaluating sources) never ship
+research/doc3d/*/dl/
+studio/motion_signal3.py
+studio/motion_dossier.py
+
+# Video Reaper: members' own styles stay on their computer
+user_styles/
+# My voices: members' cloned voices (samples, consent records, engine caches) + the separate voice engine stay on this PC
+user_voices/
+.venv_voice/
+# EARS (optional listening layer for the sound pass, studio/ears.py): earshot's own venv (torch CPU) + its models / caches stay on
+# this PC (library/ears_cache is already covered by library/*/* - listed again so it is never shipped by a later rule)
+.venv_ears/
+library/ears_cache/
+
+# GTA 6 Farm (studio/gta6.py): the farm data, the script formats and the described shot list ship; the downloaded official videos,
+# the member's own gameplay, the news cache and the job state stay on this PC
+!library/gta6/farm.json
+!library/gta6/live_ideas.json
+!library/gta6/live_streamers.json
+!library/gta6/formats/
+!library/gta6/pack/
+library/gta6/pack/media/
+library/gta6/pack/cat/
+library/gta6/creators/
+
+# Animation Builder (studio/animindex.py): the public index of every shipped animation ships (owner-made: publish --owner); this PC's
+# index, mine.json, posters, clips cut from the member's videos, live pages, sample media and removed builder styles stay on this PC
+!library/animbuilder/public.json
+
+# free assets every member needs (OFL / Apache fonts, public-domain NASA Blue Marble + Natural Earth borders)
+!library/fonts/
+!library/fonts/*.ttf
+!library/fonts/LICENSES.md
+!library/fonts/OFL-*.txt
+!library/fonts/LICENSE-*.txt
+# talking-head effects (studio/talkfx): YuNet face detector (MIT) + MediaPipe Selfie Segmenter (Apache 2.0), NOTICE.md
+!library/talkfx/
+!library/talkfx/models/
+!library/talkfx/models/*.onnx
+!library/talkfx/models/*.tflite
+!library/talkfx/models/NOTICE.md
+!library/talkfx/models/LICENSE-*.txt
+!library/maps/
+!library/maps/bluemarble_bathy_21600.jpg
+!library/maps/geo/
+!library/maps/geo/countries50m.geojson
+
+# catalog page pixel art
+!app/static/px/*.png
+# free sound effects (owner's own library, not licensed): shipped with the tool
+!library/sfx/
+!library/sfx/*.wav
+!library/sfx/INDEX.json
+!library/sfx/INDEX_META.json
+# free effect packs (flashes, backdrops, stickers, fallback stock): shipped with the tool
+!library/fx/
+!library/fx/*.mp4
+!library/fx/*.wav
+!library/fx/fx.json
+# approved community add-ons (Papa Tahibou TALL approves each one: tools/addons_admin.py approve) - shipped with git pull
+!library/addons/**
+!library/bg/
+!library/bg/*.mp4
+!library/icons/
+!library/icons/*.png
+!library/icons/icons.json
+!library/stock/
+!library/stock/*.mp4
+!library/stock/stock.json
+
+# private house styles: any studio/motion_private_<id>.py stays on this computer only
+studio/motion_private_*.py
+
+# member guides (plain-words how-tos, e.g. thumbnails.md) + their example pictures: our own renders only, never third-party footage
+!library/guides/
+!library/guides/*.md
+!library/guides/*.jpg
+
+# Comic Lore background (generated, no copied art)
+!library/comiclore/
+!library/comiclore/*.jpg
+
+# Script Reaper data (catalogues, scripts, voice-overs) - members' own work
+script_lab/
+# add-ons / what's new: local member state
+addons_out/
+addons_enabled.json
+# the studio's own settings (interface language: app/i18n.py)
+studio_settings.json
+review/
+.whatsnew_seen
+autoupdate.log
+/.autoupdate/
+library/music_web/
+library/sfx_local/
+
+# text animation presets (studio/textfx.py reads only this folder): our own GSAP rebuilds + their data, shipped with the tool.
+# The decoded study (research/text_presets) and the original preset files never ship.
+!library/textfx/*.json
+!library/textfx/js
+!library/textfx/js/*.js
+!library/textfx/qa
+!library/textfx/qa/*.js
+!library/scenes/qa
+!library/scenes/qa/*.js
+
+# doc3d realistic people: the BUILT looks ship (a member's PC never builds them: people.py needs scipy + the MakeHuman sources), with
+# their licence and the sha256 lock of the CC0 sources they were built from; the sources themselves (src/) are fetched on demand.
+# Each rebuild adds a new copy of a 4-8 MB file per look (10 looks: ~55 MB) to every clone: rebuild a look only when it changes, and
+# before any push rewrite the branch so only the final .glb files are in its history (tools/squash_people_glb.sh does it; see its header).
+!library/3d/people/
+library/3d/people/*
+!library/3d/people/*.glb
+!library/3d/people/licence.txt
+!library/3d/people/sources.lock.json
+tools/issue_license.py
+tools/send_licenses.py
+tools/send_announce.py
+tools/github_access.py
+tools/renew_licences.py
+tools/remind_github.py
+tools/addons_admin.py
+
+# GSAP for offline renders (studio/vendor.py; GreenSock standard no-charge licence, in the file header)
+!library/vendor/gsap-*/
+!library/vendor/gsap-*/*.js
+
+# members' bug reports (studio/bugreport.py): this PC only
+bug_reports/
+accept-license.txt
+# Appeal Maker (studio/appeal.py): a member's answers, facts, outline and appeal video stay on their PC
+appeals/
+
+# secrets under other names - a second download ("cookies (1).txt", "yta-license (1).key"), a browser's cookies export
+# ("www.youtube.com_cookies.txt"), SSH keys: never commit (security, 2026-11-22). Last on purpose: no ! rule above can ship one.
+*cookies*.txt
+yta-license*
+*.key
+id_rsa*
+id_ed25519*

@@ -1,0 +1,336 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title data-i18n="ideation.title">Ideation · Auto B-Roll Studio</title>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  /* the page never scrolls: the header and the 3 steps stay, the chosen step fills the rest (it scrolls inside its frame) */
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:hidden;
+    display:flex;flex-direction:column;height:100vh;height:100dvh}
+  a{color:var(--cyan)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 18px;font-weight:700}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  /* header: the same look as the Style catalog (index.html) */
+  header{position:relative;z-index:10;flex:none;background:rgba(var(--bg-rgb,7,8,12),.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .home{flex:none;display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+  .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated;border-radius:0}
+  header .by{font-size:12px;color:var(--mut);white-space:nowrap}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.logo{animation:none}}
+  header h1{margin:0;font-size:17px;letter-spacing:.01em;white-space:nowrap} header .sub{color:var(--mut);font-size:13px;white-space:nowrap}
+  .navw{margin-inline-start:auto;display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
+  .navw nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;min-width:0}
+  .navw nav::-webkit-scrollbar{display:none}
+  nav a{flex:none;display:inline-block;white-space:nowrap;text-decoration:none;font-weight:700;background:transparent;color:var(--mut);border:1px solid transparent;border-radius:999px;padding:8px 16px}
+  nav a:hover{color:var(--tx)}
+  nav a.on{color:var(--tx);border-color:var(--line);background:var(--panel)}
+  nav .nb{font-style:normal;margin-inline-start:6px;font-size:10px;font-weight:900;letter-spacing:.06em;background:#ff4f6a;color:#fff;border-radius:999px;padding:1px 7px}
+  nav .hot{font-style:normal;font-size:10px;font-weight:800;margin-inline-start:6px;padding:2px 6px;border-radius:6px;background:#ff4f4f;color:#fff;vertical-align:2px}
+  nav .count{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;text-align:center}
+  .narr{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-size:22px;line-height:1;padding:0 0 3px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .narr:hover{border-color:var(--mut)}
+  @media(max-width:1100px){header{flex-wrap:wrap;padding:10px 16px}.navw{width:100%}.navw nav{flex:1;padding-bottom:2px}}
+  /* the steps: each card = its circle + its name (the tab) and, at its top corner (inline end), an (i) that opens a small popup
+     (#stepInfo: what the step does + how to use it). Papa Tahibou TALL 2026-11-14: the descriptions on the cards made the row "stacked up and
+     messy" (one word a line on a 1730 px screen). .stepw holds the two buttons side by side - never a button inside a button */
+  .steps{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;width:100%;max-width:1500px;margin:0 auto;padding:14px 28px}
+  .stepw{--c:var(--acc);position:relative;display:flex;min-width:0}
+  .step{flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0;text-align:start;color:var(--tx);background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px;padding-inline-end:31px;transition:border-color .15s,box-shadow .15s,background .15s}
+  .step:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+  .step[aria-selected="true"]{background:var(--panel);border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+  .step .n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#111;font-size:15px;font-weight:900}
+  .step .t{min-width:0;font-size:16px;line-height:1.25;overflow-wrap:break-word;text-wrap:balance}
+  .step .t .beta{display:inline-block;white-space:nowrap}
+  .sinfo{position:absolute;z-index:1;inset-block-start:6px;inset-inline-end:6px;display:grid;place-items:center;width:24px;height:24px;padding:0;border-radius:50%;background:transparent;color:var(--mut);font-weight:400;transition:color .15s,background .15s}
+  .sinfo svg{display:block;width:18px;height:18px}
+  .sinfo:hover{color:var(--tx);background:rgba(var(--tx-rgb,242,244,249),.08)}
+  .sinfo[aria-expanded="true"]{color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+  @media(max-width:1360px){
+    /* narrower: the circle above the name, both centred - each name keeps the whole card's width */
+    .step{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:10px 8px}
+    .step .n{width:30px;height:30px;font-size:14px}
+    .step .t{font-size:14.5px}
+    .sinfo{inset-block-start:4px;inset-inline-end:4px;width:22px;height:22px}.sinfo svg{width:17px;height:17px}
+  }
+  /* the (i) popup: one for the six steps, placed under its card by infoPlace() (above it, or beside it in a short window; a centred
+     sheet on a phone) */
+  .sipop{--c:var(--acc,#ffd23f);position:fixed;z-index:40;top:0;left:0;width:min(320px,calc(100vw - 32px));text-align:start;color:var(--tx,#f2f4f9);
+    background:var(--panel,#10131b);border:1px solid var(--line,#252b3a);border-block-start:3px solid var(--c);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .sipop:focus{outline:none}
+  .sipop .sib{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;padding:12px 16px 14px}
+  .sipop h2{margin:0 0 6px;padding-inline-end:26px;font-size:15.5px;line-height:1.3}
+  .sipop p{margin:0;font-size:13.5px;line-height:1.5;color:var(--nl3,#c4cbda)}
+  .sipop .sih{margin-top:10px}
+  .sipop .sih>b{display:block;margin-bottom:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+  .sipop .sih span b{color:var(--tx,#f2f4f9)}
+  .sipx{position:absolute;inset-block-start:6px;inset-inline-end:6px;display:grid;place-items:center;width:28px;height:28px;padding:0 0 2px;border-radius:50%;background:transparent;color:var(--mut,#8f99ad);font-size:21px;font-weight:400;line-height:1}
+  .sipx:hover{color:var(--tx,#f2f4f9);background:rgba(var(--tx-rgb,242,244,249),.08)}
+  /* the small arrow to the (i): --ax = its centre, measured from the popup's left edge, --ay from its top edge (screen pixels, so
+     "left" / "right" in RTL too: infoPlace() names the screen side the popup sits on, from the rectangles). Under the card it points
+     up; beside it (a short window) it points sideways at the (i)'s height; the sheet has none */
+  .sipop[data-place="below"]::before{content:"";position:absolute;top:-10px;left:calc(var(--ax,50%) - 7px);border:7px solid transparent;border-top:0;border-bottom-color:var(--c)}
+  .sipop[data-place="right"]::before,.sipop[data-place="left"]::before{content:"";position:absolute;top:calc(var(--ay,24px) - 10px);border:7px solid transparent}
+  .sipop[data-place="right"]::before{left:-8px;border-left:0;border-right-color:var(--c)}
+  .sipop[data-place="left"]::before{right:-8px;border-right:0;border-left-color:var(--c)}
+  /* one plain line under the steps: what to do on this step + the next step */
+  .hint{flex:none;width:100%;max-width:1340px;margin:0 auto;padding:0 28px 10px;font-size:13.5px;line-height:1.45;color:var(--mut)}
+  .hint b{color:var(--tx)} .hint a{font-weight:700;white-space:nowrap}
+  /* the hint line's row: the hint + "Open in its own window" (the Niche window, 2026-12-01) as its own element beside it - the
+     script rewrites #hint on every step change, so nothing may live inside it */
+  .hintw{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;width:100%;max-width:1340px;margin:0 auto;padding:0 28px 10px}
+  .hintw .hint{flex:1 1 320px;width:auto;max-width:none;margin:0;padding:0}
+  .naw{flex:none;margin-inline-start:auto;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:none}
+  .naw::after{content:" \2197";font-weight:400}
+  .naw:hover{text-decoration:underline}
+  @media(max-width:640px){
+    /* phone: a smaller header + steps, so the step page keeps most of the screen (the hint line says what each step is for);
+       the steps in 2 rows of 3, the (i) on each card's corner */
+    header{row-gap:6px;padding:8px 16px}.logo{width:28px;height:28px}header .sub{display:none}nav a{padding:7px 13px}
+    .steps{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 16px 8px;gap:10px 8px}
+    .step{flex-direction:row;justify-content:flex-start;text-align:start;gap:6px;padding:6px;border-radius:12px}
+    .step .n{width:22px;height:22px;font-size:11.5px}
+    .step .t{font-size:12.5px;line-height:1.2}
+    .sinfo{inset-block-start:-7px;inset-inline-end:-6px;width:20px;height:20px;background:var(--panel2);border:1px solid var(--line)}.sinfo svg{width:16px;height:16px}
+    .sinfo:hover,.sinfo[aria-expanded="true"]{background:var(--panel2)}.sinfo[aria-expanded="true"]{border-color:var(--c)}
+    .hint{padding:0 16px 8px;font-size:12.5px}
+    .hintw{padding:0 16px 8px}.naw{font-size:12.5px}
+  }
+  /* the chosen step's page */
+  .stage{position:relative;flex:1 1 auto;min-height:300px;border-top:1px solid var(--line)}
+  .stage iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:var(--bg)}
+  .stage iframe.wait{visibility:hidden}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;padding:0 16px;text-align:center;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><a class="home" href="/#cat" aria-label="Auto B-Roll Studio - HOME" data-i18n-aria-label="ideation.home_aria"><div class="logo"></div><h1>Reaper V6</h1><span class="by"><span data-i18n="common.made_by">made by</span> Papa Tahibou TALL Daly</span></a>
+  <div class="navw"><button class="narr" id="nL" type="button" onclick="navGo(-1)" aria-label="Scroll tabs left" data-i18n-aria-label="nav.scroll_left" hidden>&#8249;</button><nav id="nav" aria-label="Studio tabs" data-i18n-aria-label="nav.aria"><a data-f="cat" href="/#cat" data-i18n="nav.home">HOME</a><a data-f="gta6" href="/gta6">GTA 6 Farm<em class="hot">NEW</em></a><a data-f="ri" href="/#ri" title="Reaper Intelligence: what the Reaper remembers about your taste, how your niche's best channels edit, and the styles it builds for you" data-i18n-title="nav.ri_title">Reaper Intelligence<em class="nb">NEW</em></a><a data-f="anim" href="/#anim">Animation Builder<em class="hot">NEW</em></a><a data-f="idea" href="/ideation" class="on" aria-current="page"><span data-i18n="nav.ideation">Ideation</span><em class="nb">NEW</em></a><a data-f="editor" href="/editor" target="_blank" rel="noopener" title="The Editor: your video on a timeline - watch it, leave notes for Claude, render it with one button" data-i18n-title="nav.editor_title"><span data-i18n="nav.editor">Editor</span><em class="hot">NEW</em></a><a data-f="reap" href="/#reap">Video Reaper</a><a data-f="shorts" href="/#shorts" data-more>Shorts Studio<em class="nb">V3</em></a><a data-f="stick" href="/#stick" data-v35 data-more style="display:none">Stickman Studio<em class="nb">V3.5</em></a><a data-f="doc3d" href="/#doc3d" data-doc3d data-more style="display:none">3D Doc Studio<em class="nb">BETA</em></a><a data-f="trend" href="/#trend"><span data-i18n="nav.trending">Trending styles</span><em class="hot">NEW</em></a><a data-f="vids" href="/#vids"><span data-i18n="nav.my_videos">My videos</span><span class="count" id="nrun" hidden></span></a><a data-f="pod" data-more href="/#pod">Clipping Farm</a><a data-f="head" data-more href="/#head"><span data-i18n="nav.head_cast">Head Cast Studio</span><em class="nb">V3</em></a><a data-f="ig" data-more href="/#ig"><span data-i18n="idx.nav.instagram_styles">Instagram styles</span><em class="hot">NEW</em></a></nav><button class="narr" id="nR" type="button" onclick="navGo(1)" aria-label="Scroll tabs right" data-i18n-aria-label="nav.scroll_right" hidden>&#8250;</button></div></header>
+
+<!-- each step: .stepw (role="none": the tablist still owns its six tabs) = the tab (circle + name) + its (i), a separate button outside
+     the arrow-key cycle (Tab reaches it); the (i)'s name ("About My feeds") is set by the script below -->
+<div class="steps" role="tablist" aria-label="Ideation: 4 steps + Autopilot" data-i18n-aria-label="ideation.steps_aria">
+  <div class="stepw" role="none" style="--c:#ff9f43"><button class="step" role="tab" type="button" id="tab-start" data-s="start" aria-controls="panel" aria-selected="false" tabindex="-1"><b class="n" aria-hidden="true">?</b><b class="t" data-i18n="ideation.start_short">Where to start?</b></button><button class="sinfo" type="button" data-s="start" aria-haspopup="dialog" aria-expanded="false" aria-controls="stepInfo"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.2" fill="currentColor"/><path d="M10 9.2v5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+  <div class="stepw" role="none" style="--c:var(--lime)"><button class="step" role="tab" type="button" id="tab-feeds" data-s="feeds" aria-controls="panel" aria-selected="true"><b class="n" aria-hidden="true">1</b><b class="t">My feeds</b></button><button class="sinfo" type="button" data-s="feeds" aria-haspopup="dialog" aria-expanded="false" aria-controls="stepInfo"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.2" fill="currentColor"/><path d="M10 9.2v5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+  <div class="stepw" role="none" style="--c:var(--ok)"><button class="step" role="tab" type="button" id="tab-autopilot" data-s="autopilot" aria-controls="panel" aria-selected="false" tabindex="-1"><b class="n" aria-hidden="true">A</b><b class="t">Autopilot<em class="beta" style="font-style:normal;margin-inline-start:6px;font-size:10px;font-weight:900;letter-spacing:.06em;background:var(--run,#5ab8ff);color:#04121f;border-radius:999px;padding:1px 7px;vertical-align:middle">BETA</em></b></button><button class="sinfo" type="button" data-s="autopilot" aria-haspopup="dialog" aria-expanded="false" aria-controls="stepInfo"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.2" fill="currentColor"/><path d="M10 9.2v5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+  <div class="stepw" role="none" style="--c:var(--acc)"><button class="step" role="tab" type="button" id="tab-niche" data-s="niche" aria-controls="panel" aria-selected="false" tabindex="-1"><b class="n" aria-hidden="true">2</b><b class="t">Niche Finder</b></button><button class="sinfo" type="button" data-s="niche" aria-haspopup="dialog" aria-expanded="false" aria-controls="stepInfo"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.2" fill="currentColor"/><path d="M10 9.2v5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+  <div class="stepw" role="none" style="--c:var(--pink)"><button class="step" role="tab" type="button" id="tab-scripts" data-s="scripts" aria-controls="panel" aria-selected="false" tabindex="-1"><b class="n" aria-hidden="true">3</b><b class="t">Script Reaper</b></button><button class="sinfo" type="button" data-s="scripts" aria-haspopup="dialog" aria-expanded="false" aria-controls="stepInfo"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.2" fill="currentColor"/><path d="M10 9.2v5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+  <div class="stepw" role="none" style="--c:var(--cyan)"><button class="step" role="tab" type="button" id="tab-voices" data-s="voices" aria-controls="panel" aria-selected="false" tabindex="-1"><b class="n" aria-hidden="true">4</b><b class="t">My voices</b></button><button class="sinfo" type="button" data-s="voices" aria-haspopup="dialog" aria-expanded="false" aria-controls="stepInfo"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.2" fill="currentColor"/><path d="M10 9.2v5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+</div>
+<div class="sipop" id="stepInfo" role="dialog" aria-labelledby="stepInfoT" aria-describedby="stepInfoW stepInfoH" tabindex="-1" hidden>
+  <button class="sipx" id="stepInfoX" type="button" aria-label="Close" data-i18n-aria-label="common.close" title="Close" data-i18n-title="common.close">&times;</button>
+  <div class="sib"><h2 id="stepInfoT"></h2><p id="stepInfoW"></p><p class="sih"><b data-i18n="ideation.info.how_label">How to use it</b><span id="stepInfoH"></span></p></div>
+</div>
+<div class="hintw"><p class="hint" id="hint" aria-live="polite"></p><a class="naw" id="nicheWin" href="/nicheapp" target="_blank" rel="noopener" data-i18n="na.board.open_window" data-i18n-title="na.board.open_window_title" title="The Niche window: find, watch and study your niche in a window of its own, next to the Editor">Open in its own window</a></div>
+
+<div class="stage" id="panel" role="tabpanel" aria-labelledby="tab-niche"><div class="loading" id="loading" aria-hidden="true" data-i18n="common.loading">Loading&hellip;</div>
+  <iframe id="frame" class="wait" title="My feeds" allow="clipboard-write"></iframe></div>
+
+<script src="/static/restart.js"></script>
+<script src="/static/navmore.js"></script>
+<script src="/static/tabs.js"></script>
+<script src="/static/bell.js"></script>
+<script src="/static/ask.js"></script>   <!-- ask(): the bug button's Send with my fix box (the Claude app's Browser pane blocks the browser's own) -->
+<script src="/static/bugreport.js"></script>
+<script>
+/* Ideation tab: 1 My feeds (+ A Autopilot) -> 2 Niche Finder -> 3 Script Reaper -> 4 My voices, each page in one frame (?embed=1 = without its own header).
+   Hash: #niche / #scripts / #voices; "#niche:sat=<key>" opens /niche?embed=1#sat=<key> (anything after ":" is the step page's own
+   #hash). Every page that loads in the frame (also a hand-off inside it, e.g. Niche Finder -> /scripts) marks its step and is
+   written back into this page's #hash, so a reload or a copied link opens the same place. */
+const STEPS={start:{path:"/start",title:t("ideation.start_title")},feeds:{path:"/feeds",title:"My feeds"},autopilot:{path:"/autopilot",title:"Autopilot"},niche:{path:"/niche",title:"Niche Finder"},scripts:{path:"/scripts",title:"Script Reaper"},voices:{path:"/voices",title:"My voices"}};
+document.querySelector("title").removeAttribute("data-i18n");   // mark() writes the title of the step shown (the translator must not put the static one back)
+/* the hint line under the steps: what this step is for + the obvious next step (beginners); the links are ours (data-go), the words around them a key */
+const hl=(s,html)=>I18N.raw(`<a href="#${s}" data-go="${s}">${html}</a>`);
+const HINT={start:th("ideation.hint.start",{feeds:hl("feeds","1 My feeds"),niche:hl("niche","2 Niche Finder")}),
+  autopilot:th("ideation.hint.autopilot",{feeds:hl("feeds","1 My feeds")}),
+  niche:th("ideation.hint.niche",{next:hl("scripts",th("ideation.hint.next_scripts"))}),
+  scripts:th("ideation.hint.scripts",{next:hl("voices",th("ideation.hint.next_voices"))}),
+  voices:th("ideation.hint.voices",{back:hl("scripts",th("ideation.hint.back_scripts"))}),
+  feeds:th("ideation.hint.feeds",{scripts:hl("scripts","3 Script Reaper"),niche:hl("niche",th("ideation.hint.next_niche"))})};
+const fr=document.getElementById("frame"),loading=document.getElementById("loading"),tabs=[...document.querySelectorAll(".step")],
+  panel=document.getElementById("panel"),hint=document.getElementById("hint");
+/* pages that are not embed-aware (niche.html) lose their header here, before they are shown */
+const EMBED_CSS="body>header{display:none!important}";
+let cur=null,lastDoc=null,poll=null;
+
+function stepOf(path){for(const k in STEPS)if(STEPS[k].path===path)return k;return null;}
+function parse(h){h=String(h||"").replace(/^#/,"");const i=h.indexOf(":");let s=i<0?h:h.slice(0,i),inner=i<0?"":h.slice(i+1);
+  try{s=decodeURIComponent(s);}catch(e){}s=s.toLowerCase();
+  if(!STEPS[s]){const nf=/^(sat|board)\b/.test(h);inner=nf?h:"";s=nf?"niche":"feeds";}   // /ideation#sat=<key> = a Niche Finder link; nothing = 1 My feeds
+  return {s,inner};}
+function urlFor(s,inner){return STEPS[s].path+"?embed=1"+(inner?"#"+inner:"");}
+function mark(s){const was=cur;cur=s;tabs.forEach(t=>{const on=t.dataset.s===s;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;});
+  fr.title=STEPS[s].title;panel.setAttribute("aria-labelledby","tab-"+s);document.title=t("ideation.doc_title",{step:STEPS[s].title});
+  if(was!==s)hint.innerHTML=HINT[s];}
+function setHash(s,inner){const h="#"+s+(inner?":"+inner:"");if(location.hash!==h)history.replaceState(null,"",h);}
+function hide(){fr.classList.add("wait");loading.hidden=false;loading.textContent=t("common.loading");}
+function show(){fr.classList.remove("wait");loading.hidden=true;give();}
+function frameWin(){try{const w=fr.contentWindow;return w&&w.location.href&&w.location.href!=="about:blank"?w:null;}catch(e){return null;}}   // null = empty or another site
+
+/* the new page in the frame: hide its header, mark its step, then show it (polled from the first bytes, so there is no flash) */
+function prep(){
+  let d;try{d=fr.contentDocument;}catch(e){return false;}
+  if(!d||d===lastDoc||d.URL==="about:blank"||!d.documentElement)return false;
+  lastDoc=d;const w=d.defaultView;let path="",inner="";
+  try{path=w.location.pathname;inner=w.location.hash.slice(1);}catch(e){return false;}
+  const s=stepOf(path);
+  if(!s){                                   // a link to another studio page (home, My videos...): open it in the whole window
+    try{const u=new URL(w.location.href);u.searchParams.delete("embed");location.href=u.pathname+u.search+u.hash;}catch(e){show();}
+    return true;}
+  try{if(!d.getElementById("ideation-embed")){const st=d.createElement("style");st.id="ideation-embed";st.textContent=EMBED_CSS;(d.head||d.documentElement).appendChild(st);}}catch(e){}
+  try{w.addEventListener("pagehide",()=>{if(lastDoc===d){hide();watch();}});}catch(e){}
+  try{d.addEventListener("pointerdown",()=>infoClose(false),true);}catch(e){}   // a click in the step's page = outside the (i) popup
+  mark(s);setHash(s,inner);follow(d,w,s);
+  if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",shown,{once:true});else shown();
+  return true;}
+/* a step this studio does not have yet (it answered Not Found: the studio started before an update): the restart banner at the top
+   (/static/restart.js) instead of a blank page */
+let missingDoc=null;
+function shown(){const d=lastDoc;if(d&&window.StudioUpdate&&StudioUpdate.isNotFound(d)){missing(d);return;}show();}
+function missing(d){fr.classList.add("wait");loading.hidden=false;loading.textContent=t("ideation.missing");
+  if(missingDoc===d)return;missingDoc=d;StudioUpdate.need(STEPS[cur]?STEPS[cur].title:"",location.pathname+location.hash);}
+/* the step page changes its own #part without a new load (Niche Finder: #sat=<key>, #board=<name>, via history.replaceState):
+   copy it into this page's #hash too, so a reload or a copied /ideation link opens that check / board again */
+function follow(d,w,s){
+  const sync=()=>{try{if(lastDoc!==d)return;const s2=stepOf(w.location.pathname)||s;if(s2!==cur)mark(s2);setHash(s2,w.location.hash.slice(1));}catch(e){}};
+  try{["replaceState","pushState"].forEach(k=>{const f=w.history[k];w.history[k]=function(){const r=f.apply(this,arguments);sync();return r;};});
+    w.addEventListener("hashchange",sync);w.addEventListener("popstate",sync);}catch(e){}}
+function watch(){clearInterval(poll);const t0=Date.now();
+  poll=setInterval(()=>{const done=prep();if(done||Date.now()-t0>20000){clearInterval(poll);poll=null;if(!done)show();}},30);}
+fr.addEventListener("load",()=>{prep();let d=null;try{d=fr.contentDocument;}catch(e){}
+  if(d&&d.URL==="about:blank")return;
+  if(d&&window.StudioUpdate&&StudioUpdate.isNotFound(d)){missing(d);return;}
+  show();});        // fallback (and pages of another site, which cannot be read)
+
+function go(s,inner){mark(s);setHash(s,inner);hide();const u=urlFor(s,inner),w=frameWin();
+  if(w){const same=w.location.pathname===STEPS[s].path&&w.location.search==="?embed=1";
+    w.location.replace(u);                  // replace: the browser's Back button leaves Ideation instead of stepping through it
+    if(same&&inner)w.location.reload();}    // only a new #part: load the page again so it opens that part (no #part = replace() is already a full load)
+  else fr.src=u;
+  watch();}
+function pick(s){const w=frameWin();if(s===cur&&w&&w.location.pathname===STEPS[s].path)return;go(s,"");}
+
+tabs.forEach((t,i)=>{t.addEventListener("click",()=>pick(t.dataset.s));
+  t.addEventListener("keydown",e=>{const f=document.documentElement.dir==="rtl"?-1:1;   // right to left (Arabic): the arrows follow the row
+    const k={ArrowRight:i+f,ArrowDown:i+1,ArrowLeft:i-f,ArrowUp:i-1,Home:0,End:tabs.length-1}[e.key];
+    if(k===undefined)return;e.preventDefault();tabs[(k+tabs.length)%tabs.length].focus();});});
+hint.addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();pick(a.dataset.go);   // no extra history entry
+  const t=document.getElementById("tab-"+a.dataset.go);if(t)t.focus();});
+addEventListener("hashchange",()=>{const p=parse(location.hash),w=frameWin();let now="";
+  try{now=w?stepOf(w.location.pathname)+"|"+w.location.hash.slice(1):"";}catch(e){}
+  if(window.FocusRing&&FocusRing.took&&FocusRing.took()&&now.split("|")[0]===p.s){setHash(p.s,now.slice(p.s.length+1));return;}   // (lane A:
+  //  a focus-only change on the step shown - it stays as it is, never reloaded: Niche Finder's #sat=<key> board too)
+  if(now!==p.s+"|"+p.inner)go(p.s,p.inner);else setHash(p.s,p.inner);});
+/* Claude shows the member the exact spot (static/focus.js, the chat-first plan, lane A): focus.js takes "&focus=<name>" off this page's
+   address first - so parse() and the hashchange handler above read a clean #hash and go() never reloads the step - and hands the name
+   here; the step's own focus.js draws the ring inside its frame (this page draws only "bug", its own button). Nothing is reloaded, so
+   what the member typed in the step stays. A step still loading (the frame is "wait"): the name waits for show(). */
+let want=null;   // {name, s}: a name for step s whose page is not ready in the frame yet
+function give(){if(!want)return;const k=want;want=null;
+  try{const w=frameWin();if(w&&w.FocusRing&&stepOf(w.location.pathname)===k.s)w.FocusRing.show(k.name);}catch(e){}}
+if(window.FocusRing)FocusRing.handoff(n=>{if(n==="bug"){FocusRing.show(n);return;}
+  want={name:n,s:parse(location.hash).s};if(!fr.classList.contains("wait"))give();});
+
+/* the (i) of each step: a small popup with what the step does and how to use it (the cards show only their names). One popup
+   (#stepInfo) for the six: it opens under its card (above or beside it in a short window, a centred sheet on a phone), never past
+   the window's edges nor over its own card, follows its card when the page scrolls, and closes on x, Esc, a click outside (also in
+   the step's page), another (i) or once its (i) has scrolled out of the window. Focus goes into it, and back to its (i) when x /
+   Esc / the same (i) closes it (a click elsewhere keeps the focus there). The (i) never switches the step: it is its own button, not the tab. */
+const infoName=s=>s==="start"?t("ideation.start_short"):STEPS[s].title;   // the name on the card (the others are feature names)
+const INFO={start:()=>[t("ideation.info.start.what"),th("ideation.info.start.how")],
+  feeds:()=>[t("ideation.info.feeds.what"),th("ideation.info.feeds.how")],
+  autopilot:()=>[t("ideation.info.autopilot.what"),th("ideation.info.autopilot.how")],
+  niche:()=>[t("ideation.info.niche.what"),th("ideation.info.niche.how")],
+  scripts:()=>[t("ideation.info.scripts.what"),th("ideation.info.scripts.how")],
+  voices:()=>[t("ideation.info.voices.what"),th("ideation.info.voices.how")]};
+const pop=document.getElementById("stepInfo"),infoBtns=[...document.querySelectorAll(".sinfo")];
+let infoOn=null;                                 // the (i) whose popup is open
+function infoOpen(b){
+  if(infoOn===b)return;
+  infoClose(false);
+  const s=b.dataset.s,[what,how]=INFO[s]();
+  document.getElementById("stepInfoT").textContent=infoName(s);
+  document.getElementById("stepInfoW").textContent=what;
+  document.getElementById("stepInfoH").innerHTML=how;
+  pop.style.setProperty("--c",getComputedStyle(b.parentNode).getPropertyValue("--c").trim()||"var(--acc)");
+  pop.hidden=false;infoOn=b;b.setAttribute("aria-expanded","true");
+  infoPlace();pop.querySelector(".sib").scrollTop=0;pop.focus({preventScroll:true});}
+function infoClose(back){
+  if(!infoOn)return;
+  const b=infoOn;infoOn=null;pop.hidden=true;b.setAttribute("aria-expanded","false");
+  if(back)b.focus();}
+/* under its card, the popup's inline-end edge under the card's (where the (i) is), kept 8 px inside the window; above the card
+   when there is no room under it; a short window with room neither under nor above it (a quarter-screen window, below 1100 px
+   where the header takes two rows): beside the card, on its (i)'s side first (narrower if it must), its arrow at the (i)'s
+   height - never over its own card or (i); the phone layout (<= 640 px, the same test as the CSS): a sheet in the middle of the
+   screen. Screen pixels from the rectangles (data-place = the screen side, so the arrow is right in RTL too). */
+function infoPlace(){
+  if(!infoOn)return;
+  const M=8,G=10,vw=document.documentElement.clientWidth,vh=window.innerHeight,card=infoOn.parentNode.getBoundingClientRect(),
+    ib=infoOn.getBoundingClientRect(),rtl=getComputedStyle(pop).direction==="rtl";
+  pop.style.left="0px";pop.style.top="0px";pop.style.width="";        // measured where nothing squeezes it, at its own width
+  let w=pop.offsetWidth,h=pop.offsetHeight,x=rtl?card.left:card.right-w,y=card.bottom+G,place="below";
+  if(matchMedia("(max-width:640px)").matches)place="sheet";
+  else if(y+h>vh-M){
+    if(card.top-G-h>=M){y=card.top-G-h;place="above";}
+    else{const room={right:vw-M-G-card.right,left:card.left-G-M},pref=rtl?["left","right"]:["right","left"],
+        side=pref.find(k=>room[k]>=w)||pref.reduce((a,k)=>room[k]>room[a]?k:a);
+      if(room[side]<240)place="sheet";                   // (no room anywhere: the sheet, without an arrow pointing at nothing)
+      else{if(room[side]<w){pop.style.width=Math.floor(room[side])+"px";w=pop.offsetWidth;h=pop.offsetHeight;}
+        x=side==="right"?card.right+G:card.left-G-w;y=ib.top+ib.height/2-28;place=side;}}}
+  if(place==="sheet"){x=(vw-w)/2;y=(vh-h)/2;}
+  x=Math.max(M,Math.min(x,vw-M-w));y=Math.max(M,Math.min(y,vh-M-h));
+  pop.style.left=Math.round(x)+"px";pop.style.top=Math.round(y)+"px";pop.dataset.place=place;
+  pop.style.setProperty("--ax",Math.round(Math.max(16,Math.min(ib.left+ib.width/2-x,w-16)))+"px");
+  pop.style.setProperty("--ay",Math.round(Math.max(16,Math.min(ib.top+ib.height/2-y,h-16)))+"px");}
+infoBtns.forEach(b=>{const lab=t("ideation.info.about",{step:infoName(b.dataset.s)});b.setAttribute("aria-label",lab);b.title=lab;
+  b.addEventListener("click",()=>{if(infoOn===b)infoClose(true);else infoOpen(b);});});
+document.getElementById("stepInfoX").addEventListener("click",()=>infoClose(true));
+document.addEventListener("pointerdown",e=>{if(infoOn&&!pop.contains(e.target)&&!infoOn.contains(e.target))infoClose(false);},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&infoOn){e.preventDefault();infoClose(true);}});
+pop.addEventListener("focusout",e=>{const to=e.relatedTarget;if(infoOn&&to&&!pop.contains(to)&&to!==infoOn)infoClose(false);});   // Tab out of it
+addEventListener("resize",infoPlace);
+/* the page scrolls (a short window: the step's page keeps its 300 px, so the whole page moves): the popup follows its card; once its
+   (i) has left the window it closes (focus back on the (i) when it was in the popup, without scrolling the page back) */
+addEventListener("scroll",e=>{const g=e.target,b=infoOn;
+  if(!b||!g||!g.contains||!g.contains(b))return;       // the page (or a box around the cards) - not the popup's own text or the tab bar
+  const r=b.getBoundingClientRect(),cy=r.top+r.height/2;
+  if(pop.dataset.place!=="sheet"&&(cy<0||cy>window.innerHeight)){const had=pop.contains(document.activeElement);infoClose(false);if(had)b.focus({preventScroll:true});}
+  else infoPlace();},true);
+
+const start=parse(location.hash);go(start.s,start.inner);
+
+/* "Open in its own window" next to the hint line: the Niche window (/nicheapp) at the step shown here - the studio opens it on this PC
+   (POST /api/nicheapp/open {step}: Microsoft Edge / Google Chrome in app mode, as the Editor tab does); when it cannot (no such
+   browser, another device, an older studio) a browser tab. Its own element beside #hint, never inside it (mark() rewrites #hint on
+   every step change) */
+document.getElementById("nicheWin").addEventListener("click",async e=>{e.preventDefault();const a=e.currentTarget;if(a.dataset.busy)return;
+  a.dataset.busy="1";setTimeout(()=>{delete a.dataset.busy;},2500);let own=false;const step=STEPS[cur]?cur:null;
+  try{const r=await fetch("/api/nicheapp/open",{method:"POST",headers:{"Content-Type":"application/json","X-Studio":"1"},body:JSON.stringify(step?{step}:{})});
+    own=r.ok&&(await r.json()).window===true;}catch(x){}
+  if(!own)window.open("/nicheapp"+(step?"#"+step:""),"_blank","noopener");});
+
+/* My videos: how many requests are running / waiting (same badge as on the Style catalog) */
+async function runCount(){try{const l=await (await fetch("/api/jobs")).json();const n=l.filter(j=>["running","waiting"].includes(j.status)).length,b=document.getElementById("nrun");
+  b.hidden=!n;b.textContent=n;}catch(e){}}
+runCount();setInterval(()=>{if(!document.hidden)runCount();},15000);
+
+/* tab bar arrows: slide the tabs left / right; each arrow shows only when there are hidden tabs on its side */
+function navArrows(){const n=document.getElementById("nav"),max=n.scrollWidth-n.clientWidth,s=Math.abs(n.scrollLeft);
+  document.getElementById("nL").hidden=s<=4;document.getElementById("nR").hidden=s>=max-4;}   // nL = back to the first tab, nR = on (right to left: scrollLeft runs 0 .. -max)
+function navGo(d){const n=document.getElementById("nav");if(getComputedStyle(n).direction==="rtl")d=-d;n.scrollBy({left:d*Math.max(160,n.clientWidth*.6),behavior:"smooth"});}
+document.getElementById("nav").addEventListener("scroll",navArrows);addEventListener("resize",navArrows);addEventListener("load",navArrows);setTimeout(navArrows,300);
+
+/* the flagged tabs (same as the home page): Stickman Studio (v35) + 3D Doc Studio (doc3d) show when GET /api/flags says so */
+fetch("/api/flags").then(r=>r.ok?r.json():{}).then(f=>{if(f&&f.v35)document.querySelectorAll("[data-v35]").forEach(e=>e.style.display="");
+  if(f&&f.doc3d)document.querySelectorAll("[data-doc3d]").forEach(e=>e.style.display="");
+  if(window.StudioTabs)try{StudioTabs.apply();}catch(e){}navArrows();}).catch(()=>{});
+</script>
+</body>
+</html>

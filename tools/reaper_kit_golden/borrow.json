@@ -1,0 +1,35 @@
+[
+ [
+  [
+   "kit:track_ring",
+   "--as",
+   "zz_kit_gold_face_ring"
+  ],
+  1,
+  "[borrow] no animation 'kit:track_ring' on this PC - python -m app.reaper borrow zz_kit_gold --find \"<what the device does>\" lists the keys\n"
+ ],
+ [
+  [
+   "--list"
+  ],
+  0,
+  "zz_kit_gold borrows no template yet (python -m app.reaper borrow zz_kit_gold --find \"<what>\")\n"
+ ],
+ [
+  [
+   "--drop",
+   "zz_kit_gold_face_ring"
+  ],
+  1,
+  "[borrow] zz_kit_gold does not borrow zz_kit_gold_face_ring (python -m app.reaper borrow zz_kit_gold --list)\n"
+ ],
+ [
+  [
+   "kit:park",
+   "--as",
+   "zz_kit_gold_info_park"
+  ],
+  1,
+  "[borrow] no animation 'kit:park' on this PC - python -m app.reaper borrow zz_kit_gold --find \"<what the device does>\" lists the keys\n"
+ ]
+]

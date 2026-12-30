@@ -1,0 +1,32 @@
+# EARS (optional listening layer for the sound pass): the libraries earshot 0.4.0 needs (github.com/Leonxlnx/earshot, MIT).
+# Installed ONLY into .venv_ears by `python -m studio.ears setup` (= `python -m studio.sounddesign ears setup`) - never into the
+# editor's .venv and never by autoupdate (this file is not requirements.txt). Order used by the setup: 1) torch CPU (Windows / Linux:
+# download.pytorch.org/whl/cpu, Mac: PyPI), 2) this file with a constraint that keeps that torch, 3) earshot itself from its pinned
+# commit 591fa3e (--no-deps). Steps 1 + 2 also use tools/ears_constraints.txt, which pins every package these pull in (the full
+# tested set), so a fresh install matches the install tested on the owner's PC 2026-10-25.
+numpy==2.5.4
+scipy==1.18.1
+soundfile==0.14.0
+soxr==1.1.0
+librosa==1.0.0
+numba==0.68.0
+llvmlite==0.50.0
+pyloudnorm==0.2.0
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.7.0
+pillow==13.0.0
+matplotlib==3.11.2
+transformers==5.20.2
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.3.0
+hf-xet==1.7.0
+regex==2026.9.29
+PyYAML==6.0.3
+requests==2.34.2
+tqdm==4.70.1
+packaging==26.3
+filelock==3.32.3
+fsspec==2026.7.0
+truststore==0.10.5

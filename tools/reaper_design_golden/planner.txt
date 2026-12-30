@@ -1,0 +1,19 @@
+STYLE: Design Test
+- Templates:
+  {"type":"zz_design_test_title","text":"<2-4 words>"} a new section
+  {"type":"zz_design_test_tag","text":"<1-3 words>"} a place or a name on the footage
+
+
+STYLE TEMPLATES (this style's own motion graphics; add one to a shot as "template": {"type": "<name>", <params>}):
+- zz_design_test_title(text) [pure graphic] the big neon title on the plum stage
+- zz_design_test_tag(text) [pure graphic] a cyan pill on the footage
+- About one every 15-25 s, where the narrator says a number, a comparison, a place, a date or a key claim; vary them. Texts 2-6 words, ONLY facts the narrator says. Never pass t0 / dur / bg / img (the renderer fills them).
+- A shot whose footage will be hard to find gets a 'pure graphic' one (it fills the screen without footage).
+===== catalog =====
+
+
+STYLE TEMPLATES (this style's own motion graphics; add one to a shot as "template": {"type": "<name>", <params>}):
+- zz_design_test_title(text) [pure graphic] the big neon title on the plum stage
+- zz_design_test_tag(text) [pure graphic] a cyan pill on the footage
+- About one every 15-25 s, where the narrator says a number, a comparison, a place, a date or a key claim; vary them. Texts 2-6 words, ONLY facts the narrator says. Never pass t0 / dur / bg / img (the renderer fills them).
+- A shot whose footage will be hard to find gets a 'pure graphic' one (it fills the screen without footage).

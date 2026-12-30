@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- The Reaper (Auto B-Roll Studio) - (c) 2026 Papa Tahibou TALL, Griovo. Proprietary software; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/static/i18n.js"></script>   <!-- interface language: first, before every other script -->
+<script src="/static/focus.js"></script>  <!-- "Claude: here" (#...&focus=<name>): right after i18n.js, before the page's own scripts -->
+<title data-i18n="assist.post.doc_title">Posting · AI assistant</title>
+<script src="/static/ask.js"></script>
+<script src="/static/copytext.js"></script>
+<script src="/static/thumbs.js"></script>
+<script src="/static/videopost.js"></script>
+<script>
+/* embed mode (?embed=1, or shown inside the AI assistant tab): no page header - the tab shows the studio header */
+const EMBED=(()=>{try{if(new URLSearchParams(location.search).get("embed")==="1")return true;
+  return window.parent!==window&&window.parent.location.pathname==="/assistant";}catch(e){return false;}})();
+if(EMBED)document.documentElement.classList.add("embed");
+</script>
+<style>
+  :root{--bg:#07080c;--panel:#10131b;--panel2:#161a25;--line:#252b3a;--tx:#f2f4f9;--mut:#8f99ad;--acc:#ffd23f;--pink:#ff4f9a;--cyan:#3ad7ff;--lime:#b6ff3a;--ok:#2ee59d;--err:#ff6b6b;--run:#5ab8ff}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+  a{color:var(--cyan)}
+  button,select,input,textarea{font:inherit}
+  button{cursor:pointer;border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+  button:disabled{opacity:.45;cursor:default}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+  .ghost:hover:not(:disabled){border-color:var(--mut)}
+  header{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,7,8,12),.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  header .logo{flex:none;width:34px;height:34px;background:url(/static/px/reaper_xmas_logo.png) center/contain no-repeat;image-rendering:pixelated}
+  header h1{margin:0;font-size:17px}
+  .embed body>header{display:none}
+  main{max-width:1100px;margin:0 auto;padding:18px 28px 80px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:16px}
+  .box>h2{margin:0;font-size:19px}
+  .sub{margin:4px 0 0;color:var(--mut);font-size:13px}
+  .note{color:var(--mut);font-size:13.5px;margin:12px 0 0}
+  .say{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13.5px}
+  .say code{background:var(--nd0,#05070b);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font:13px Consolas,monospace}
+  .q{margin-top:12px;display:grid;gap:6px}
+  .qi{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
+  .qi b{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}.qi span{color:var(--mut)}
+  .card{background:var(--nd1,#0b0d13);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+  .card h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--mut)}
+  .chip.on{color:var(--ok);border-color:#2a5a3c}.chip.wait{color:var(--acc);border-color:#5a4d1e}
+  .msg{margin-top:10px;font-size:13.5px}.msg.err{color:var(--err)}
+  @media(max-width:640px){main{padding:12px 16px 60px}.box{padding:14px}}
+</style>
+</head>
+<body>
+<header><a href="/assistant#posting" aria-label="AI assistant" data-i18n-aria-label="nav.assistant" class="logo"></a><h1 data-i18n="assist.step.posting">Posting</h1></header>
+<main>
+  <section class="box" id="swBox"><h2 data-i18n="post.ap.title">Post on YouTube</h2>
+    <p class="sub" id="swSub"></p><div id="apSw" style="margin-top:12px"></div>
+    <div class="say"><span data-i18n="assist.post.say">Tell Claude:</span> <code id="sayTxt"></code>
+      <button type="button" class="ghost" id="sayBtn" data-i18n="common.copy">Copy</button></div></section>
+  <div id="app" aria-live="polite"><p class="note" data-i18n="common.loading">Loading…</p></div>
+</main>
+<script>
+/* The AI assistant tab's "Posting" (BETA - app/aiassist_api.py -> studio/aiassist.py posting()): Autopilot's Post on YouTube switch
+   (the same one as the Autopilot page: PostBox.apSwitch), the upload queue the member's own Claude posts from (read here, never
+   changed by this page), each ready Autopilot video with its Thumbnail area (ChatGPT first while this tab is on: thumbs.js) and its
+   Post on YouTube box, then what was posted lately. The studio never uploads by itself: the member's Claude does, in the member's
+   own browser, only with the switch on or the video's own "Upload it for me". Every word through t() (assist.post.*, post.*). */
+(function(){
+  "use strict";
+  const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const app=document.getElementById("app"),S={v:null,poll:0,sig:""};
+  const say=t("post.up.say");
+  document.getElementById("sayTxt").textContent=say;
+  document.getElementById("sayBtn").addEventListener("click",e=>{if(typeof copyText==="function")copyText(say,{btn:e.currentTarget,where:"Claude"});
+    else try{navigator.clipboard.writeText(say);}catch(x){}});
+  const by=b=>b==="chat"?t("assist.post.by_chat"):b==="autopilot"?t("assist.post.by_autopilot"):t("assist.post.by_page");
+
+  function queueHtml(v){const w=v.waiting||[];
+    return `<section class="box"><h2>${E(t("assist.post.queue"))}</h2><p class="sub">${E(t("assist.post.queue_sub"))}</p>
+      ${w.length?`<div class="q">${w.map(x=>`<div class="qi"><b>${E(x.title||x.video)}</b><span>${E(by(x.by))}</span>
+        ${x.slot?`<span>${E(t("assist.post.slot",{when:I18N.dateTime(x.slot)}))}</span>`:""}${x.there?"":`<span style="color:var(--err)">${E(t("assist.post.gone"))}</span>`}</div>`).join("")}</div>`:
+        `<p class="note">${E(t("assist.post.queue_none"))}</p>`}</section>`;}
+  function readyHtml(v){const r=v.ready||[],auto=v.answers&&v.answers.auto;
+    return `<section class="box" id="ready"><h2>${E(t("assist.post.ready"))}</h2><p class="sub">${E(t("assist.post.ready_sub"))}</p>
+      ${r.length?r.map(x=>`<article class="card"><h3>${E(x.title)}</h3><div class="chips">
+          ${x.at?`<span class="chip">${E(t("autopilot.ready.ready_ago",{ago:I18N.ago(x.at)}))}</span>`:""}
+          ${x.slot?`<span class="chip on">${E(t("assist.post.slot_chip",{when:I18N.dateTime(x.slot)}))}</span>`:x.want?`<span class="chip wait">${E(t("assist.post.queued_chip"))}</span>`:
+            auto&&!x.nope?`<span class="chip wait">${E(t("assist.post.auto_next"))}</span>`:""}</div>
+        ${ThumbBox.slot(x.video)}${PostBox.slot(x.video)}</article>`).join(""):`<p class="note">${E(t("assist.post.ready_none"))}</p>`}</section>`;}
+  function postedHtml(v){const p=v.posted||[];
+    return `<section class="box"><h2>${E(t("assist.post.posted"))}</h2>${p.length?`<div class="q">${p.map(x=>`<div class="qi"><b>${E(x.title||"")}</b>
+        ${x.at?`<span>${E(I18N.ago(x.at))}</span>`:""}${x.vid?`<a href="https://youtu.be/${E(x.vid)}" target="_blank" rel="noopener noreferrer">${E(t("autopilot.ready.watch"))} ↗</a>`:""}</div>`).join("")}</div>`:
+      `<p class="note">${E(t("assist.post.posted_none"))}</p>`}</section>`;}
+
+  function paint(){const v=S.v;if(!v)return;
+    document.getElementById("swSub").textContent=v.channel?t("assist.post.time",{time:v.posting_time||""}):t("assist.post.no_channel");
+    const sw=document.getElementById("apSw");sw.hidden=!v.channel;
+    if(v.channel)PostBox.apSwitch(sw,v.answers,load);
+    const h=queueHtml(v)+readyHtml(v)+postedHtml(v);
+    if(h===S.sig)return;
+    const bt=ThumbBox.hold(app),bp=PostBox.hold(app);app.innerHTML=h;S.sig=h;bt();bp();}
+  function schedule(){clearTimeout(S.poll);S.poll=setTimeout(()=>{if(document.hidden)schedule();else load();},30000);}
+  async function load(){
+    try{const r=await fetch("/api/assistant/posting",{cache:"no-store"}),j=await r.json();
+      if(r.ok&&j&&!j.retry){S.v=j;paint();}
+      else if(!r.ok&&!S.v)app.innerHTML=`<p class="msg err">${E(t("assist.err.off"))}</p>`;}
+    catch(e){if(!S.v)app.innerHTML=`<p class="msg err">${E(t("post.no_studio"))}</p>`;}
+    schedule();}
+  load();
+})();
+</script>
+</body>
+</html>

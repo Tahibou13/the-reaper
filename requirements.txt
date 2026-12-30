@@ -1,0 +1,34 @@
+# core
+google-genai
+requests
+python-dotenv
+truststore
+Pillow
+flask
+# yt-dlp: no version here - studio/ytdeps.py keeps it current (tested first, never swapped under a running download)
+yt-dlp[default]
+# transcription (pulls PyTorch, large download)
+whisperx
+av==18.0.0  # PyAV 19 dropped metadata_errors used by faster-whisper decode_audio (IA-Partage 0005)
+# talking-head detection - this exact version still ships the face model
+opencv-python-headless==4.10.0.84
+numpy<2.3
+# legacy FFmpeg pipeline (main.py)
+open-clip-torch
+cryptography>=42
+rembg[cpu]>=2.0  # product cutouts (studio/cutout.py) + person matte for captions behind the speaker (studio/facecam.py, model u2net_human_seg ~170 MB, downloads once)
+sentencepiece  # picture check (studio/gate.py, SigLIP tokenizer; transformers comes with whisperx)
+edge-tts  # Script Reaper voice-over when Voicebox is not running
+soundfile>=0.12.1  # the sound pass (studio/sounddesign.py apply) reads / writes the mix with it
+librosa>=0.10.2  # the sound pass beat grid + voice tools (librosa 1.0 needs Python 3.12; on 3.11 pip picks 0.11)
+streamlink==8.6.3  # Live Clip Watcher (studio/livesrc.py): records a live Twitch stream (BSD-2-Clause); its HLS writer is hooked - a new version needs tools/livewatch_selftest.py first
+pycryptodome>=3.4.3,<4.3  # (streamlink's: 4.3-4.5 came out after streamlink 8.6.3, 4.5.0 on 2026-11-15)
+# style analysis pack (2026-12-15): installed with --no-deps (they ask for opencv-python; opencv-python-headless above provides cv2)
+# pip install --no-deps demucs==4.1.0 rapidocr-onnxruntime==1.4.4 scenedetect==0.7.4 transnetv2-pytorch==1.0.5 ffmpeg-python==0.2.0 future==1.0.0 lameenc==1.9.0 pyclipper==1.4.0 shapely==2.2.0 six==1.17.0 sphn==0.2.1
+# CLAP: transformers ClapModel "laion/clap-htsat-unfused" (downloaded on first use)
+# pro editing pack (2026-12-15): timeline exchange with Premiere / Resolve, After-Effects-style animations, GPU transitions
+opentimelineio==0.18.1
+otio-fcp-adapter
+otio-cmx3600-adapter
+rlottie-python==1.3.8   # Lottie (LottieFiles) animations, LGPL
+moderngl==5.13.0        # offline tests of library/transitions/gl-transitions (the render draws them in WebGL: gltr.js)

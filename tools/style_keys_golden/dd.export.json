@@ -1,0 +1,541 @@
+{
+ "doctor": [
+  {
+   "clip": null,
+   "end": 6.5,
+   "id": 1.0,
+   "start": 0.0,
+   "stop": 6.5,
+   "video": false
+  },
+  {
+   "clip": "shot_2.mp4",
+   "end": 14.0,
+   "id": 2.0,
+   "start": 6.5,
+   "stop": 14.0,
+   "video": true
+  },
+  {
+   "clip": null,
+   "end": 18.0,
+   "id": 3.0,
+   "start": 14.0,
+   "stop": 18.0,
+   "video": false
+  },
+  {
+   "clip": null,
+   "end": 22.0,
+   "id": 4.0,
+   "start": 18.0,
+   "stop": 22.0,
+   "video": false
+  },
+  {
+   "clip": "shot_5.mp4",
+   "end": 25.0,
+   "id": 5.0,
+   "start": 22.0,
+   "stop": 25.0,
+   "video": true
+  },
+  {
+   "clip": null,
+   "end": 28.0,
+   "id": 6.0,
+   "start": 25.0,
+   "stop": 28.0,
+   "video": false
+  },
+  {
+   "clip": null,
+   "end": 32.0,
+   "id": 7.0,
+   "start": 28.0,
+   "stop": 32.0,
+   "video": false
+  },
+  {
+   "clip": "shot_8.mp4",
+   "end": 35.0,
+   "id": 8.0,
+   "start": 32.0,
+   "stop": 35.0,
+   "video": true
+  },
+  {
+   "clip": "shot_9.mp4",
+   "end": 38.0,
+   "id": 9.0,
+   "start": 35.0,
+   "stop": 38.0,
+   "video": true
+  },
+  {
+   "clip": "shot_10.mp4",
+   "end": 1000000000.0,
+   "id": 10.0,
+   "start": 38.0,
+   "stop": 41.6,
+   "video": true
+  }
+ ],
+ "engine": "long-form",
+ "fast_share": 0.474231,
+ "info": [],
+ "items": [
+  [
+   0.0,
+   "start",
+   "shot 1 [video] shows: x"
+  ],
+  [
+   2.9,
+   "text",
+   "template glass_stat 'a year'"
+  ],
+  [
+   6.5,
+   "cut",
+   "shot 2 [video] shows: x"
+  ],
+  [
+   14.0,
+   "cut",
+   "shot 3 [image] shows: x"
+  ],
+  [
+   18.0,
+   "cut",
+   "shot 4 [video] shows: x"
+  ],
+  [
+   18.15,
+   "text",
+   "full-screen template chapter_line 'The collapse'"
+  ],
+  [
+   22.0,
+   "cut",
+   "shot 5 [video] shows: x | transition: smash"
+  ],
+  [
+   25.0,
+   "cut",
+   "shot 6 [video] shows: Grasberg pit"
+  ],
+  [
+   28.0,
+   "cut",
+   "shot 7 [video] shows: x"
+  ],
+  [
+   29.4,
+   "text",
+   "template pill_label 'Indonesia'"
+  ],
+  [
+   32.0,
+   "cut",
+   "shot 8 [video] shows: x"
+  ],
+  [
+   35.0,
+   "cut",
+   "shot 9 [video] shows: x | transition: whip"
+  ],
+  [
+   38.0,
+   "cut",
+   "shot 10 [video] shows: x"
+  ]
+ ],
+ "lf_motion": {
+  "1": [
+   "video",
+   0.0,
+   6.5
+  ],
+  "10": [
+   "video",
+   37.58,
+   4.02
+  ],
+  "2": [
+   "video",
+   6.08,
+   7.92
+  ],
+  "4": [
+   "video",
+   17.58,
+   4.42
+  ],
+  "5": [
+   "video",
+   21.58,
+   3.42
+  ],
+  "7": [
+   "video",
+   27.58,
+   4.42
+  ],
+  "8": [
+   "video",
+   31.58,
+   3.42
+  ],
+  "9": [
+   "video",
+   34.58,
+   3.42
+  ]
+ },
+ "notes": [
+  "10 shots: 8 as the real clip, 2 cut from the finished video (the source is not on this computer any more) - the renderer's zooms and pans are on the clips as Scale / Center keyframes"
+ ],
+ "v1": [
+  {
+   "a": 0.3,
+   "cam": [
+    [
+     1.04,
+     960.0,
+     546.48
+    ],
+    [
+     1.28,
+     960.0,
+     585.36
+    ],
+    [
+     1.39963,
+     960.0,
+     604.74018
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 1 Test channel",
+   "src": "s1.mp4",
+   "steps": [
+    3.25
+   ],
+   "t0": 0.0,
+   "t1": 6.5
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05061,
+     960.0,
+     548.19818
+    ],
+    [
+     1.28636,
+     960.0,
+     586.39091
+    ],
+    [
+     1.3997,
+     960.0,
+     604.75091
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 2 Test channel",
+   "src": "s2.mp4",
+   "steps": [
+    10.04
+   ],
+   "t0": 6.5,
+   "t1": 14.0
+  },
+  {
+   "a": 14.0,
+   "name": "shot 3",
+   "rendered": true,
+   "src": "final.mp4",
+   "t0": 14.0,
+   "t1": 18.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.0495,
+     960.0,
+     548.01937
+    ],
+    [
+     1.09475,
+     960.0,
+     555.34968
+    ],
+    [
+     1.13977,
+     960.0,
+     562.64335
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 4 Test channel",
+   "src": "s4.mp4",
+   "steps": [],
+   "t0": 18.0,
+   "t1": 22.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05228,
+     960.0,
+     548.46947
+    ],
+    [
+     1.09614,
+     960.0,
+     555.57474
+    ],
+    [
+     1.13971,
+     960.0,
+     562.63263
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 5 Test channel",
+   "src": "s5.mp4",
+   "steps": [],
+   "t0": 22.0,
+   "t1": 25.0
+  },
+  {
+   "a": 25.0,
+   "name": "shot 6",
+   "rendered": true,
+   "src": "final.mp4",
+   "t0": 25.0,
+   "t1": 28.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.0495,
+     960.0,
+     548.01937
+    ],
+    [
+     1.09475,
+     960.0,
+     555.34968
+    ],
+    [
+     1.13977,
+     960.0,
+     562.64335
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 7 Test channel",
+   "src": "s7.mp4",
+   "steps": [],
+   "t0": 28.0,
+   "t1": 32.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05228,
+     960.0,
+     548.46947
+    ],
+    [
+     1.09614,
+     960.0,
+     555.57474
+    ],
+    [
+     1.13971,
+     960.0,
+     562.63263
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 8 Test channel",
+   "src": "s8.mp4",
+   "steps": [],
+   "t0": 32.0,
+   "t1": 35.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05228,
+     960.0,
+     548.46947
+    ],
+    [
+     1.09614,
+     960.0,
+     555.57474
+    ],
+    [
+     1.13971,
+     960.0,
+     562.63263
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 9 Test channel",
+   "src": "s9.mp4",
+   "steps": [],
+   "t0": 35.0,
+   "t1": 38.0
+  },
+  {
+   "a": 0.72,
+   "cam": [
+    [
+     1.05045,
+     960.0,
+     548.17254
+    ],
+    [
+     1.09522,
+     960.0,
+     555.42627
+    ],
+    [
+     1.13975,
+     960.0,
+     562.6397
+    ]
+   ],
+   "cam_still": false,
+   "name": "shot 10 Test channel",
+   "src": "s10.mp4",
+   "steps": [],
+   "t0": 38.0,
+   "t1": 41.6
+  }
+ ],
+ "v2": [
+  [
+   0.0,
+   6.55,
+   "glass_stat"
+  ],
+  [
+   14.0,
+   18.05,
+   "web card"
+  ],
+  [
+   18.0,
+   22.05,
+   "chapter_line"
+  ],
+  [
+   25.0,
+   28.05,
+   "card"
+  ],
+  [
+   28.0,
+   32.05,
+   "pill_label"
+  ],
+  [
+   21.666667,
+   22.0,
+   "transition"
+  ],
+  [
+   22.0,
+   22.433333,
+   "transition"
+  ],
+  [
+   34.766667,
+   35.0,
+   "transition"
+  ],
+  [
+   35.0,
+   35.333333,
+   "transition"
+  ],
+  [
+   13.58,
+   18.0,
+   "s"
+  ],
+  [
+   13.58,
+   18.0,
+   "s3w"
+  ],
+  [
+   24.58,
+   28.0,
+   "s"
+  ],
+  [
+   24.53,
+   25.55,
+   "wp"
+  ],
+  [
+   31.63,
+   31.95,
+   "bn"
+  ],
+  [
+   2.75,
+   6.55,
+   "bg"
+  ],
+  [
+   2.75,
+   6.55,
+   "m"
+  ],
+  [
+   18.0,
+   22.05,
+   "m"
+  ],
+  [
+   17.75,
+   18.25,
+   "m"
+  ],
+  [
+   21.88,
+   22.28,
+   "m"
+  ],
+  [
+   29.25,
+   32.05,
+   "m"
+  ],
+  [
+   27.75,
+   28.25,
+   "m"
+  ],
+  [
+   37.75,
+   38.25,
+   "m"
+  ]
+ ]
+}

@@ -1,0 +1,9 @@
+[borrow] the studio's own templates for "map with pins", best first - LOOK at the frames, then borrow the one that draws the device (in this style's colours + fonts):
+  1. gta_atlas:gta_atlas_card  Map card - Neon Atlas (map, full; matched map: name, pins: doc)
+     a map card with pins and dashed routes
+     frame: -
+  2. gta_guide:gta_guide_meter  Meter - Sunset Syllabus (gauge, over; matched map: doc)
+     a gauge whose needle sweeps to its value
+     frame: -
+  borrow one: python -m app.reaper borrow zz_design_test <key> --as zz_design_test_<what> --name "<its device name in devices.json>"
+  LOOK at <TMP>\user_styles\zz_design_test\research\borrow\find_map_with_pins.jpg

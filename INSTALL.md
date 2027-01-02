@@ -1,6 +1,6 @@
-# Installing The Reaper
+# Installing Griovo
 
-You need a **personal licence file** (`yta_licence.key`) from Papa Tahibou TALL. Without it, the studio does not start.
+You need a **personal licence file** (`yta_licence.key`) from the Griovo Team. Without it, the studio does not start.
 
 ## The easy way: ask Claude
 1. Install **Claude Code**, either the desktop app (Code tab) or the `claude` command line.
